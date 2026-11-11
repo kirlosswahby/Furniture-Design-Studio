@@ -1,0 +1,31 @@
+name: Validate manufacturing and offline build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run format:check
+      - run: npm run check:build
+      - run: npm test
+        env:
+          FDS_REQUIRE_FILE_LAUNCH: "1"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Furniture-Design-Studio-v1.0.14-${{ matrix.os }}
+          path: dist/furniture_design_studio_v1_0_14.html

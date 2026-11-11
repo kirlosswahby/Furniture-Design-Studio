@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { parse } from 'acorn';
+import { buildHtml } from './build.mjs';
+const first = await readFile(await buildHtml(), 'utf8'),
+  second = await readFile(await buildHtml(), 'utf8');
+assert.equal(first, second, 'build must be reproducible');
+const original = await readFile(
+  new URL('../furniture_design_studio_v1_0_13.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${original.length}\0`), original]))
+    .digest('hex'),
+  'f2ae3c2e8460075802acc6c5e47157f506275166',
+  'v1.0.13 baseline changed',
+);
+assert.equal((first.match(/<script>/g) || []).length, 1);
+const script = first.match(/<script>([\s\S]*?)<\/script>/)[1];
+parse(script, { ecmaVersion: 'latest' });
+assert.ok(!first.includes('__fdsTest'));
+assert.ok(
+  !/<script[^>]+src=|<link[^>]+stylesheet|(?:src|href)=[\"']https?:\/\/|url\([\"']?https?:\/\//i.test(
+    first,
+  ),
+  'release must not depend on external assets',
+);
+console.log(
+  'PASS: deterministic standalone HTML, valid bundled JS, no runtime network assets, immutable v1.0.13',
+);

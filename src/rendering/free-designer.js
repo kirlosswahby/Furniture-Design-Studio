@@ -1,0 +1,105 @@
+export function createFreeRenderer(bindings) {
+  const freeCanvas = bindings.canvas,
+    freeCtx = freeCanvas.getContext('2d'),
+    $ = bindings.element;
+  const freeDerived = bindings.derive;
+  let freeProjected = [];
+  function freeDraw3d() {
+    const { freeState, freeCamera, freeSelected } = bindings.state();
+    if ($('free').hidden) return;
+    const c = freeCanvas,
+      rect = c.getBoundingClientRect();
+    if (rect.width < 5) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = rect.width * dpr;
+    c.height = rect.height * dpr;
+    freeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    freeCtx.clearRect(0, 0, rect.width, rect.height);
+    freeProjected = [];
+    const a = freeState,
+      cw = rect.width,
+      ch = rect.height,
+      scale = (Math.min(cw * 0.74, ch * 0.68) / Math.max(a.W, a.H, a.D)) * freeCamera.zoom,
+      cy = Math.cos(freeCamera.yaw),
+      sy = Math.sin(freeCamera.yaw),
+      cp = Math.cos(freeCamera.pitch),
+      sp = Math.sin(freeCamera.pitch);
+    function project(x, y, z) {
+      x -= a.W / 2;
+      y -= a.H / 2;
+      z -= a.D / 2;
+      let xx = x * cy + z * sy,
+        zz = -x * sy + z * cy,
+        yy = y * cp - zz * sp;
+      return { x: cw / 2 + xx * scale, y: ch / 2 - yy * scale, depth: y * sp + zz * cp };
+    }
+    let polys = [];
+    for (let original of a.panels) {
+      const p = freeDerived(original),
+        x = p.x,
+        y = p.y,
+        z = p.z,
+        w = p.w,
+        h = p.h,
+        d = p.d;
+      let v = [
+        [x, y, z],
+        [x + w, y, z],
+        [x + w, y + h, z],
+        [x, y + h, z],
+        [x, y, z + d],
+        [x + w, y, z + d],
+        [x + w, y + h, z + d],
+        [x, y + h, z + d],
+      ].map((q) => project(...q));
+      for (let [idx, ids] of [
+        [0, [0, 3, 2, 1]],
+        [1, [4, 5, 6, 7]],
+        [2, [0, 4, 7, 3]],
+        [3, [1, 2, 6, 5]],
+        [4, [3, 7, 6, 2]],
+        [5, [0, 1, 5, 4]],
+      ]) {
+        let vs = ids.map((i) => v[i]),
+          b = vs[1],
+          cc = vs[2],
+          aa = vs[0];
+        if ((b.x - aa.x) * (cc.y - aa.y) - (b.y - aa.y) * (cc.x - aa.x) <= 0) continue;
+        polys.push({ vs, depth: vs.reduce((s, z) => s + z.depth, 0) / 4, id: p.id, idx, p });
+      }
+    }
+    polys.sort((p, q) => q.depth - p.depth);
+    for (let f of polys) {
+      let vs = f.vs;
+      freeCtx.beginPath();
+      freeCtx.moveTo(vs[0].x, vs[0].y);
+      for (let i = 1; i < vs.length; i++) freeCtx.lineTo(vs[i].x, vs[i].y);
+      freeCtx.closePath();
+      freeCtx.fillStyle =
+        f.p.material === 'back'
+          ? '#9bafc1'
+          : f.p.role === 'vertical'
+            ? '#e8cfaa'
+            : f.idx === 4
+              ? '#ecd5af'
+              : f.idx === 2 || f.idx === 3
+                ? '#b38b5d'
+                : '#d5af7a';
+      freeCtx.fill();
+      freeCtx.strokeStyle = f.id === freeSelected ? '#2563eb' : '#826744';
+      freeCtx.lineWidth = f.id === freeSelected ? 3 : 1;
+      freeCtx.stroke();
+      freeProjected.push(f);
+    }
+    freeCtx.fillStyle = '#30445c';
+    freeCtx.font = '12px Arial';
+    freeCtx.textAlign = 'center';
+    freeCtx.fillText(`${a.W} × ${a.H} × ${a.D} mm`, cw / 2, ch - 15);
+  }
+  return {
+    draw() {
+      freeDraw3d();
+      return freeProjected;
+    },
+  };
+}

@@ -1,0 +1,26 @@
+{
+  "name": "furniture-design-studio",
+  "version": "1.0.14",
+  "description": "Offline single-file furniture design studio with isolated manufacturing engine",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:browser": "node tests/browser/run.mjs",
+    "test": "npm run test:unit && npm run test:browser",
+    "check:build": "node scripts/check-build.mjs",
+    "format": "prettier --write src scripts tests --ignore-path .prettierignore",
+    "format:check": "prettier --check src scripts tests --ignore-path .prettierignore"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1",
+    "prettier": "3.6.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

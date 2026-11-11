@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Furniture Design Studio v1.0.14 — Structured Edition</title>
+    <!-- FDS_STYLES -->
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>Furniture Design Studio <small>v1.0.14 محسّنة</small></h1>
+        <small>Panel furniture · design & cut-list validation · mm</small>
+      </div>
+      <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
+    </header>
+    <main class="wrap">
+      <section id="home" class="screen">
+        <div class="hero">
+          <h1>استوديو تصميم الأثاث</h1>
+          <p>اختار وحدة، عدّل تقسيماتها، وراجع قطعياتها خطوة بخطوة</p>
+        </div>
+        <div class="choices">
+          <button class="choice" id="newBtn">
+            ✎ &nbsp; تصميم جديد<span>مطبخ · تخزين · تلفزيون</span></button
+          ><button class="choice" id="libraryBtn">
+            ▤ &nbsp; مكتبة الوحدات<span>القوالب الجاهزة والقوالب الخاصة بك</span></button
+          ><button class="choice" id="freeBtn">
+            ✥ &nbsp; المصمم الحر
+            <span>ابنِ وحدة من الصفر أو من جسم جاهز · تجربة منفصلة</span></button
+          ><button class="choice" id="savedBtn">
+            ▣ &nbsp; الوحدات المحفوظة<span>افتح التصميمات أو استورد نسخة احتياطية</span>
+          </button>
+        </div>
+        <div
+          class="choices"
+          style="margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 570px"
+        >
+          <button class="choice" id="projectsBtn" style="min-height: 105px; padding: 18px">
+            📁 المشاريع<span>مشروع يضم أكثر من وحدة</span></button
+          ><button class="choice" id="factoryBtn" style="min-height: 105px; padding: 18px">
+            ▤ التصنيع<span>أوامر القص وتوزيع الألواح والملصقات</span>
+          </button>
+        </div>
+        <p class="muted" style="text-align: center">
+          الحفظ محلي في المتصفح، ومع كل حفظ يتم تنزيل ملف JSON احتياطي تلقائياً يمكن استيراده في أي
+          نسخة.
+        </p>
+      </section>
+      <section id="saved" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button>
+          <h2>الوحدات المحفوظة</h2>
+          <span class="grow"></span><button id="backupBtn">تصدير JSON</button
+          ><button id="importBtn">استيراد JSON</button
+          ><input type="file" id="importInput" accept=".json" hidden />
+        </div>
+        <div class="card"><div id="savedItems" class="saved-grid"></div></div>
+      </section>
+      <section id="library" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button>
+          <h2>مكتبة الوحدات</h2>
+          <span class="grow"></span><button id="exportLibrary">تصدير المكتبة JSON</button
+          ><button id="importLibrary">استيراد المكتبة</button
+          ><input id="libraryFile" type="file" accept=".json" hidden />
+        </div>
+        <div class="card">
+          <div class="field" style="max-width: 320px">
+            <label>بحث في المكتبة</label
+            ><input id="librarySearch" placeholder="ابحث باسم الوحدة أو القالب" />
+          </div>
+          <div class="field" style="max-width: 320px">
+            <label>التصنيف</label
+            ><select id="libraryCategory">
+              <option value="all">جميع التصنيفات</option>
+              <option value="kitchen">وحدات المطبخ</option>
+              <option value="storage">وحدات التخزين</option>
+              <option value="tv">وحدات التلفزيون</option>
+              <option value="office">الشانون والمكتبات</option>
+              <option value="desk">مكاتب المذاكرة</option>
+              <option value="custom">قوالبي الخاصة</option>
+              <option value="free">تصميماتي الحرة</option>
+            </select>
+          </div>
+          <div id="libraryItems" class="saved-grid"></div>
+        </div>
+      </section>
+      <section id="projects" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button>
+          <h2>إدارة المشاريع والوحدات</h2>
+          <span class="grow"></span><button id="projectExport">نسخة احتياطية للمشاريع JSON</button
+          ><button id="projectImport">استيراد مشاريع</button
+          ><input id="projectFile" type="file" accept=".json" hidden />
+        </div>
+        <div class="card">
+          <div class="row">
+            <input
+              id="newProjectName"
+              style="max-width: 350px"
+              placeholder="اسم المشروع — مثال: مطبخ أستاذ كيرلس"
+            /><button id="createProject" class="primary">＋ مشروع جديد</button>
+          </div>
+          <p class="muted">
+            المشروع يحتفظ بنسخ مستقلة للوحدات. بعد تعديل الوحدة احفظها مجدداً داخل المشروع لتحديث
+            نسختها؛ أوامر التصنيع القديمة لا تتغير تلقائياً.
+          </p>
+        </div>
+        <div id="projectsArea"></div>
+      </section>
+      <section id="factory" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button
+          ><button data-screen="projects">📁 المشاريع</button>
+          <h2>ورشة التصنيع — توزيع الألواح</h2>
+          <span class="grow"></span><button id="factoryExportCsv">تصدير قطعيات الأمر CSV</button
+          ><button id="factoryPrint">طباعة ملصقات القطع + باركود</button>
+        </div>
+        <div class="card">
+          <div class="two">
+            <div class="field">
+              <label>المشروع</label
+              ><select id="factoryProject"></select>
+            </div>
+            <div class="field">
+              <label>أمر التصنيع المحفوظ</label
+              ><select id="factoryOrder"></select>
+            </div>
+          </div>
+          <div id="factoryUnits" class="saved-grid"></div>
+          <div class="row" style="margin-top: 12px">
+            <button id="createOrder" class="primary">إنشاء أمر تصنيع من الوحدات المختارة</button
+            ><span class="muted">الأمر يحتفظ بلقطة ثابتة من القطعيات وأكوادها.</span>
+          </div>
+        </div>
+        <div id="orderWorkspace" hidden>
+          <div class="card">
+            <h2 id="orderHeading">بيانات أمر التصنيع</h2>
+            <p id="orderMeta" class="muted"></p>
+            <div class="two">
+              <div class="field">
+                <label>طول اللوح الخام (مم)</label><input id="sheetL" type="number" min="100" />
+              </div>
+              <div class="field">
+                <label>عرض اللوح الخام (مم)</label><input id="sheetW" type="number" min="100" />
+              </div>
+              <div class="field">
+                <label>أسلوب توزيع القطع</label
+                ><select id="nestMode">
+                  <option value="workshop">قص عملي للورشة — افتراضي</option>
+                  <option value="economy">أقل هالك — عدة ترتيبات</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>سمك سلاح القطعية (مم)</label
+                ><input id="sheetKerf" type="number" min="0" step=".5" />
+              </div>
+              <div class="field">
+                <label>هامش تنظيف أطراف اللوح (مم لكل طرف)</label
+                ><input id="sheetTrim" type="number" min="0" step=".5" />
+              </div>
+            </div>
+            <label
+              ><input id="sheetGrainLock" type="checkbox" style="width: auto" /> منع تدوير القطع ذات
+              الاتجاه «غير مهم» (أما «بالعرض» فتظل ملتزمة بعروق اللوح)</label
+            >
+            <p class="muted">
+              تُفصل الخامات والسماكات المختلفة تلقائياً. التوزيع الجديد يجرب عدة ترتيبات ويحافظ على
+              قصات مستقيمة متتابعة (Guillotine). مخطط القص إرشادي ويحتاج مطابقة تعليمات ماكينة
+              الورشة قبل التنفيذ.
+            </p>
+            <div class="row">
+              <button id="optimizeSheets" class="primary">حساب خطة القص ومراجعتها</button
+              ><button id="factorySheetPrint">طباعة مخططات القص</button>
+            </div>
+            <p id="factorySummary" class="notice"></p>
+            <div id="nestAudit" class="notice" style="margin: 10px 0" hidden></div>
+            <div id="sheetVisuals"></div>
+          </div>
+          <div class="card">
+            <h2>قطعيات أمر التصنيع</h2>
+            <div class="row">
+              <input
+                id="factorySearch"
+                placeholder="ابحث بالكود أو القطعة أو الوحدة"
+                style="max-width: 300px"
+              /><select id="factoryType" style="max-width: 220px">
+                <option value="all">كل الأنواع</option>
+                <option value="body">الجسم</option>
+                <option value="shelf">الأرفف</option>
+                <option value="divider">القواطيع</option>
+                <option value="face">الواجهات والضلف</option>
+                <option value="drawerbox">صناديق الأدراج</option>
+                <option value="back">الظهر</option>
+                <option value="other">أخرى</option></select
+              ><select id="factoryCut" style="max-width: 180px">
+                <option value="all">الكل</option>
+                <option value="yes">مطلوب قصها</option>
+                <option value="no">متوفرة</option>
+              </select>
+            </div>
+            <div class="row" style="margin: 12px 0; align-items: center">
+              <label style="display: flex; gap: 6px; align-items: center"
+                ><input type="checkbox" id="factorySelectAll" style="width: auto" /> تحديد كل
+                النتائج المعروضة</label
+              ><select id="factoryBulkGrain" style="max-width: 175px">
+                <option value="L">الثمرة بالطول</option>
+                <option value="W">الثمرة بالعرض</option>
+                <option value="free">الثمرة غير مهمة</option></select
+              ><button id="factoryApplyBulk" class="primary">تطبيق على المحدد</button
+              ><span id="factorySelectedCount" class="muted"></span>
+            </div>
+            <div class="table-scroll" style="max-height: 500px">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="factory-filter-th">تحديد</th>
+                    <th class="factory-filter-th">
+                      الكود
+                      <button type="button" class="mini" data-column-filter="1" title="فلترة الكود">
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="1" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      الوحدة
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="2"
+                        title="فلترة الوحدة"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="2" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      اسم القطعة
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="3"
+                        title="فلترة اسم القطعة"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="3" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      القص؟
+                      <button type="button" class="mini" data-column-filter="4" title="فلترة القص؟">
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="4" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      طول القص
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="5"
+                        title="فلترة طول القص"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="5" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      عرض القص
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="6"
+                        title="فلترة عرض القص"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="6" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      سمك
+                      <button type="button" class="mini" data-column-filter="7" title="فلترة سمك">
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="7" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      الخامة
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="8"
+                        title="فلترة الخامة"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="8" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      الحواف
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="9"
+                        title="فلترة الحواف"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="9" hidden></div>
+                    </th>
+                    <th class="factory-filter-th">
+                      اتجاه الثمرة
+                      <button
+                        type="button"
+                        class="mini"
+                        data-column-filter="10"
+                        title="فلترة اتجاه الثمرة"
+                      >
+                        ▼
+                      </button>
+                      <div class="factory-filter-pop" data-column-pop="10" hidden></div>
+                    </th>
+                  </tr>
+                </thead>
+                <div hidden>
+                  <button id="factoryNameFilterBtn"></button>
+                  <div id="factoryNameFilterPanel">
+                    <input id="factoryNameFilterSearch" /><button id="factoryNameFilterAll"></button
+                    ><button id="factoryNameFilterNone"></button>
+                    <div id="factoryNameFilterValues"></div>
+                    <button id="factoryNameFilterApply"></button
+                    ><button id="factoryNameFilterClear"></button>
+                  </div>
+                </div>
+                <tbody id="factoryRows"></tbody>
+              </table>
+            </div>
+            <p id="factoryPartCount" class="muted"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="free" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button
+          ><button data-screen="library">▤ المكتبة</button>
+          <h2>✥ المصمم الحر — نسخة تجريبية مستقلة</h2>
+          <span class="grow"></span><button id="freeUndo">↶ تراجع</button
+          ><button id="freeRedo">↷ إعادة</button><button id="freeExportCsv">تصدير قطعيات CSV</button
+          ><button id="freeImport">استيراد تصميم JSON</button
+          ><input type="file" id="freeImportFile" accept=".json" hidden /><button
+            id="freeSave"
+            class="primary"
+          >
+            حفظ في «تصميماتي الحرة» + JSON
+          </button>
+        </div>
+        <div class="notice" style="margin-bottom: 12px">
+          ده مصمم حر تجريبي لألواح مستقيمة متعامدة. لا يغيّر إعدادات الوحدات القديمة ولا محرك
+          قطعياتها. كل الأبعاد بالمليمتر. راجع الوصلات والاتزان والحفر قبل القص الفعلي. التصميمات
+          الحرة مش متصلة بأوامر التصنيع الجماعية لسه.
+        </div>
+        <div class="grid">
+          <div class="leftcol">
+            <div class="card">
+              <h2>1. بداية التصميم</h2>
+              <div class="row">
+                <button id="freeBlank">＋ صفحة فاضية</button
+                ><button id="freeCabinet" class="primary">▣ جسم وحدة جاهز</button>
+              </div>
+              <div class="field" style="margin-top: 10px">
+                <label>اسم التصميم</label
+                ><input id="freeName" value="تصميم حر جديد" maxlength="90" />
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label>العرض W</label
+                  ><input id="freeW" type="number" min="100" max="4000" step="1" value="900" />
+                </div>
+                <div class="field">
+                  <label>الارتفاع H</label
+                  ><input id="freeH" type="number" min="100" max="3000" step="1" value="750" />
+                </div>
+                <div class="field">
+                  <label>العمق D</label
+                  ><input id="freeD" type="number" min="100" max="1500" step="1" value="500" />
+                </div>
+                <div class="field">
+                  <label>سمك الجسم</label
+                  ><input id="freeT" type="number" min="6" max="40" step=".5" value="18" />
+                </div>
+                <div class="field">
+                  <label>سمك الظهر</label
+                  ><input id="freeB" type="number" min="3" max="30" step=".5" value="8" />
+                </div>
+                <div class="field">
+                  <label>شريط الحرف</label
+                  ><input id="freeE" type="number" min="0" max="3" step=".1" value="1" />
+                </div>
+              </div>
+              <p class="muted">
+                تغيير الأبعاد الكلية لا يمد الألواح الحرة آلياً. لتغيير علاقة قطعة بالجوانب اختَر
+                «بين الجانبين» من خصائص القطعة.
+              </p>
+            </div>
+            <div class="card">
+              <h2>2. إضافة قطعة</h2>
+              <div class="row">
+                <button data-free-add="sideL">جنب شمال</button
+                ><button data-free-add="sideR">جنب يمين</button
+                ><button data-free-add="top">سطح / رأس</button
+                ><button data-free-add="bottom">قاعدة</button
+                ><button data-free-add="shelf">رف</button
+                ><button data-free-add="divider">فاصل رأسي</button
+                ><button data-free-add="back">ظهر</button
+                ><button data-free-add="face">واجهة / ضلفة</button>
+              </div>
+              <div class="two" style="margin-top: 12px">
+                <div class="field">
+                  <label>عدد الأرفف المراد إضافتها</label
+                  ><input id="freeShelfCount" type="number" min="1" max="20" step="1" value="2" />
+                </div>
+                <div class="field">
+                  <label>عدد القواطيع الرأسية المراد إضافتها</label
+                  ><input id="freeDividerCount" type="number" min="1" max="20" step="1" value="2" />
+                </div>
+              </div>
+              <div class="row">
+                <button id="freeAddShelves" class="primary">＋ إضافة الأرفف بالعدد</button
+                ><button id="freeAddDividers" class="primary">＋ إضافة القواطيع بالعدد</button>
+              </div>
+              <p class="muted">
+                الأرفف والقواطيع الجديدة تتوزع على أكبر الفراغات المتاحة داخل الوحدة. تقدر تغير موضع
+                كل واحدة بعد الإضافة.
+              </p>
+              <hr class="divider" />
+              <div class="row">
+                <button id="freeDuplicate">نسخ المحدد</button
+                ><button id="freeRemove" style="color: #b42318">حذف المحدد</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>تحريك القطعة المحددة</h2>
+              <div class="field">
+                <label>خطوة الحركة (مم)</label
+                ><input id="freeMoveStep" type="number" min="0.5" max="100" step="0.5" value="1" />
+              </div>
+              <p class="muted">
+                حدد رفاً أو قاطوعاً ثم اضغط Ctrl + الأسهم: ↑ أعلى، ↓ أسفل، ← شمال، → يمين. اضغط
+                Shift مع Ctrl للحركة 10 خطوات مرة واحدة. الحركة لا تغير أبعاد القطعة أو مقاس قصها.
+              </p>
+              <div class="row">
+                <button data-free-move="left">← شمال</button
+                ><button data-free-move="up">↑ أعلى</button
+                ><button data-free-move="down">↓ أسفل</button
+                ><button data-free-move="right">→ يمين</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>3. خصائص اللوح المحدد</h2>
+              <div id="freeNoSelection" class="muted">
+                اختر قطعة من قائمة القطع أو بالضغط على سطحها في الـ3D.
+              </div>
+              <div id="freeInspector" hidden>
+                <div class="field"><label>اسم القطعة</label><input id="fpName" /></div>
+                <div class="two">
+                  <div class="field">
+                    <label>X — من اليسار</label><input id="fpX" type="number" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label>Y — من الأرض</label><input id="fpY" type="number" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label>Z — من الأمام</label><input id="fpZ" type="number" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label>العرض الأفقي X</label><input id="fpW" type="number" min="1" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label>الارتفاع Y</label><input id="fpH" type="number" min="1" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label>العمق Z / السمك</label><input id="fpD" type="number" min="1" step=".5" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>نوع القطعة / اتجاه التسطيح</label
+                  ><select id="fpRole">
+                    <option value="side">جنب أو فاصل رأسي (السمك بمحور X)</option>
+                    <option value="horizontal">رف / قاعدة / سطح (السمك بمحور Y)</option>
+                    <option value="vertical">ظهر أو واجهة (السمك بمحور Z)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>ربط عرض القطعة (للأرفف والقواعد والأسطح)</label
+                  ><select id="fpFit">
+                    <option value="manual">حر — المقاسات يدوية</option>
+                    <option value="between">بين الجانبين الخارجيين — يتبع عرض الوحدة والسمك</option>
+                    <option value="full">بعرض الوحدة بالكامل</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>الخامة</label
+                  ><select id="fpMaterial">
+                    <option value="body">خشب الجسم</option>
+                    <option value="back">HDF / خشب الظهر</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>اتجاه الثمرة</label
+                  ><select id="fpGrain">
+                    <option value="L">بالطول</option>
+                    <option value="W">بالعرض</option>
+                    <option value="free">غير مهم</option>
+                  </select>
+                </div>
+                <p class="muted">
+                  شريط الحرف على أطراف مقاس القطعة النهائي. اختر الحواف المطلوبة فقط.
+                </p>
+                <div class="row" id="fpEdges">
+                  <label><input type="checkbox" data-edge="top" style="width: auto" /> طول 1</label
+                  ><label
+                    ><input type="checkbox" data-edge="bottom" style="width: auto" /> طول 2</label
+                  ><label
+                    ><input type="checkbox" data-edge="left" style="width: auto" /> عرض 1</label
+                  ><label
+                    ><input type="checkbox" data-edge="right" style="width: auto" /> عرض 2</label
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="centercol">
+            <div class="card">
+              <h2>الرسم الثلاثي — تدوير بالسحب والتكبير بعجلة الماوس</h2>
+              <div class="tools">
+                <button id="freeIso">منظور 3D</button><button id="freeFront">أمامي</button
+                ><button id="freeTop">علوي</button><button id="freeZoomIn">＋ تكبير</button
+                ><button id="freeZoomOut">− تصغير</button>
+              </div>
+              <div class="viewer">
+                <canvas id="freeCanvas" style="height: 520px"></canvas>
+                <div class="hint">اضغط على القطعة لتعديلها · الأبعاد بالـmm</div>
+              </div>
+              <p id="freeStatus" class="notice" style="margin-top: 10px"></p>
+            </div>
+            <div class="card">
+              <h2>فحص قبل القطع</h2>
+              <div id="freeValidation" class="muted"></div>
+            </div>
+          </div>
+          <div class="rightcol">
+            <div class="card">
+              <h2>مكونات التصميم <span id="freeCount" class="chip"></span></h2>
+              <div id="freeParts" class="part-list"></div>
+            </div>
+            <div class="card">
+              <h2>بيان القطعيات الفعلي</h2>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>القطعة</th>
+                      <th>النهائي L × W × T</th>
+                      <th>القص L × W</th>
+                    </tr>
+                  </thead>
+                  <tbody id="freeCuts"></tbody>
+                </table>
+              </div>
+              <p class="muted">
+                مقاس القص يُخصم منه سمك شريط الحرف على الحواف المختارة. لا يتضمن سلاح القطعية؛
+                يُحتسب لاحقاً أثناء التوزيع على اللوح.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="editor" class="screen" hidden>
+        <div class="nav">
+          <button data-screen="home">⌂ الرئيسية</button
+          ><button data-screen="saved">▣ المحفوظة</button
+          ><button data-screen="library">▤ المكتبة</button
+          ><button data-screen="projects">📁 المشاريع</button
+          ><button data-screen="factory">▤ التصنيع</button><button id="undoBtn">↶ تراجع</button
+          ><button id="redoBtn">↷ إعادة</button><span class="grow"></span
+          ><span id="designName" class="chip">تصميم جديد</span
+          ><button id="duplicateBtn">نسخ الوحدة</button
+          ><button id="addToLibrary">＋ إضافة للمكتبة</button
+          ><button id="saveBtn" class="primary">حفظ الوحدة</button>
+        </div>
+        <div class="grid">
+          <div class="leftcol">
+            <div class="card">
+              <h2>1. مكتبة الوحدات</h2>
+              <div class="field">
+                <label>التصنيف</label
+                ><select id="category"></select>
+              </div>
+              <div class="preset">
+                <svg id="thumb" viewBox="0 0 100 90"></svg>
+                <div style="flex: 1">
+                  <label>نوع الوحدة</label
+                  ><select id="template"></select>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="dimensionsSection">
+              <h2>2. الأبعاد الأساسية</h2>
+              <div class="two">
+                <div class="field">
+                  <label>العرض W</label><input id="W" type="number" min="100" />
+                </div>
+                <div class="field">
+                  <label>الارتفاع H (شامل الوزرة الممتدة)</label
+                  ><input id="H" type="number" min="100" />
+                </div>
+                <div class="field">
+                  <label>العمق D</label><input id="D" type="number" min="100" />
+                </div>
+                <div class="field">
+                  <label>سمك الجسم T</label><input id="T" type="number" min="6" />
+                </div>
+                <div class="field">
+                  <label>سمك الواجهات FT</label><input id="FT" type="number" min="6" />
+                </div>
+                <div class="field">
+                  <label>سمك الظهر B</label><input id="B" type="number" min="3" />
+                </div>
+                <div class="field">
+                  <label>شريط الحرف E</label><input id="E" type="number" min="0" step=".5" />
+                </div>
+                <div class="field">
+                  <label>خلوص الواجهات من أطراف الوحدة (مم)</label
+                  ><input id="G" type="number" min="0" step=".5" />
+                </div>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label>تركيب الواجهة</label
+                  ><select id="mount">
+                    <option value="overlay">Overlay — على الوش</option>
+                    <option value="inset">Inset — غاطسة</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>تركيب الجسم</label
+                  ><select id="assembly">
+                    <option value="sides">الجوانب كاملة</option>
+                    <option value="top">الرأس والقاعدة كاملان</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>الظهر</label
+                  ><select id="back">
+                    <option value="overlay">خلف الجسم</option>
+                    <option value="groove">داخل مجرى</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>عمق المجرى</label><input id="groove" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>بعد المجرى عن الخلف</label><input id="setback" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>عرض شريحة الربط العلوية</label><input id="rail" type="number" min="30" />
+                </div>
+              </div>
+              <div id="assemblyNote" class="notice" style="margin: 5px 0 12px"></div>
+              <div class="card embedded" id="bodyPanel">
+                <h3>تكوين جسم الوحدة</h3>
+                <div class="two">
+                  <label><input type="checkbox" id="hasLeft" style="width: auto" /> جنب شمال</label
+                  ><label
+                    ><input type="checkbox" id="hasRight" style="width: auto" /> جنب يمين</label
+                  ><label
+                    ><input type="checkbox" id="hasTop" style="width: auto" /> رأس / شرائح
+                    علوية</label
+                  ><label><input type="checkbox" id="hasBottom" style="width: auto" /> قاعدة</label>
+                </div>
+                <p class="muted">
+                  إلغاء جزء يلغي قطعته فعلياً من الرسم والقطعيات، مع مراجعة صلاحية التجميع.
+                </p>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label>نوع القاعدة</label
+                  ><select id="baseType">
+                    <option value="none">بدون وزرة</option>
+                    <option value="plinth">وزرة منفصلة تحت جسم الوحدة</option>
+                    <option value="integrated">وزرة بين الجوانب الممتدة (داخل الارتفاع)</option>
+                    <option value="legs">أرجل مبسطة</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>ارتفاع الوزرة / الأرجل (مم)</label
+                  ><input id="baseHeight" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>ارتداد الوزرة من الأمام (مم)</label
+                  ><input id="baseRecess" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>الرفوف ترتد عن الأمام (مم)</label
+                  ><input id="shelfRecess" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>نوع الأرفف</label
+                  ><select id="shelfType">
+                    <option value="adjustable">متحركة</option>
+                    <option value="fixed">ثابتة</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>تركيب الظهر</label
+                  ><select id="hasBack">
+                    <option value="yes">يوجد ظهر</option>
+                    <option value="no">بدون ظهر</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label
+                  ><input id="openTop" type="checkbox" style="width: auto" /> رأس مفتوح بشرائح ربط
+                  (وحدات المطبخ السفلية)</label
+                >
+              </div>
+            </div>
+            <div class="card" id="splitSection">
+              <h2>3. تقسيمات الوحدة</h2>
+              <div class="two">
+                <div class="field">
+                  <label>عدد الفتحات الرأسية</label
+                  ><input id="bays" type="number" min="1" max="8" />
+                </div>
+                <div class="field">
+                  <label>عدد الأرفف الافتراضي للفتحات والخلايا الجديدة فقط</label
+                  ><input id="shelves" type="number" min="0" max="12" />
+                </div>
+              </div>
+              <div class="field">
+                <label>تكوين كل فتحة (ترتيب العرض: من الشمال لليمين وفق الإحداثيات)</label>
+                <div id="bayControls"></div>
+              </div>
+              <p class="muted">
+                يمكن إضافة عدة مستويات أفقية داخل كل فتحة، وتقسيم كل مستوى رأسياً إلى خلايا؛ تتحكم
+                في الضلف والأدراج والأرفف لكل خلية. الارتفاعات الخالية توزّع تلقائياً.
+              </p>
+            </div>
+          </div>
+          <div class="centercol">
+            <div class="card">
+              <h2>4. المنظور الثلاثي التفاعلي</h2>
+              <div class="tools">
+                <button id="frontView">أمام</button><button id="isoView">3D</button
+                ><button id="backView">خلف</button><button id="ghostBody">◫ شفافية الجسم</button
+                ><button id="hideFront">إخفاء الواجهات</button
+                ><button id="hideBack">إخفاء الظهر</button
+                ><button id="explode">تفكيك الأجزاء</button><button id="showDims">الأبعاد</button
+                ><button id="openSelected" disabled>فتح الضلفة / الدرج</button
+                ><button id="toggleAccessories" class="active">إخفاء الإكسسوارات</button>
+              </div>
+              <div class="viewer">
+                <canvas id="scene"></canvas>
+                <div class="hint">
+                  اسحب لتدوير الوحدة · عجلة الماوس للتكبير · اضغط على لوح لتحديده
+                </div>
+              </div>
+              <div class="row" style="margin-top: 10px">
+                <span class="pill" id="partCount"></span><span class="pill" id="faceInfo"></span
+                ><span class="pill" id="totalDims"></span>
+              </div>
+              <p id="validation" class="error"></p>
+            </div>
+            <div class="card">
+              <h2>5. المساقط الهندسية — اضغط على قطعة لتحديدها</h2>
+              <div class="views">
+                <div>
+                  <label>Front Elevation</label><svg id="front2d" viewBox="0 0 380 200"></svg>
+                </div>
+                <div><label>Side Section</label><svg id="side2d" viewBox="0 0 380 200"></svg></div>
+              </div>
+            </div>
+            <div class="card">
+              <h2>6. قائمة القطعيات (قبل تركيب الشريط)</h2>
+              <p class="muted">
+                كل مقاس بالجدول للوح نهائي. مقاس القص = المقاس النهائي − مجموع سماكات الشريط في
+                اتجاهه. التعديل يتم من إعدادات الوحدة والقطعة، وليس بتحرير أرقام معزولة عن الرسم.
+              </p>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>قص؟</th>
+                      <th>كود القطعة</th>
+                      <th>القطعة</th>
+                      <th>العدد</th>
+                      <th>الطول النهائي</th>
+                      <th>العرض النهائي</th>
+                      <th>السمك</th>
+                      <th>حواف الطول</th>
+                      <th>حواف العرض</th>
+                      <th>حواف الشريط</th>
+                      <th>الخامة</th>
+                      <th>العروق</th>
+                      <th>طول القص</th>
+                      <th>عرض القص</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cutRows"></tbody>
+                </table>
+              </div>
+              <p id="cutSummary" class="muted"></p>
+              <div id="cutChecks" class="notice" style="margin-top: 10px">
+                سيظهر هنا فحص مقاسات القص.
+              </div>
+              <div class="row" style="margin-top: 12px">
+                <button id="csvBtn" class="primary">تصدير المطلوب قصه CSV</button
+                ><button id="csvAllBtn">تصدير جميع القطعيات</button
+                ><button id="runChecksBtn">فحص الحسابات</button
+                ><button id="jsonBtn">تصدير التصميم JSON</button>
+              </div>
+            </div>
+          </div>
+          <div class="rightcol">
+            <div class="card">
+              <h2>7. القطعة المحددة</h2>
+              <div id="selectedInfo" class="muted">اضغط على قطعة في 3D أو من القائمة.</div>
+              <hr class="divider" />
+              <div id="selectedEditor"></div>
+            </div>
+            <div class="card">
+              <h2>8. أجزاء الوحدة</h2>
+              <div class="row">
+                <button id="allVisible" class="mini">إظهار الكل</button
+                ><button id="hideAllFaces" class="mini">إخفاء الضلف</button>
+              </div>
+              <div id="partsList" class="part-list"></div>
+            </div>
+            <div class="card" id="manufacturingSection">
+              <h2>9. إعدادات التصنيع</h2>
+              <div class="field">
+                <label>الخلوص بين الضلف المتجاورة (مم)</label
+                ><input id="doorGap" type="number" min="0" step=".5" />
+              </div>
+              <div class="field">
+                <label>خلوص مجرى الدرج لكل جانب (mm)</label
+                ><input id="slideClearance" type="number" min="0" step=".5" />
+              </div>
+              <div class="field">
+                <label>سمك خشب صندوق الدرج (الجوانب والمقدمة والظهر)</label
+                ><input id="drawerT" type="number" min="6" />
+              </div>
+              <div class="field">
+                <label>الخلوص الرأسي بين وشوش الأدراج (مم)</label
+                ><input id="faceGap" type="number" min="0" step=".5" />
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label>عمق صندوق الدرج (مم؛ صفر = تلقائي)</label
+                  ><input id="drawerDepth" type="number" min="0" placeholder="0 = تلقائي" />
+                </div>
+                <div class="field">
+                  <label>سمك قاع الدرج (مم)</label
+                  ><input id="drawerBottomT" type="number" min="3" />
+                </div>
+                <div class="field">
+                  <label>تركيب قاع الدرج</label
+                  ><select id="drawerBottomMode">
+                    <option value="inside">داخل الصندوق</option>
+                    <option value="under">أسفل الصندوق</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>ارتفاع القاع داخل الصندوق (مم)</label
+                  ><input id="drawerBottomRise" type="number" min="0" />
+                </div>
+                <div class="field">
+                  <label>عدد أجزاء الظهر</label
+                  ><input id="backSections" type="number" min="1" max="4" />
+                </div>
+                <div class="field">
+                  <label>شرائح تدعيم إضافية تحت الرأس</label
+                  ><select id="extraRails">
+                    <option value="0">بدون</option>
+                    <option value="1">أمامية وخلفية</option>
+                  </select>
+                </div>
+              </div>
+              <div class="notice">
+                صندوق الدرج: جوانب كاملة العمق، وأمامه وظهره بين الجوانب. القاع الداخلي بين جوانب
+                ومقدمة وظهر الصندوق؛ القاع السفلي أسفلهم. الإكسسوارات في 3D تمثيل توضيحي فقط وليست
+                مواصفات تخريم أو تركيب معتمدة. لا تشمل القطعيات أخاديد أو فتحات تثبيت القاع، تخريم
+                المفصلات أو المجاري المعدنية. راجع طريقة التجميع الفعلية قبل التنفيذ.
+              </div>
+            </div>
+            <div class="card">
+              <h2>10. إعدادات افتراضية</h2>
+              <div class="row">
+                <button id="saveDefaults">حفظ الإعدادات الحالية كافتراضي</button
+                ><button id="loadDefaults">تطبيق الافتراضي</button>
+              </div>
+              <p class="muted">
+                يحفظ سماكات الألواح وطريقة التجميع والخلوص والظهر والوزرة وإعدادات تصنيع الأدراج. لا
+                يغير أبعاد المشروع أو ارتفاعات واجهات الأدراج.
+              </p>
+            </div>
+            <div class="card">
+              <h2>11. معاينة الخامة</h2>
+              <div class="field">
+                <label>لون اللوح</label
+                ><select id="finish">
+                  <option value="wood">خشبي فاتح</option>
+                  <option value="white">أبيض</option>
+                  <option value="gray">رمادي</option>
+                  <option value="dark">خشبي داكن</option>
+                </select>
+              </div>
+              <p class="muted">
+                يمكن اختيار خامة وعروق وسمك الرف/الواجهة لكل قطعة من لوحة «القطعة المحددة». سُمك
+                هيكل الجسم كله يبقى موحداً للحفاظ على قواعد التعشيق.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div
+        id="saveModal"
+        hidden
+        style="
+          position: fixed;
+          inset: 0;
+          background: #0c1d35a8;
+          z-index: 1000;
+          display: none;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        "
+      >
+        <div
+          style="
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: min(430px, 100%);
+            box-shadow: 0 18px 70px #0004;
+          "
+        >
+          <h2>حفظ تصميم الوحدة</h2>
+          <p class="muted">
+            اكتب اسم الوحدة. هيتحفظ كل إعدادات التصميم والتقسيمات والقطعيات المرتبطة بيها.
+          </p>
+          <form id="saveForm">
+            <label for="saveName">اسم التصميم</label
+            ><input
+              id="saveName"
+              required
+              maxlength="100"
+              placeholder="مثال: دولاب غرفة النوم"
+              style="margin: 8px 0 16px"
+            />
+            <div class="row" style="justify-content: flex-end">
+              <button type="button" id="cancelSave">إلغاء</button
+              ><button type="submit" class="primary">حفظ التصميم</button>
+            </div>
+          </form>
+          <p id="saveMessage" class="muted" role="status" style="margin-top: 12px"></p>
+        </div>
+      </div>
+      <div
+        id="edgeModal"
+        hidden
+        style="
+          position: fixed;
+          inset: 0;
+          background: #0c1d35b8;
+          z-index: 1200;
+          align-items: center;
+          justify-content: center;
+          padding: 15px;
+        "
+      >
+        <div class="card" style="width: min(510px, 100%); max-height: 94vh; overflow: auto">
+          <div class="row" style="justify-content: space-between">
+            <h2 id="edgeTitle">حواف القطعة</h2>
+            <button id="edgeClose">إغلاق ×</button>
+          </div>
+          <p class="muted">
+            اضغط على الحواف لتفعيل/إلغاء الشريط. الرسم يوضح الوجه المسطح للقطعة واتجاه تركيبها داخل
+            الوحدة. أسماء الحواف تتغير حسب نوع القطعة، ويظهر مقاس القص فوراً.
+          </p>
+          <div class="edgeDrawing">
+            <button data-side="top" class="edgeButton edgeTop">أعلى</button
+            ><button data-side="left" class="edgeButton edgeLeft">شمال</button>
+            <div class="edgeWood" id="edgeWood">قطعة خشب</div>
+            <button data-side="right" class="edgeButton edgeRight">يمين</button
+            ><button data-side="bottom" class="edgeButton edgeBottom">أسفل</button>
+          </div>
+          <div id="edgeResults" class="notice"></div>
+          <div class="row" style="margin-top: 12px; justify-content: flex-end">
+            <button id="edgeReset">الافتراضي</button
+            ><button class="primary" id="edgeDone">حفظ الحواف</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="foot">
+      v1.0.14 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+    </footer>
+    <!-- FDS_SCRIPT -->
+  </body>
+</html>
