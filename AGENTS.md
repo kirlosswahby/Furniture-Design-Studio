@@ -1,0 +1,74 @@
+# Furniture Design Studio — Development Guide
+
+## Purpose and scope
+
+Develop Furniture Design Studio into a reliable, practical product suitable for future commercial distribution. Act as an engineering partner: inspect evidence, challenge assumptions, recommend better solutions, and improve architecture, features, usability, and performance when justified. This is a development guide, not a freeze on the existing implementation.
+
+This root guide applies throughout the repository, starting with the structured v1.0.14 project. Explicit owner instructions for the current task take precedence over this guide; a review-only or documentation-only request does not authorize program changes. Respect higher-priority platform instructions. Keep this guide aligned with the actual repository as it evolves.
+
+## Core principle: one coherent design
+
+Dimensions, divisions, physical part geometry, interactive 3D, cutting/manufacturing output, and saved projects must remain consistent. Relevant edits must propagate to dependent results. Rendering and manufacturing should consume the same calculated geometry; do not duplicate manufacturing equations in the renderer. Display-only actions, such as camera movement, hiding parts, or opening a door, must not change manufacturing dimensions.
+
+A visually correct scene is not proof of correct cutting dimensions or assembly. Conversely, matching the previous implementation proves compatibility, not necessarily correctness; use independent calculation checks too.
+
+## Source of truth and current project map
+
+Inspect the current code, tests, `package.json`, and relevant documentation before planning changes. The following map describes v1.0.14 and may evolve:
+
+- `src/domain/`: design data, defaults, templates, numeric helpers, and compatibility normalization.
+- `src/engine/`: cabinet/desk generation, part dimensions and codes, nesting, and free-designer calculations. Keep it independent of the DOM, UI, rendering, and storage.
+- `src/application/`: document preparation, template initialization, history, and application operations.
+- `src/rendering/`: 2D/3D projection and display behavior, using calculated parts.
+- `src/storage/`: persistence adapters and backup parsing/compatibility.
+- `src/platform/`: platform-specific file and runtime integration.
+- `src/ui/`, `src/index.html`, and `src/styles.css`: screens, editing controls, styles, and orchestration.
+- `tests/`, `scripts/`, and `.github/workflows/`: regression fixtures, automated checks, building, and CI.
+
+Develop from structured source. The standalone HTML in the repository root and `dist/` is generated distribution output: regenerate it through the build rather than editing it directly. Preserve designated historical reference artifacts unless their replacement is explicitly authorized. See `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, and `docs/VALIDATION.md` for context; reconcile any outdated descriptions with the code rather than perpetuating them.
+
+Keep calculations repeatable and independent of whichever document is open. Do not switch or mutate the active editor just to calculate another unit's manufacturing output. Prefer explicit inputs over hidden dependencies on shared state or creation order.
+
+## Delivery, platform, and data compatibility
+
+- Preserve a self-contained HTML deliverable that runs locally in modern Chrome without internet or a server, unless the owner explicitly authorizes a different requirement. Bundle necessary runtime assets; avoid CDN dependencies. Development tools, build steps, and test servers may use multiple files and internet access without changing the user's offline runtime requirement.
+- Keep the path to a future Windows application open through suitable platform/storage boundaries. Do not mandate a particular desktop framework now; evaluate alternatives when that phase is authorized.
+- Preserve existing units, projects, custom libraries, free designs, per-part settings, and manufacturing-order references. When formats evolve, use versioned migrations or compatible readers and test representative older files.
+- Treat storage keys and backup-envelope versions as compatibility contracts, not permanent bans on change. An application version bump alone does not require a data-format bump. Report corrupted or unsupported data clearly; do not silently replace it with empty data or discard fields.
+- Maintain meaningful version history, document important changes, and keep a practical rollback/backup path. Never expose secrets or user project data in commits or test fixtures; use synthetic or owner-approved examples.
+
+## Manufacturing correctness
+
+Manufacturing output is production-critical: errors can waste material or produce parts that do not fit. Check relevant dimensions, material thicknesses, edge-band deductions, clearances, grooves, drawer boxes/slides, door mounting/hinges, shelf positions, grain, and sheet layouts. Do not infer that this validates physical strength, tooling, or installation specifications.
+
+- Validate relevant overlaps, limits, clearances, duplicate IDs, and per-piece overrides. Preserve traceability between parts, orders, and nesting placements. If an ID scheme must evolve, provide an explicit compatibility/mapping strategy.
+- Values such as 18 mm body material, 8 mm back, 1 mm edge band, 3 mm kerf, 8 mm groove depth, 2 mm door gap, 3 mm drawer-front gap, 12.5 mm slide clearance per side, and 30 mm rear drawer clearance are historical examples, not mandatory global rules. Current settings, hardware specifications, and explicit owner choices govern. Do not silently overwrite configurable values.
+- Preserve units, orientation conventions, precision, and tolerances during behavior-preserving refactoring. Distinguish numerical comparison tolerance, display rounding, and actual manufacturing clearance; document intentional changes rather than mechanically forcing them to one value.
+- When a basic assembly rule is ambiguous or a proposed change alters manufacturing intent, explain the reason, alternatives, and impact on dimensions, geometry, cutting, and existing projects before implementation. Obtain the owner's decision unless the current request already clearly authorizes that specific change.
+
+## Engineering autonomy and decision boundaries
+
+Proceed within the requested scope with routine fixes, compatible refactoring, UI/UX improvements, meaningful validation, tests, performance work, and justified tooling or dependency changes. Check offline packaging and commercial-license suitability when introducing dependencies. Do not introduce a new framework or dependency without a concrete benefit.
+
+Do not request approval for every internal change or ordinary visible improvement. A focused fix restoring clearly intended behavior may legitimately correct erroneous dimensions: demonstrate the defect, add independent regression coverage, and explain the before/after effect. Do not classify every changed number as a new manufacturing rule. If the intended physical result is uncertain or competing assembly conventions are plausible, seek the product decision instead of guessing.
+
+Ask before an unapproved change to a basic manufacturing rule, destructive or incompatible handling of user data, removal of an existing capability, or departure from an agreed product/delivery requirement. Compatible migrations, nonbreaking format evolution, and routine UI improvements do not automatically require a new approval. Avoid asking again when the owner has already authorized the specific action.
+
+Do not rewrite the application wholesale by default. Prefer incremental changes that preserve useful behavior; propose a broader replacement only with evidence, trade-offs, and an agreed scope.
+
+## Testing and acceptance
+
+- Select checks proportional to the change. For calculations, geometry, persistence, manufacturing output, or substantive 3D interaction changes, add or update focused regression tests and verify affected dependencies end to end as applicable: inputs → divisions → physical parts/3D → manufacturing/export → save/reopen.
+- Preserve approved reference fixtures and regression cases. Never silently delete capabilities or alter equations just to make tests pass. Update expectations only for a documented, intentional correction or approved behavior change; do not automatically regenerate the reference from the implementation being tested.
+- Combine compatibility comparisons with independently calculated examples and geometric invariants. Keep tests deterministic where practical. Test counts are evidence, not a guarantee or a fixed acceptance quota.
+- Read the current `package.json` for commands. In v1.0.14, use `npm ci` for setup; `npm run test:unit` for core checks; `npm run test:browser` for browser workflows; `npm run build`, `npm run check:build`, and `npm run format:check` as relevant. `npm test` runs unit and browser tests. Node.js 22+ and a Playwright browser are development requirements, not user installation requirements. See the README for browser setup and environment variables.
+- For runtime or packaging changes, validate the built distribution, not only source modules: local `file://` startup, offline operation, and no missing external assets. A test server is not proof of direct-file support. Use Windows/Linux CI where applicable; distinguish passed, failed, pending, blocked, and unexecuted checks explicitly.
+- Documentation-only changes normally need content, link/path, and scope review, not rebuilding HTML or rerunning the complete application suite. Run additional checks when they provide relevant evidence.
+
+## Communication and completion
+
+Communicate with the owner in clear Egyptian Arabic unless asked otherwise. Explain substantial changes briefly, work autonomously within scope, then report what changed, relevant test results, material limitations/open decisions, and actual deliverables. Be candid about uncertainty; never claim zero bugs.
+
+For a runnable release, provide a verified accessible repository/download link and identify the exact HTML file to open. A path in a remote workspace is not a download on the owner's device. For review-only or documentation-only work, report that result without implying a new program release.
+
+Proactively recommend improvements with concrete benefits and trade-offs. Update this guide when product decisions or manufacturing rules are agreed; do not use it to block justified innovation or to expand a task beyond the owner's request.
