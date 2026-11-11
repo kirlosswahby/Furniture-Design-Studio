@@ -1,3 +1,5 @@
+import { deriveFreePanel } from './free-geometry.js';
+import { resolveFreeLayout, validateLayout } from './free-layout.js';
 import { clone } from '../domain/numbers.js';
 export function freeRound(v) {
   return Math.round(v * 100) / 100;
@@ -15,6 +17,17 @@ export function validateFreeData(state) {
   for (const k of ['W', 'H', 'D', 'T', 'B', 'E'])
     if (typeof state[k] !== 'number' || !Number.isFinite(state[k]))
       throw Error('قيمة غير صالحة: ' + k);
+  if (
+    state.W < 100 ||
+    state.H < 100 ||
+    state.D < 100 ||
+    state.T < 6 ||
+    state.B < 3 ||
+    state.E < 0 ||
+    state.W <= 2 * state.T ||
+    state.H <= 2 * state.T
+  )
+    throw Error('الأبعاد الأساسية للتصميم غير صالحة.');
   const ids = new Set();
   for (const p of state.panels) {
     if (
@@ -26,7 +39,10 @@ export function validateFreeData(state) {
       !['body', 'back'].includes(p.material) ||
       !['L', 'W', 'free'].includes(p.grain) ||
       !p.edges ||
-      ['x', 'y', 'z', 'w', 'h', 'd'].some((k) => typeof p[k] !== 'number' || !Number.isFinite(p[k]))
+      ['x', 'y', 'z', 'w', 'h', 'd'].some(
+        (k) => typeof p[k] !== 'number' || !Number.isFinite(p[k]),
+      ) ||
+      ['w', 'h', 'd'].some((k) => p[k] <= 0)
     )
       throw Error('بيانات لوح غير صالحة.');
     ids.add(p.id);
@@ -36,64 +52,23 @@ export function validateFreeData(state) {
     copy.nextId,
     ...copy.panels.map((p) => Number(p.id.match(/^FP(\d+)$/)?.[1] || 0) + 1),
   );
-  return copy;
+  validateLayout(copy);
+  if (copy.layout)
+    copy.nextId = Math.max(
+      copy.nextId,
+      ...[...copy.layout.boards.map((p) => p.id), ...Object.values(copy.layout.partIds)].map(
+        (id) => Number(id.match(/^FP(\d+)$/)?.[1] || 0) + 1,
+      ),
+    );
+  return copy.layout ? resolveFreeLayout(copy) : copy;
 }
 export function createFreeContext(input) {
-  const freeState = clone(input);
+  const freeState = input.layout ? resolveFreeLayout(input) : clone(input);
   function freeDerived(p) {
-    const q = { ...p },
-      a = freeState,
-      t = a.T,
-      b = a.B;
-    if (p.anchor === 'sideL') {
-      q.x = 0;
-      q.y = 0;
-      q.z = 0;
-      q.w = t;
-      q.h = a.H;
-      q.d = a.D;
-    }
-    if (p.anchor === 'sideR') {
-      q.x = a.W - t;
-      q.y = 0;
-      q.z = 0;
-      q.w = t;
-      q.h = a.H;
-      q.d = a.D;
-    }
-    if (p.anchor === 'top') {
-      q.x = t;
-      q.y = a.H - t;
-      q.z = 0;
-      q.w = a.W - 2 * t;
-      q.h = t;
-      q.d = a.D;
-    }
-    if (p.anchor === 'bottom') {
-      q.x = t;
-      q.y = 0;
-      q.z = 0;
-      q.w = a.W - 2 * t;
-      q.h = t;
-      q.d = a.D;
-    }
-    if (p.anchor === 'back') {
-      q.x = t;
-      q.y = t;
-      q.z = a.D - b;
-      q.w = a.W - 2 * t;
-      q.h = a.H - 2 * t;
-      q.d = b;
-    }
-    if (p.fit === 'between' && p.role === 'horizontal') {
-      q.x = freeState.T;
-      q.w = freeState.W - 2 * freeState.T;
-    }
-    if (p.fit === 'full' && p.role === 'horizontal') {
-      q.x = 0;
-      q.w = freeState.W;
-    }
-    return q;
+    return deriveFreePanel(
+      freeState,
+      input.layout ? freeState.panels.find((q) => q.id === p.id) || p : p,
+    );
   }
   function freeDimensions(p) {
     let q = freeDerived(p);
@@ -151,9 +126,19 @@ export function createFreeContext(input) {
         q.z < -a.T - 0.01
       )
         problems.push('قطعة خارج الحدود الاسمية للوحدة: ' + p.name);
-      if (p.role === 'side' && Math.abs(q.w - a.T) > 0.01 && p.material === 'body')
+      if (
+        p.role === 'side' &&
+        Math.abs(q.w - a.T) > 0.01 &&
+        p.material === 'body' &&
+        !p.customThickness
+      )
         problems.push('تحذير: سمك الجنب مختلف عن السمك العام: ' + p.name);
-      if (p.role === 'horizontal' && Math.abs(q.h - a.T) > 0.01 && p.material === 'body')
+      if (
+        p.role === 'horizontal' &&
+        Math.abs(q.h - a.T) > 0.01 &&
+        p.material === 'body' &&
+        !p.customThickness
+      )
         problems.push('تحذير: سمك الرف مختلف عن السمك العام: ' + p.name);
       if (p.role === 'vertical' && p.material === 'back' && Math.abs(q.d - a.B) > 0.01)
         problems.push('تحذير: سمك الظهر مختلف عن الإعداد العام: ' + p.name);
@@ -186,9 +171,13 @@ export function createFreeContext(input) {
 export function calculateFreeDesign(input) {
   const c = createFreeContext(input);
   return {
-    parts: input.panels.map(c.freeDerived),
+    parts: (input.layout ? resolveFreeLayout(input).panels : input.panels).map(c.freeDerived),
     issues: c.freeValidate(),
     collisions: c.freeCollisionWarnings(),
-    cuts: input.panels.map((p) => ({ id: p.id, final: c.freeDimensions(p), cut: c.freeCut(p) })),
+    cuts: (input.layout ? resolveFreeLayout(input).panels : input.panels).map((p) => ({
+      id: p.id,
+      final: c.freeDimensions(p),
+      cut: c.freeCut(p),
+    })),
   };
 }

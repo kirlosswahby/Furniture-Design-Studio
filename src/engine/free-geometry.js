@@ -1,0 +1,23 @@
+/** Physical coordinates of legacy anchored/free panels; no topology or UI dependency. */
+export function deriveFreePanel(state, p) {
+  const q = { ...p },
+    a = state,
+    t = a.T,
+    b = a.B;
+  if (p.anchor === 'sideL') Object.assign(q, { x: 0, y: 0, z: 0, w: t, h: a.H, d: a.D });
+  if (p.anchor === 'sideR') Object.assign(q, { x: a.W - t, y: 0, z: 0, w: t, h: a.H, d: a.D });
+  if (p.anchor === 'top')
+    Object.assign(q, { x: t, y: a.H - t, z: 0, w: a.W - 2 * t, h: t, d: a.D });
+  if (p.anchor === 'bottom') Object.assign(q, { x: t, y: 0, z: 0, w: a.W - 2 * t, h: t, d: a.D });
+  if (p.anchor === 'back')
+    Object.assign(q, { x: t, y: t, z: a.D - b, w: a.W - 2 * t, h: a.H - 2 * t, d: b });
+  if (p.fit === 'between' && p.role === 'horizontal') {
+    q.x = t;
+    q.w = a.W - 2 * t;
+  }
+  if (p.fit === 'full' && p.role === 'horizontal') {
+    q.x = 0;
+    q.w = a.W;
+  }
+  return q;
+}

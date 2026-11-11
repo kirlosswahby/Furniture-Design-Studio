@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.0.14 — Structured Edition</title>
+    <title>Furniture Design Studio v1.1.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.0.14 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.1.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -345,7 +345,7 @@
         <div class="nav">
           <button data-screen="home">⌂ الرئيسية</button
           ><button data-screen="library">▤ المكتبة</button>
-          <h2>✥ المصمم الحر — نسخة تجريبية مستقلة</h2>
+          <h2>✥ المصمم الحر — ورشة التقسيم</h2>
           <span class="grow"></span><button id="freeUndo">↶ تراجع</button
           ><button id="freeRedo">↷ إعادة</button><button id="freeExportCsv">تصدير قطعيات CSV</button
           ><button id="freeImport">استيراد تصميم JSON</button
@@ -357,9 +357,14 @@
           </button>
         </div>
         <div class="notice" style="margin-bottom: 12px">
-          ده مصمم حر تجريبي لألواح مستقيمة متعامدة. لا يغيّر إعدادات الوحدات القديمة ولا محرك
-          قطعياتها. كل الأبعاد بالمليمتر. راجع الوصلات والاتزان والحفر قبل القص الفعلي. التصميمات
-          الحرة مش متصلة بأوامر التصنيع الجماعية لسه.
+          اختار فراغ، ضيف أرفف أو قواطيع، وراجع القطع الحقيقية قبل الاعتماد. تغيير طريقة التجميع
+          يعيد حساب القطع والرسم معًا. كل المقاسات بالمليمتر. التصدير هنا مستقل عن أوامر المشاريع
+          الجماعية.
+        </div>
+        <div class="free-metrics">
+          <div><span>فراغات صافية</span><b id="freeMetricSpaces">1</b></div>
+          <div><span>ألواح التصميم الأصلية</span><b id="freeMetricBoards">0</b></div>
+          <div><span>قطع التصنيع الفعلية</span><b id="freeMetricParts">0</b></div>
         </div>
         <div class="grid">
           <div class="leftcol">
@@ -400,12 +405,40 @@
                 </div>
               </div>
               <p class="muted">
-                تغيير الأبعاد الكلية لا يمد الألواح الحرة آلياً. لتغيير علاقة قطعة بالجوانب اختَر
-                «بين الجانبين» من خصائص القطعة.
+                الألواح المرتبطة بالفراغ تتبع تغيير أبعاده. التعديل اليدوي للأبعاد يسمح بفك
+                الارتباط؛ المعاينة توضّح أثره قبل التطبيق.
               </p>
             </div>
             <div class="card">
-              <h2>2. إضافة قطعة</h2>
+              <h2>2. التجميع ونطاق الإضافة</h2>
+              <div class="field">
+                <label for="freeAssembly">أي الألواح يظل مستمرًا؟</label
+                ><select id="freeAssembly">
+                  <option value="divider-continuous">القواطيع مستمرة — تقسيم الأرفف</option>
+                  <option value="shelf-continuous">الأرفف مستمرة — تقسيم القواطيع</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="freeJointGap">خلوص الوصلة لكل جهة من اللوح القاطع (مم)</label
+                ><input id="freeJointGap" type="number" value="0" min="0" max="5" step=".1" /><small
+                  >صفر = تلامس عند الوجه. لا يُخصم سمك القاطع مرتين.</small
+                >
+              </div>
+              <div class="field">
+                <label for="freeSpaceTarget">أضف داخل</label
+                ><select id="freeSpaceTarget">
+                  <option value="">الوحدة كلها</option>
+                </select>
+              </div>
+              <p id="freeScopeInfo" class="notice"></p>
+              <div class="row">
+                <button id="freeResolve">معالجة التقاطعات</button
+                ><button id="freeFitDepth">ضبط العمق خلف الظهر</button>
+              </div>
+              <p class="muted">كل تغيير تجميع له معاينة؛ لا تتغير التصميمات القديمة بمجرد فتحها.</p>
+            </div>
+            <div class="card">
+              <h2>3. إضافة ألواح وتقسيمات</h2>
               <div class="row">
                 <button data-free-add="sideL">جنب شمال</button
                 ><button data-free-add="sideR">جنب يمين</button
@@ -431,8 +464,9 @@
                 ><button id="freeAddDividers" class="primary">＋ إضافة القواطيع بالعدد</button>
               </div>
               <p class="muted">
-                الأرفف والقواطيع الجديدة تتوزع على أكبر الفراغات المتاحة داخل الوحدة. تقدر تغير موضع
-                كل واحدة بعد الإضافة.
+                الإضافة تتوزع بالتساوي داخل النطاق المحدد؛ ومع وجود ألواح موازية في الوحدة كلها
+                نستخدم أكبر مسافة خالية. لو اخترت الوحدة كلها، هتتعالج تقاطعات الأرفف والقواطيع حسب
+                طريقة التجميع.
               </p>
               <hr class="divider" />
               <div class="row">
@@ -448,7 +482,8 @@
               </div>
               <p class="muted">
                 حدد رفاً أو قاطوعاً ثم اضغط Ctrl + الأسهم: ↑ أعلى، ↓ أسفل، ← شمال، → يمين. اضغط
-                Shift مع Ctrl للحركة 10 خطوات مرة واحدة. الحركة لا تغير أبعاد القطعة أو مقاس قصها.
+                Shift مع Ctrl للحركة 10 خطوات مرة واحدة. تحريك لوح مرتبط قد يغيّر مقاسات القطع
+                المتصلة به، وبيان التصنيع يتحدث معه.
               </p>
               <div class="row">
                 <button data-free-move="left">← شمال</button
@@ -458,7 +493,9 @@
               </div>
             </div>
             <div class="card">
-              <h2>3. خصائص اللوح المحدد</h2>
+              <h2>4. خصائص اللوح المحدد</h2>
+              <p id="freeSourceInfo" class="notice"></p>
+              <button id="freeDetach" class="mini">فصل الأجزاء لتحريرها بشكل مستقل</button>
               <div id="freeNoSelection" class="muted">
                 اختر قطعة من قائمة القطع أو بالضغط على سطحها في الـ3D.
               </div>
@@ -533,7 +570,21 @@
           </div>
           <div class="centercol">
             <div class="card">
-              <h2>الرسم الثلاثي — تدوير بالسحب والتكبير بعجلة الماوس</h2>
+              <h2>تكوين جاهز أو تقسيم حسب احتياجك</h2>
+              <div class="row free-preset">
+                <select id="freePreset" aria-label="التكوين الجاهز">
+                  <option value="bookcase">مكتبة: عمودان × 4 صفوف</option>
+                  <option value="storage">تخزين: 3 أعمدة × 3 صفوف</option>
+                  <option value="shelves">وحدة بخمسة فراغات أفقية</option>
+                  <option value="blank">جسم بدون تقسيمات</option></select
+                ><button id="freePresetApply" class="primary">معاينة التكوين</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row" style="justify-content: space-between">
+                <h2>المنظور الثلاثي — ألواح التصنيع الفعلية</h2>
+                <button id="freeLabels" class="mini">أكواد القطع</button>
+              </div>
               <div class="tools">
                 <button id="freeIso">منظور 3D</button><button id="freeFront">أمامي</button
                 ><button id="freeTop">علوي</button><button id="freeZoomIn">＋ تكبير</button
@@ -544,6 +595,22 @@
                 <div class="hint">اضغط على القطعة لتعديلها · الأبعاد بالـmm</div>
               </div>
               <p id="freeStatus" class="notice" style="margin-top: 10px"></p>
+            </div>
+            <div class="card">
+              <div class="row" style="justify-content: space-between">
+                <h2>اختار الفراغ من المسقط الأمامي</h2>
+                <button id="freeWholeUnit" class="mini">الوحدة كلها</button
+                ><button id="freePlanExport" class="mini">تنزيل المسقط SVG</button>
+              </div>
+              <svg
+                id="freeFrontPlan"
+                xmlns="http://www.w3.org/2000/svg"
+                class="free-front-plan"
+                aria-label="فراغات التصميم وأبعادها"
+              ></svg>
+              <p class="muted">
+                اضغط على فراغ لتقسيمه وحده. أرقام الفراغات والمقاسات صافية بعد سمك الألواح.
+              </p>
             </div>
             <div class="card">
               <h2>فحص قبل القطع</h2>
@@ -576,6 +643,41 @@
             </div>
           </div>
         </div>
+        <dialog id="freePlan" class="free-plan-dialog">
+          <div class="free-dialog-head">
+            <h2 id="freePlanTitle">معاينة التعديل</h2>
+            <p id="freePlanSummary"></p>
+          </div>
+          <div class="free-dialog-body">
+            <svg
+              id="freePlanSvg"
+              xmlns="http://www.w3.org/2000/svg"
+              class="free-front-plan"
+              aria-label="معاينة التكوين المقترح"
+            ></svg>
+            <p id="freePlanWarnings"></p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>القطعة المتغيرة أو الجديدة</th>
+                    <th>عرض X × ارتفاع Y × عمق Z (مم)</th>
+                  </tr>
+                </thead>
+                <tbody id="freePlanRows"></tbody>
+              </table>
+            </div>
+            <p class="muted">
+              هذه مقاسات الألواح النهائية. خصم شريط الحرف يظهر في بيان القص بعد الاعتماد. راجع
+              المقاسات والخلوصات قبل التنفيذ.
+            </p>
+          </div>
+          <div class="free-dialog-actions">
+            <button id="freePlanCancel">إلغاء — الاحتفاظ بالتصميم الحالي</button
+            ><button id="freePlanConfirm" class="primary">اعتماد التعديل</button>
+          </div>
+        </dialog>
       </section>
       <section id="editor" class="screen" hidden>
         <div class="nav">
@@ -1008,7 +1110,7 @@
       </div>
     </main>
     <footer class="foot">
-      v1.0.14 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.1.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

@@ -5,7 +5,14 @@ export function createFreeRenderer(bindings) {
   const freeDerived = bindings.derive;
   let freeProjected = [];
   function freeDraw3d() {
-    const { freeState, freeCamera, freeSelected } = bindings.state();
+    const {
+      freeState,
+      freeCamera,
+      freeSelected,
+      invalidIds = [],
+      showNames = false,
+      selectedSource = null,
+    } = bindings.state();
     if ($('free').hidden) return;
     const c = freeCanvas,
       rect = c.getBoundingClientRect();
@@ -75,8 +82,9 @@ export function createFreeRenderer(bindings) {
       freeCtx.moveTo(vs[0].x, vs[0].y);
       for (let i = 1; i < vs.length; i++) freeCtx.lineTo(vs[i].x, vs[i].y);
       freeCtx.closePath();
-      freeCtx.fillStyle =
-        f.p.material === 'back'
+      freeCtx.fillStyle = invalidIds.includes(f.id)
+        ? '#f3a7a2'
+        : f.p.material === 'back'
           ? '#9bafc1'
           : f.p.role === 'vertical'
             ? '#e8cfaa'
@@ -86,11 +94,26 @@ export function createFreeRenderer(bindings) {
                 ? '#b38b5d'
                 : '#d5af7a';
       freeCtx.fill();
-      freeCtx.strokeStyle = f.id === freeSelected ? '#2563eb' : '#826744';
-      freeCtx.lineWidth = f.id === freeSelected ? 3 : 1;
+      const highlighted =
+        f.id === freeSelected || (selectedSource && f.p.sourceId === selectedSource);
+      freeCtx.strokeStyle = highlighted ? '#2563eb' : '#826744';
+      freeCtx.lineWidth = highlighted ? 3 : 1;
       freeCtx.stroke();
       freeProjected.push(f);
     }
+    if (showNames) {
+      freeCtx.font = '11px Arial';
+      freeCtx.textAlign = 'center';
+      const seen = new Set();
+      for (const f of [...polys].reverse()) {
+        if (seen.has(f.id)) continue;
+        seen.add(f.id);
+        const c = project(f.p.x + f.p.w / 2, f.p.y + f.p.h / 2, f.p.z);
+        freeCtx.fillStyle = '#143454';
+        freeCtx.fillText(f.id, c.x, c.y);
+      }
+    }
+    freeCtx.direction = 'ltr';
     freeCtx.fillStyle = '#30445c';
     freeCtx.font = '12px Arial';
     freeCtx.textAlign = 'center';

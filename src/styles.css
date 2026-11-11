@@ -620,3 +620,171 @@ th:has(.name-filter-panel) {
 .factory-filter-pop input[type='text'] {
   width: 100%;
 }
+/* Free Studio 1.1 — scoped to the free designer, preserving the cabinet editor. */
+#free .free-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+#free .free-metrics > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dbe4ec;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #52677c;
+}
+#free .free-metrics b {
+  font-size: 25px;
+  color: #176879;
+}
+#free .grid {
+  grid-template-columns: 320px minmax(0, 1fr) 300px;
+}
+#free .card h2 {
+  line-height: 1.6;
+}
+#free .free-preset select {
+  flex: 1;
+  min-width: 210px;
+}
+#free .free-front-plan {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+  background: #fff;
+  border-radius: 10px;
+}
+#free .free-front-plan [data-free-space] {
+  cursor: pointer;
+}
+#free .free-front-plan [data-free-space]:hover rect,
+#free .free-front-plan [data-free-space]:focus rect {
+  fill: #e1f1f3;
+  stroke: #14788b;
+  stroke-width: 2;
+}
+#free .free-origin {
+  display: block;
+  color: #74869a;
+  margin-top: 3px;
+}
+#free .free-collision {
+  background: #fff0ed;
+  color: #a52d24;
+}
+#free .viewer {
+  background: linear-gradient(145deg, #eef5f8, #f7f1e9);
+}
+#free #freeSourceInfo {
+  line-height: 1.8;
+}
+#free .free-plan-dialog {
+  border: 0;
+  border-radius: 16px;
+  width: min(950px, 94vw);
+  max-height: 94vh;
+  padding: 0;
+  box-shadow: 0 24px 100px #10253c55;
+  color: #1b2b43;
+}
+#free .free-plan-dialog::backdrop {
+  background: #142437aa;
+  backdrop-filter: blur(3px);
+}
+#free .free-dialog-head {
+  background: #173b50;
+  color: white;
+  padding: 18px 24px;
+}
+#free .free-dialog-head h2 {
+  margin: 0;
+}
+#free .free-dialog-body {
+  padding: 14px 24px;
+  max-height: 65vh;
+  overflow: auto;
+}
+#free .free-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid #dce5ef;
+  background: #f8fafc;
+}
+#free .free-dialog-body .table-scroll {
+  max-height: 180px;
+}
+#free .free-plan-dialog .free-front-plan {
+  max-height: 250px;
+}
+#free button:focus-visible,
+#free select:focus-visible {
+  outline: 3px solid #86bbc8;
+  outline-offset: 2px;
+}
+#free .part {
+  align-items: flex-start;
+}
+#free #freeScopeInfo {
+  background: #eef7f8;
+  border-color: #c4dfe4;
+}
+@media (min-width: 1251px) {
+  #free .leftcol {
+    max-height: calc(100vh - 35px);
+    overflow: auto;
+    position: sticky;
+    top: 12px;
+    padding-inline-end: 5px;
+  }
+  #free .centercol {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 35px);
+    overflow: auto;
+    padding-inline-end: 5px;
+  }
+}
+@media (max-width: 1250px) {
+  #free .grid {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  #free .rightcol {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 800px) {
+  #free .grid {
+    grid-template-columns: 1fr;
+  }
+  #free .rightcol {
+    display: block;
+  }
+  #free .free-metrics > div {
+    padding: 10px;
+    display: block;
+  }
+  #free .free-metrics b {
+    display: block;
+    font-size: 21px;
+    margin-top: 5px;
+  }
+  #free .free-metrics span {
+    font-size: 11px;
+  }
+  #free .free-dialog-actions {
+    flex-wrap: wrap;
+  }
+  #free .free-preset select {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+}

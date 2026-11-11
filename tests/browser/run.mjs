@@ -211,14 +211,19 @@ try {
   await p.locator('#freeBtn').click();
   await p.locator('#freeCabinet').click();
   await p.locator('[data-free-add=shelf]').click();
+  await p.locator('#freePlanConfirm').click();
   check(
     'free cabinet with shelf validates',
     await p.evaluate(() => __fdsTest.read().freeError === ''),
   );
   await p.locator('#fpD').fill('490');
   await p.locator('#fpD').dispatchEvent('change');
+  await p.locator('#freePlanConfirm').click();
   const freeBackup = await downloadText(p, '#freeSave');
-  check('free JSON backup version preserved', JSON.parse(freeBackup).freeDesignerVersion === 1);
+  check(
+    'new free JSON envelope carries linked assembly version',
+    JSON.parse(freeBackup).freeDesignerVersion === 2,
+  );
   const freeCsv = await downloadText(p, '#freeExportCsv');
   check('free CSV exports panels', freeCsv.includes('FP001'));
   await importFile(p, '#freeImportFile', {
@@ -243,7 +248,7 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_0_14.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_1_0.html');
   check('no production diagnostics', await release.evaluate(() => !('__fdsTest' in globalThis)));
   await production.setOffline(true);
   await release.locator('#newBtn').click();
@@ -260,7 +265,7 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_0_14.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_1_0.html', import.meta.url).href,
     );
     await local.locator('#newBtn').click();
     check('direct file:// launch', (await local.locator('#partCount').textContent()) === '9 قطعة');

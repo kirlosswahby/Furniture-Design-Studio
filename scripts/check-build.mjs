@@ -29,3 +29,14 @@ assert.ok(
 console.log(
   'PASS: deterministic standalone HTML, valid bundled JS, no runtime network assets, immutable v1.0.13',
 );
+
+const reference14 = await readFile(
+  new URL('../furniture_design_studio_v1_0_14.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${reference14.length}\0`), reference14]))
+    .digest('hex'),
+  'bd11853bfa9864558aa57317c0d83c2741e13bf0',
+  'v1.0.14 baseline changed',
+);

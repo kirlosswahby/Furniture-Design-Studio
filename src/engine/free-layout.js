@@ -1,0 +1,624 @@
+import { clone } from '../domain/numbers.js';
+import { deriveFreePanel } from './free-geometry.js';
+
+const EPS = 0.01,
+  frame = { left: '$left', right: '$right', bottom: '$bottom', top: '$top' };
+const axes = ['x', 'y', 'z'],
+  sizes = ['w', 'h', 'd'];
+export const overlaps = (a, b) =>
+  axes.every(
+    (axis, i) =>
+      Math.min(a[axis] + a[sizes[i]], b[axis] + b[sizes[i]]) - Math.max(a[axis], b[axis]) > EPS,
+  );
+export function newFreeDesign() {
+  return {
+    name: 'تصميم حر جديد',
+    W: 900,
+    H: 750,
+    D: 500,
+    T: 18,
+    B: 8,
+    E: 1,
+    panels: [],
+    nextId: 1,
+  };
+}
+function id(state) {
+  const used = new Set(
+    [...state.panels, ...(state.layout?.boards || [])]
+      .map((p) => p.id)
+      .concat(Object.values(state.layout?.partIds || {})),
+  );
+  let value;
+  do {
+    value = 'FP' + String(state.nextId++).padStart(3, '0');
+  } while (used.has(value));
+  return value;
+}
+function kind(p) {
+  return (
+    p.anchor ||
+    p.layoutKind ||
+    (p.role === 'horizontal'
+      ? 'shelf'
+      : p.role === 'side'
+        ? 'divider'
+        : p.material === 'back'
+          ? 'back'
+          : 'face')
+  );
+}
+export function enableLayout(input) {
+  const s = clone(input);
+  if (s.layout) return s;
+  s.layout = {
+    version: 1,
+    policy: 'divider-continuous',
+    gap: 0,
+    boards: s.panels.map((p) => ({ ...p, layoutKind: kind(p) })),
+    partIds: {},
+  };
+  return s;
+}
+export function validateLayout(state) {
+  const l = state.layout;
+  if (!l) return;
+  if (
+    l.version !== 1 ||
+    !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
+    !Number.isFinite(l.gap) ||
+    l.gap < 0 ||
+    l.gap > 5 ||
+    !Array.isArray(l.boards) ||
+    l.boards.length > 300 ||
+    !l.partIds ||
+    typeof l.partIds !== 'object' ||
+    Array.isArray(l.partIds)
+  )
+    throw Error('بيانات التجميع الذكي غير صالحة.');
+  const ids = new Set();
+  for (const b of l.boards) {
+    if (
+      !b ||
+      typeof b.id !== 'string' ||
+      ids.has(b.id) ||
+      !['side', 'horizontal', 'vertical'].includes(b.role) ||
+      typeof b.name !== 'string' ||
+      !b.edges ||
+      axes.concat(sizes).some((k) => !Number.isFinite(b[k]))
+    )
+      throw Error('بيانات لوح مرتبط غير صالحة.');
+    ids.add(b.id);
+    if (b.bounds)
+      for (const key of Object.keys(frame)) {
+        const r = b.bounds[key];
+        if (typeof r !== 'string' && !Number.isFinite(r)) throw Error('مرجع فراغ غير صالح.');
+      }
+  }
+  for (const b of l.boards)
+    if (b.bounds)
+      for (const ref of Object.values(b.bounds))
+        if (typeof ref === 'string' && !Object.values(frame).includes(ref) && !ids.has(ref))
+          throw Error('لوح يشير إلى دعامة غير موجودة.');
+  for (const value of Object.values(l.partIds))
+    if (typeof value !== 'string') throw Error('خريطة أكواد غير صالحة.');
+}
+function rawGeometry(state) {
+  validateLayout(state);
+  const boards = state.layout?.boards || state.panels,
+    base = { freeDerived: (p) => deriveFreePanel(state, p) },
+    cache = new Map(),
+    visiting = new Set();
+  const anchored = boards.map((p) => base.freeDerived(p));
+  const sides = {
+    left: anchored.find((p) => kind(p) === 'sideL'),
+    right: anchored.find((p) => kind(p) === 'sideR'),
+    bottom: anchored.find((p) => kind(p) === 'bottom'),
+    top: anchored.find((p) => kind(p) === 'top'),
+  };
+  const outer = {
+    x: sides.left ? sides.left.x + sides.left.w : 0,
+    endX: sides.right ? sides.right.x : state.W,
+    y: sides.bottom ? sides.bottom.y + sides.bottom.h : 0,
+    endY: sides.top ? sides.top.y : state.H,
+  };
+  const back = anchored.filter(
+      (p) => kind(p) === 'back' || (p.role === 'vertical' && p.material === 'back'),
+    ),
+    depth = back.length ? Math.min(...back.map((p) => p.z)) - 2 : state.D;
+  function edge(ref, side) {
+    if (Number.isFinite(ref)) return ref;
+    if (ref === '$left') return outer.x;
+    if (ref === '$right') return outer.endX;
+    if (ref === '$bottom') return outer.y;
+    if (ref === '$top') return outer.endY;
+    const p = resolve(ref);
+    return side === 'left'
+      ? p.x + p.w
+      : side === 'right'
+        ? p.x
+        : side === 'bottom'
+          ? p.y + p.h
+          : p.y;
+  }
+  function resolve(boardId) {
+    if (cache.has(boardId)) return cache.get(boardId);
+    if (visiting.has(boardId)) throw Error('دورة غير صالحة في علاقات الألواح.');
+    const b = boards.find((p) => p.id === boardId);
+    if (!b) throw Error('مرجع لوح غير موجود: ' + boardId);
+    visiting.add(boardId);
+    let p = { ...base.freeDerived(b) };
+    if (b.bounds) {
+      const isInternal = (ref) => typeof ref === 'string' && !ref.startsWith('$');
+      const gap = state.layout?.gap || 0;
+      const x =
+          edge(b.bounds.left, 'left') +
+          (p.role === 'horizontal' && isInternal(b.bounds.left) ? gap : 0),
+        endX =
+          edge(b.bounds.right, 'right') -
+          (p.role === 'horizontal' && isInternal(b.bounds.right) ? gap : 0),
+        y =
+          edge(b.bounds.bottom, 'bottom') +
+          (p.role === 'side' && isInternal(b.bounds.bottom) ? gap : 0),
+        endY =
+          edge(b.bounds.top, 'top') - (p.role === 'side' && isInternal(b.bounds.top) ? gap : 0);
+      const t = b.autoThickness ? state.T : p.role === 'horizontal' ? p.h : p.w;
+      const length = p.role === 'horizontal' ? endY - y : endX - x;
+      let offset =
+        b.position?.mode === 'offset'
+          ? b.position.value
+          : ((b.position?.index || 1) * (length - (b.position?.count || 1) * t)) /
+              ((b.position?.count || 1) + 1) +
+            (b.position?.index - 1 || 0) * t;
+      if (!Number.isFinite(offset) || length <= t || offset < 0 || offset + t > length + EPS)
+        throw Error('موضع اللوح أو سمكه لا يناسب الفراغ: ' + p.name);
+      if (p.role === 'horizontal') {
+        p.x = x;
+        p.w = endX - x;
+        p.y = y + offset;
+        p.h = t;
+      } else if (p.role === 'side') {
+        p.x = x + offset;
+        p.w = t;
+        p.y = y;
+        p.h = endY - y;
+      }
+      p.fit = 'manual';
+    }
+    if (b.autoDepth) {
+      p.z = b.frontRecess || 0;
+      p.d = depth - p.z;
+    }
+    if (!axes.concat(sizes).every((k) => Number.isFinite(p[k])) || p.w <= 0 || p.h <= 0 || p.d <= 0)
+      throw Error('المساحة لا تسمح باللوح: ' + p.name);
+    cache.set(boardId, p);
+    visiting.delete(boardId);
+    return p;
+  }
+  return { boards: boards.map((b) => resolve(b.id)), outer, edge };
+}
+export function logicalBoards(state) {
+  return rawGeometry(state).boards;
+}
+export function resolveFreeLayout(input) {
+  const s = clone(input);
+  if (!s.layout) return s;
+  validateLayout(s);
+  const geometry = rawGeometry(s),
+    vertical = s.layout.policy === 'divider-continuous',
+    cutters = geometry.boards.filter((p) => kind(p) === (vertical ? 'divider' : 'shelf')),
+    axis = vertical ? 'x' : 'y',
+    size = vertical ? 'w' : 'h';
+  const panels = [];
+  for (const board of geometry.boards) {
+    let pieces = [
+      { start: board[axis], end: board[axis] + board[size], before: 'start', after: 'end' },
+    ];
+    const cuttable = kind(board) === (vertical ? 'shelf' : 'divider');
+    if (cuttable)
+      for (const cutter of cutters) {
+        if (!overlaps(board, cutter)) continue;
+        const a = cutter[axis] - s.layout.gap,
+          b = cutter[axis] + cutter[size] + s.layout.gap;
+        pieces = pieces.flatMap((piece) => {
+          if (a >= piece.end - EPS || b <= piece.start + EPS) return [piece];
+          const out = [];
+          if (a > piece.start + EPS) out.push({ ...piece, end: a, after: cutter.id });
+          if (b < piece.end - EPS) out.push({ ...piece, start: b, before: cutter.id });
+          return out;
+        });
+      }
+    if (!pieces.length) throw Error('التقسيم يزيل اللوح بالكامل: ' + board.name);
+    for (const [index, piece] of pieces.entries()) {
+      if (piece.end - piece.start < 1) throw Error('التقسيم ينتج قطعة أصغر من 1 مم: ' + board.name);
+      const key = board.id + '|' + piece.before + '|' + piece.after;
+      let pieceId = board.id;
+      if (index > 0) {
+        pieceId = s.layout.partIds[key] || id(s);
+        s.layout.partIds[key] = pieceId;
+      }
+      const p = {
+        ...board,
+        edges: { ...board.edges },
+        [axis]: piece.start,
+        [size]: piece.end - piece.start,
+        id: pieceId,
+        sourceId: board.id,
+        segmentKey: key,
+        layoutKind: kind(board),
+        anchor: null,
+        fit: 'manual',
+      };
+      delete p.bounds;
+      delete p.position;
+      if (pieces.length > 1) {
+        p.name = board.name + ' · جزء ' + (index + 1);
+        if (vertical) {
+          if (piece.before !== 'start') p.edges.top = false;
+          if (piece.after !== 'end') p.edges.bottom = false;
+        } else {
+          if (piece.before !== 'start') p.edges.bottom = false;
+          if (piece.after !== 'end') p.edges.top = false;
+        }
+      }
+      panels.push(p);
+    }
+  }
+  if (new Set(panels.map((p) => p.id)).size !== panels.length)
+    throw Error('أكواد القطع الناتجة متكررة.');
+  s.panels = panels;
+  return s;
+}
+export function freeSpaces(input) {
+  const s = resolveFreeLayout(input),
+    raw = rawGeometry(s),
+    r = raw.outer;
+  if (r.endX - r.x < 1 || r.endY - r.y < 1) return [];
+  let cells = [{ x: r.x, y: r.y, w: r.endX - r.x, h: r.endY - r.y, bounds: { ...frame } }];
+  const parts = s.panels.filter((p) => ['divider', 'shelf'].includes(kind(p)));
+  const tolerance = (s.layout?.gap || 0) + EPS;
+  for (let pass = 0; pass < parts.length + 1; pass++) {
+    let changed = false,
+      next = [];
+    for (const cell of cells) {
+      const cutter = parts.find((p) =>
+        kind(p) === 'divider'
+          ? p.x > cell.x + EPS &&
+            p.x + p.w < cell.x + cell.w - EPS &&
+            p.y <= cell.y + tolerance &&
+            p.y + p.h >= cell.y + cell.h - tolerance
+          : p.y > cell.y + EPS &&
+            p.y + p.h < cell.y + cell.h - EPS &&
+            p.x <= cell.x + tolerance &&
+            p.x + p.w >= cell.x + cell.w - tolerance,
+      );
+      if (!cutter) {
+        next.push(cell);
+        continue;
+      }
+      changed = true;
+      const ref = cutter.sourceId || cutter.id;
+      if (kind(cutter) === 'divider')
+        next.push(
+          { ...cell, w: cutter.x - cell.x, bounds: { ...cell.bounds, right: ref } },
+          {
+            ...cell,
+            x: cutter.x + cutter.w,
+            w: cell.x + cell.w - cutter.x - cutter.w,
+            bounds: { ...cell.bounds, left: ref },
+          },
+        );
+      else
+        next.push(
+          { ...cell, h: cutter.y - cell.y, bounds: { ...cell.bounds, top: ref } },
+          {
+            ...cell,
+            y: cutter.y + cutter.h,
+            h: cell.y + cell.h - cutter.y - cutter.h,
+            bounds: { ...cell.bounds, bottom: ref },
+          },
+        );
+    }
+    cells = next;
+    if (cells.length > 1000) throw Error('عدد الفراغات أكبر من الحد المسموح.');
+    if (!changed) break;
+  }
+  return cells.map((c, i) => ({ ...c, id: Object.values(c.bounds).join('|'), number: i + 1 }));
+}
+export function createFreeCabinet(settings = {}) {
+  let s = { ...newFreeDesign(), ...clone(settings), panels: [], nextId: 1 };
+  s = enableLayout(s);
+  for (const k of ['sideL', 'sideR', 'top', 'bottom', 'back']) s = appendFreePanel(s, k);
+  return resolveFreeLayout(s);
+}
+export function appendFreePanel(input, k) {
+  const s = enableLayout(input),
+    t = s.T;
+  const defs = {
+    sideL: ['جنب شمال', 0, 0, 0, t, s.H, s.D, 'side'],
+    sideR: ['جنب يمين', s.W - t, 0, 0, t, s.H, s.D, 'side'],
+    top: ['سطح / رأس', t, s.H - t, 0, s.W - 2 * t, t, s.D, 'horizontal'],
+    bottom: ['قاعدة', t, 0, 0, s.W - 2 * t, t, s.D, 'horizontal'],
+    back: ['ظهر', t, t, s.D - s.B, s.W - 2 * t, s.H - 2 * t, s.B, 'vertical'],
+    face: ['ضلفة / واجهة', t + 2, 2, -t, s.W - 2 * t - 4, s.H - 4, t, 'vertical'],
+  };
+  const v = defs[k];
+  if (!v) throw Error('نوع اللوح غير صالح.');
+  const p = {
+    id: id(s),
+    name: v[0],
+    x: v[1],
+    y: v[2],
+    z: v[3],
+    w: v[4],
+    h: v[5],
+    d: v[6],
+    role: v[7],
+    material: k === 'back' ? 'back' : 'body',
+    grain: 'L',
+    fit: ['top', 'bottom'].includes(k) ? 'between' : 'manual',
+    anchor: k === 'face' ? null : k,
+    layoutKind: k,
+    edges: {
+      top: ['sideL', 'sideR', 'top', 'face'].includes(k),
+      bottom: ['sideL', 'sideR', 'top', 'face'].includes(k),
+      left: k !== 'back',
+      right: ['sideL', 'sideR', 'top', 'face'].includes(k),
+    },
+  };
+  s.layout.boards.push(p);
+  return resolveFreeLayout(s);
+}
+export function addSpaceBoards(input, spaceId, type, count = 1) {
+  if (!['shelf', 'divider'].includes(type) || !Number.isInteger(count) || count < 1 || count > 20)
+    throw Error('عدد القطع يجب أن يكون من 1 إلى 20.');
+  const s = enableLayout(input),
+    spaces = freeSpaces(s),
+    space = spaceId
+      ? spaces.find((c) => c.id === spaceId)
+      : (() => {
+          const r = rawGeometry(s).outer;
+          return { x: r.x, y: r.y, w: r.endX - r.x, h: r.endY - r.y, bounds: { ...frame } };
+        })();
+  if (!space) throw Error('اختر فراغاً صالحاً أولاً.');
+  if (!spaceId) {
+    const isShelf = type === 'shelf',
+      axis = isShelf ? 'y' : 'x',
+      size = isShelf ? 'h' : 'w',
+      low = isShelf ? space.y : space.x,
+      high = low + (isShelf ? space.h : space.w),
+      parallel = rawGeometry(s)
+        .boards.filter((p) => kind(p) === type)
+        .sort((a, b) => a[axis] - b[axis]);
+    if (parallel.length) {
+      let cursor = low,
+        before = isShelf ? '$bottom' : '$left',
+        best = null;
+      const consider = (end, after) => {
+        if (end - cursor >= count * s.T + (count + 1) * 10 && (!best || end - cursor > best.length))
+          best = { start: cursor, end, before, after, length: end - cursor };
+      };
+      for (const p of parallel) {
+        if (p[axis] > cursor) consider(p[axis], p.id);
+        if (p[axis] + p[size] > cursor) {
+          cursor = p[axis] + p[size];
+          before = p.id;
+        }
+      }
+      consider(high, isShelf ? '$top' : '$right');
+      if (!best) throw Error('لا يوجد فراغ كافٍ لإضافة ألواح أخرى.');
+      if (isShelf) {
+        space.y = best.start;
+        space.h = best.length;
+        space.bounds.bottom = best.before;
+        space.bounds.top = best.after;
+      } else {
+        space.x = best.start;
+        space.w = best.length;
+        space.bounds.left = best.before;
+        space.bounds.right = best.after;
+      }
+    }
+  }
+  const length = type === 'shelf' ? space.h : space.w;
+  if (length - count * s.T < (count + 1) * 10)
+    throw Error('الفراغ لا يكفي للعدد المطلوب مع السمك المحدد.');
+  for (let i = 1; i <= count; i++) {
+    const horizontal = type === 'shelf';
+    s.layout.boards.push({
+      id: id(s),
+      name: horizontal ? 'رف' : 'قاطع رأسي',
+      x: space.x,
+      y: space.y,
+      z: 0,
+      w: horizontal ? space.w : s.T,
+      h: horizontal ? s.T : space.h,
+      d: s.D,
+      role: horizontal ? 'horizontal' : 'side',
+      material: 'body',
+      grain: 'L',
+      fit: 'manual',
+      anchor: null,
+      layoutKind: type,
+      autoThickness: true,
+      autoDepth: true,
+      bounds: { ...space.bounds },
+      position: { mode: 'equal', index: i, count },
+      edges: { top: false, bottom: false, left: true, right: false },
+    });
+  }
+  return resolveFreeLayout(s);
+}
+export function changeAssembly(input, policy, gap) {
+  const s = enableLayout(input);
+  s.layout.policy = policy;
+  s.layout.gap = Number(gap);
+  return resolveFreeLayout(s);
+}
+export function selectedBoard(state, partId) {
+  const p = state.panels.find((p) => p.id === partId);
+  if (!p) return null;
+  return state.layout?.boards.find((b) => b.id === (p.sourceId || p.id)) || p;
+}
+export function editFreeBoard(input, partId, patch) {
+  const s = enableLayout(input),
+    board = selectedBoard(s, partId);
+  if (!board) throw Error('اختر لوحاً أولاً.');
+  const raw = rawGeometry(s).boards.find((p) => p.id === board.id);
+  const geometryKeys = Object.keys(patch).filter((k) => axes.concat(sizes).includes(k));
+  if (geometryKeys.length) {
+    for (const k of axes.concat(sizes)) board[k] = raw[k];
+    board.anchor = null;
+    if (
+      board.bounds &&
+      geometryKeys.every((k) => k === (board.role === 'horizontal' ? 'y' : 'x'))
+    ) {
+      const bound = board.role === 'horizontal' ? 'bottom' : 'left';
+      const base = rawGeometry(s).edge(board.bounds[bound], bound);
+      board.position = { mode: 'offset', value: patch[geometryKeys[0]] - base };
+    } else if (
+      board.bounds &&
+      geometryKeys.every((k) => k === (board.role === 'horizontal' ? 'h' : 'w'))
+    ) {
+      board.autoThickness = false;
+      board.customThickness = true;
+    } else if (geometryKeys.some((k) => ['x', 'y', 'w', 'h'].includes(k))) {
+      delete board.bounds;
+      delete board.position;
+      board.fit = 'manual';
+      board.autoThickness = false;
+    }
+    if ('z' in patch || 'd' in patch) board.autoDepth = false;
+  }
+  if ((board.role === 'horizontal' && 'h' in patch) || (board.role === 'side' && 'w' in patch))
+    board.customThickness = true;
+  if ('role' in patch) {
+    board.anchor = null;
+    delete board.bounds;
+    delete board.position;
+    board.layoutKind =
+      patch.role === 'horizontal'
+        ? 'shelf'
+        : patch.role === 'side'
+          ? 'divider'
+          : board.material === 'back'
+            ? 'back'
+            : 'face';
+  }
+  Object.assign(board, clone(patch));
+  if ('edges' in patch) board.edges = { ...patch.edges };
+  return resolveFreeLayout(s);
+}
+export function removeFreeBoard(input, partId) {
+  const s = enableLayout(input),
+    board = selectedBoard(s, partId);
+  if (!board) return s;
+  const raw = rawGeometry(s),
+    before = new Map(raw.boards.map((p) => [p.id, p]));
+  for (const b of s.layout.boards) {
+    if (!b.bounds) continue;
+    for (const key of Object.keys(frame))
+      if (b.bounds[key] === board.id) {
+        const p = before.get(board.id);
+        b.bounds[key] =
+          key === 'left' ? p.x + p.w : key === 'right' ? p.x : key === 'bottom' ? p.y + p.h : p.y;
+      }
+  }
+  s.layout.boards = s.layout.boards.filter((p) => p.id !== board.id);
+  return resolveFreeLayout(s);
+}
+export function duplicateFreeBoard(input, partId) {
+  const s = enableLayout(input),
+    board = selectedBoard(s, partId);
+  if (!board) throw Error('اختر لوحاً لنسخه.');
+  const raw = rawGeometry(s).boards.find((p) => p.id === board.id);
+  const candidates = [
+    [raw.w + 2, 0, 0],
+    [-raw.w - 2, 0, 0],
+    [0, raw.h + 2, 0],
+    [0, -raw.h - 2, 0],
+    [0, 0, raw.d + 2],
+    [0, 0, -raw.d - 2],
+  ].map(([dx, dy, dz]) => ({ ...raw, x: raw.x + dx, y: raw.y + dy, z: raw.z + dz }));
+  const q = candidates.find(
+    (v) =>
+      v.x >= 0 &&
+      v.y >= 0 &&
+      v.z >= -s.T &&
+      v.x + v.w <= s.W &&
+      v.y + v.h <= s.H &&
+      v.z + v.d <= s.D &&
+      s.panels.every((p) => !overlaps(v, p)),
+  );
+  if (!q) throw Error('لا يوجد موضع خالٍ مجاور للنسخة.');
+  delete q.bounds;
+  delete q.position;
+  q.id = id(s);
+  q.name += ' — نسخة';
+  q.anchor = null;
+  q.fit = 'manual';
+  q.autoDepth = false;
+  q.autoThickness = false;
+  s.layout.boards.push(q);
+  return resolveFreeLayout(s);
+}
+export function resizeFreeDesign(input, patch) {
+  const s = enableLayout(input);
+  Object.assign(s, patch);
+  return resolveFreeLayout(s);
+}
+export function layoutPreview(before, after) {
+  const old = new Map(before.panels.map((p) => [p.id, p]));
+  return {
+    before: before.panels.length,
+    after: after.panels.length,
+    splitSources:
+      after.layout?.boards.filter((b) => after.panels.filter((p) => p.sourceId === b.id).length > 1)
+        .length || 0,
+    changed: after.panels.filter((p) => {
+      const prev = old.get(p.id);
+      return !prev || axes.concat(sizes).some((k) => Math.abs(prev[k] - p[k]) > EPS);
+    }),
+  };
+}
+export function fitInteriorDepths(input) {
+  const s = enableLayout(input),
+    geometry = rawGeometry(s),
+    back = geometry.boards.filter((p) => kind(p) === 'back');
+  if (!back.length) throw Error('لا يوجد ظهر لضبط العمق عليه.');
+  const limit = Math.min(...back.map((p) => p.z)) - 2;
+  for (const b of s.layout.boards)
+    if (['shelf', 'divider'].includes(kind(b))) {
+      const p = geometry.boards.find((p) => p.id === b.id);
+      b.z = p.z;
+      b.d = Math.min(p.d, limit - p.z);
+      b.autoDepth = false;
+    }
+  return resolveFreeLayout(s);
+}
+export function detachFreeSegments(input, partId) {
+  const s = enableLayout(input),
+    board = selectedBoard(s, partId);
+  if (!board) return s;
+  const segments = resolveFreeLayout(s).panels.filter((p) => p.sourceId === board.id);
+  s.layout.boards = s.layout.boards.flatMap((b) =>
+    b.id !== board.id
+      ? [b]
+      : segments.map((p) => {
+          const q = {
+            ...p,
+            edges: { ...p.edges },
+            autoDepth: false,
+            autoThickness: false,
+            anchor: null,
+            fit: 'manual',
+          };
+          delete q.bounds;
+          delete q.position;
+          delete q.sourceId;
+          delete q.segmentKey;
+          return q;
+        }),
+  );
+  return resolveFreeLayout(s);
+}

@@ -1,3 +1,4 @@
+import { createFreeStudio } from './free-studio.js';
 import { createTemplateDesign } from '../application/templates.js';
 import { projectSerial, unitSerial, orderSerial } from '../application/codes.js';
 import {
@@ -31,9 +32,8 @@ import {
   makeGuillotineCandidate,
   nestOrder,
 } from '../engine/nesting.js';
-import { createFreeContext, validateFreeData, freeRound } from '../engine/free-designer.js';
 import { createCabinetRenderer, hit } from '../rendering/cabinet.js';
-import { createFreeRenderer } from '../rendering/free-designer.js';
+
 import { prepareDocumentOpen } from '../application/documents.js';
 import { createHistory } from '../application/history.js';
 import { createStorageRepository, storageKeys, StorageError } from '../storage/repository.js';
@@ -49,7 +49,7 @@ window.addEventListener('error', (event) => {
 });
 const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
-let cabinetRenderer, freeRenderer;
+let cabinetRenderer;
 
 let openedIds = new Set(),
   showAccessories = true,
@@ -1789,13 +1789,11 @@ function renderLibrary() {
         (b.onclick = () => {
           let f = freeSaved().find((x) => x.id === b.dataset.freeOpen);
           if (!f) return;
-          freeState = structuredClone(f.state);
-          freeSelected = null;
-          freeHistory = [];
-          freeFuture = [];
-          freeEditingId = f.id;
-          freeSync();
-          show('free');
+          try {
+            freeStudio.openSaved(f);
+          } catch (error) {
+            alert('تعذر فتح التصميم: ' + error.message);
+          }
         }),
     );
   $('libraryItems')
@@ -3047,623 +3045,16 @@ $('factorySheetPrint').onclick = () => {
   openPrintDocument(html);
 };
 
-// === Free Designer v1.0.13: isolated prototype; does not change legacy design engine ===
-const freeStorageKey = 'furnitureStudioFreeDesignerV1';
-const freeNewState = () => ({
-  name: 'تصميم حر جديد',
-  W: 900,
-  H: 750,
-  D: 500,
-  T: 18,
-  B: 8,
-  E: 1,
-  panels: [],
-  nextId: 1,
-});
-let freeState = freeNewState(),
-  freeSelected = null,
-  freeHistory = [],
-  freeFuture = [],
-  freeEditingId = null,
-  freeCamera = { yaw: -0.54, pitch: 0.26, zoom: 1 },
-  freeProjected = [],
-  freeError = '';
-
 function freeSaved() {
   return repository.readCollection(storageKeys.free);
 }
-function freePush() {
-  freeHistory.push(structuredClone(freeState));
-  if (freeHistory.length > 60) freeHistory.shift();
-  freeFuture = [];
-}
-
-function freeAdded(kind) {
-  const a = freeState,
-    t = a.T,
-    B = a.B,
-    du = a.D;
-  const defs = {
-    sideL: ['جنب شمال', 0, 0, 0, t, a.H, du, 'side', 'body'],
-    sideR: ['جنب يمين', a.W - t, 0, 0, t, a.H, du, 'side', 'body'],
-    top: ['سطح / رأس', t, a.H - t, 0, a.W - 2 * t, t, du, 'horizontal', 'body'],
-    bottom: ['قاعدة', t, 0, 0, a.W - 2 * t, t, du, 'horizontal', 'body'],
-    shelf: ['رف', t, (a.H - t) / 2, 0, a.W - 2 * t, t, du, 'horizontal', 'body'],
-    divider: ['فاصل رأسي', a.W / 2 - t / 2, t, 0, t, a.H - 2 * t, du, 'side', 'body'],
-    back: ['ظهر', t, t, du - B, a.W - 2 * t, a.H - 2 * t, B, 'vertical', 'back'],
-    face: ['ضلفة / واجهة', t + 2, 2, -t, a.W - 2 * t - 4, a.H - 4, t, 'vertical', 'body'],
-  };
-  const d = defs[kind];
-  if (!d) throw Error('نوع قطعة غير معروف');
-  let p = {
-    id: 'FP' + String(a.nextId++).padStart(3, '0'),
-    name: d[0],
-    x: d[1],
-    y: d[2],
-    z: d[3],
-    w: d[4],
-    h: d[5],
-    d: d[6],
-    role: d[7],
-    material: d[8],
-    grain: 'L',
-    fit: ['top', 'bottom', 'shelf'].includes(kind) ? 'between' : 'manual',
-    edges: { top: false, bottom: false, left: false, right: false },
-  };
-  if (kind === 'top') p.edges = { top: true, bottom: true, left: true, right: true };
-  if (kind === 'sideL' || kind === 'sideR')
-    p.edges = { top: true, bottom: true, left: true, right: true };
-  if (kind === 'shelf' || kind === 'bottom' || kind === 'divider') p.edges.left = true;
-  if (kind === 'face') p.edges = { top: true, bottom: true, left: true, right: true };
-  p.anchor =
-    kind === 'sideL' || kind === 'sideR' || kind === 'top' || kind === 'bottom' || kind === 'back'
-      ? kind
-      : null;
-  a.panels.push(p);
-  return p;
-}
-// Pick the centre of the largest usable empty interval. Existing shelves/dividers
-// are treated as occupied spans so repeated additions do not stack on one another.
-function freeOpenPosition(kind) {
-  const a = freeState,
-    t = a.T,
-    axis = kind === 'shelf' ? 'y' : 'x',
-    size = t;
-  const low = t,
-    high = (axis === 'y' ? a.H : a.W) - t;
-  let occupied = [];
-  for (const old of a.panels) {
-    const p = freeDerived(old);
-    if (kind === 'shelf' && p.role === 'horizontal') occupied.push([p.y, p.y + p.h]);
-    if (kind === 'divider' && p.role === 'side') occupied.push([p.x, p.x + p.w]);
-  }
-  occupied = occupied
-    .map(([lo, hi]) => [Math.max(low, lo), Math.min(high, hi)])
-    .filter(([lo, hi]) => hi > lo)
-    .sort((x, y) => x[0] - y[0]);
-  let cursor = low,
-    best = null;
-  function consider(start, end) {
-    let gap = end - start;
-    if (gap < size + 0.01) return;
-    const score = gap;
-    if (!best || score > best.score) best = { start, end, score };
-  }
-  for (const [lo, hi] of occupied) {
-    if (lo > cursor) consider(cursor, lo);
-    cursor = Math.max(cursor, hi);
-  }
-  if (cursor < high) consider(cursor, high);
-  if (!best)
-    throw Error('لا توجد مساحة كافية لإضافة ' + (kind === 'shelf' ? 'رف' : 'قاطوع') + ' آخر.');
-  return freeRound((best.start + best.end - size) / 2);
-}
-function freeAddMany(kind, count) {
-  if (!Number.isInteger(count) || count < 1 || count > 20) {
-    alert('أدخل عدداً صحيحاً من 1 إلى 20.');
-    return;
-  }
-  const backup = structuredClone(freeState),
-    sel = freeSelected;
-  try {
-    freePush();
-    for (let i = 0; i < count; i++) {
-      const position = freeOpenPosition(kind),
-        p = freeAdded(kind);
-      if (kind === 'shelf') {
-        p.y = position;
-        p.anchor = null;
-      } else {
-        p.x = position;
-        p.anchor = null;
-      }
-      freeSelected = p.id;
-    }
-    const issues = freeValidate();
-    if (issues.length) throw Error(issues.join(' | '));
-    freeRender();
-  } catch (err) {
-    freeState = backup;
-    freeSelected = sel;
-    freeHistory.pop();
-    freeRender();
-    alert('لم تضاف القطع: ' + err.message);
-  }
-}
-function freeMove(dir, multiplier = 1) {
-  const p = freeState.panels.find((q) => q.id === freeSelected);
-  if (!p) return;
-  const step = Number($('freeMoveStep').value);
-  if (!Number.isFinite(step) || step <= 0 || step > 100) {
-    alert('خطوة الحركة يجب أن تكون بين 0.5 و100 مم.');
-    return;
-  }
-  const dx = dir === 'left' ? -step * multiplier : dir === 'right' ? step * multiplier : 0;
-  const dy = dir === 'up' ? step * multiplier : dir === 'down' ? -step * multiplier : 0;
-  const q = freeDerived(p),
-    next = { x: freeRound(q.x + dx), y: freeRound(q.y + dy), z: q.z, w: q.w, h: q.h, d: q.d };
-  const a = freeState;
-  if (
-    next.x < -0.001 ||
-    next.y < -0.001 ||
-    next.x + next.w > a.W + 0.001 ||
-    next.y + next.h > a.H + 0.001
-  ) {
-    $('freeStatus').textContent = 'لا يمكن تحريك القطعة خارج حدود الوحدة.';
-    return;
-  }
-  freePush();
-  Object.assign(p, next);
-  p.anchor = null;
-  if (dx && p.role === 'horizontal') p.fit = 'manual';
-  freeRender();
-}
-function freeDerived(...args) {
-  return createFreeContext(freeState).freeDerived(...args);
-}
-function freeDimensions(...args) {
-  return createFreeContext(freeState).freeDimensions(...args);
-}
-function freeCut(...args) {
-  return createFreeContext(freeState).freeCut(...args);
-}
-function freeValidate(...args) {
-  return createFreeContext(freeState).freeValidate(...args);
-}
-function freeCollisionWarnings(...args) {
-  return createFreeContext(freeState).freeCollisionWarnings(...args);
-}
-function freeSafeCheck() {
-  freeError = freeValidate().join(' | ');
-  const collisions = freeCollisionWarnings();
-  $('freeValidation').innerHTML =
-    (freeError
-      ? '<span class="error">' + escapeHtml(freeError) + '</span>'
-      : '<span class="good">✓ الأبعاد الأساسية سليمة.</span>') +
-    (collisions.length
-      ? '<div class="error" style="margin-top:8px">⚠ تعارضات تركيب: ' +
-        escapeHtml(collisions.join(' | ')) +
-        '</div>'
-      : '') +
-    '<p class="muted">فحص الأبعاد لا يغني عن مراجعة الوصلات والاتزان والإكسسوارات قبل القص.</p>';
-  return !freeError;
+const freeStudio = createFreeStudio({ element: $, show, repository, download });
+function freeRender() {
+  freeStudio.render();
 }
 function freeSync() {
-  let a = freeState;
-  $('freeName').value = a.name;
-  for (let k of ['W', 'H', 'D', 'T', 'B', 'E']) $('free' + k).value = a[k];
-  freeRender();
+  freeStudio.render(true);
 }
-function freeRender() {
-  if (!$('freeCanvas')) return;
-  const a = freeState;
-  freeSafeCheck();
-  $('freeCount').textContent = a.panels.length + ' قطعة';
-  $('freeParts').innerHTML =
-    a.panels
-      .map(
-        (p) =>
-          `<div class="part ${freeSelected === p.id ? 'selected' : ''}" data-free-part="${escapeHtml(p.id)}"><span class="name"><b>${escapeHtml(p.id)}</b> · ${escapeHtml(p.name)}</span><small>${freeDimensions(p).map(freeRound).join(' × ')}</small></div>`,
-      )
-      .join('') || '<div class="muted">لا توجد قطع؛ اختر «جسم جاهز» أو أضف أول لوح.</div>';
-  $('freeParts')
-    .querySelectorAll('[data-free-part]')
-    .forEach((el) => (el.onclick = () => freeSelect(el.dataset.freePart)));
-  $('freeCuts').innerHTML = a.panels
-    .map((p) => {
-      let d = freeDimensions(p),
-        c = freeCut(p);
-      return `<tr><td>${escapeHtml(p.id)} · ${escapeHtml(p.name)}</td><td>${d.map(freeRound).join(' × ')}</td><td>${c[0]} × ${c[1]}</td></tr>`;
-    })
-    .join('');
-  const p = a.panels.find((p) => p.id === freeSelected);
-  $('freeInspector').hidden = !p;
-  $('freeNoSelection').hidden = !!p;
-  if (p) {
-    for (let [key, field] of [
-      ['name', 'Name'],
-      ['x', 'X'],
-      ['y', 'Y'],
-      ['z', 'Z'],
-      ['w', 'W'],
-      ['h', 'H'],
-      ['d', 'D'],
-      ['role', 'Role'],
-      ['fit', 'Fit'],
-      ['material', 'Material'],
-      ['grain', 'Grain'],
-    ])
-      $('fp' + field).value = ['x', 'y', 'z', 'w', 'h', 'd'].includes(key)
-        ? freeDerived(p)[key]
-        : p[key];
-    for (let box of $('fpEdges').querySelectorAll('input'))
-      box.checked = !!p.edges[box.dataset.edge];
-  }
-  $('freeStatus').textContent =
-    `${a.W} × ${a.H} × ${a.D} مم · ${a.panels.length} قطعة · ${freeError ? '⚠ راجع رسائل الفحص' : 'لا توجد أخطاء أبعاد أساسية ظاهرة'}`;
-  freeDraw3d();
-}
-function freeSelect(id) {
-  freeSelected = id;
-  freeRender();
-}
-const freeCanvas = $('freeCanvas');
-freeRenderer = createFreeRenderer({
-  canvas: freeCanvas,
-  element: $,
-  derive: freeDerived,
-  state: () => ({ freeState, freeCamera, freeSelected }),
-});
-function freeDraw3d() {
-  if (freeRenderer) freeProjected = freeRenderer.draw();
-}
-$('freeBtn').onclick = () => {
-  freeSync();
-  show('free');
-};
-$('freeBlank').onclick = () => {
-  if (
-    freeState.panels.length &&
-    !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً إذا كنت محتاجه.')
-  )
-    return;
-  freeState = freeNewState();
-  freeSelected = null;
-  freeHistory = [];
-  freeFuture = [];
-  freeEditingId = null;
-  freeSync();
-};
-$('freeCabinet').onclick = () => {
-  if (
-    freeState.panels.length &&
-    !confirm('إنشاء جسم جديد سيستبدل القطع الموجودة. هل تريد المتابعة؟')
-  )
-    return;
-  let a = freeNewState();
-  for (let k of ['W', 'H', 'D', 'T', 'B', 'E']) a[k] = Number($('free' + k).value) || a[k];
-  a.name = $('freeName').value.trim() || a.name;
-  freeState = a;
-  for (let k of ['sideL', 'sideR', 'top', 'bottom', 'back']) freeAdded(k);
-  freeSelected = null;
-  freeHistory = [];
-  freeFuture = [];
-  freeEditingId = null;
-  freeSync();
-};
-for (let b of document.querySelectorAll('[data-free-add]'))
-  b.onclick = () => {
-    const kind = b.dataset.freeAdd;
-    if (kind === 'shelf' || kind === 'divider') return freeAddMany(kind, 1);
-    freePush();
-    try {
-      let p = freeAdded(kind);
-      freeSelected = p.id;
-      freeRender();
-    } catch (e) {
-      freeState = freeHistory.pop();
-      alert(e.message);
-    }
-  };
-$('freeAddShelves').onclick = () => freeAddMany('shelf', Number($('freeShelfCount').value));
-$('freeAddDividers').onclick = () => freeAddMany('divider', Number($('freeDividerCount').value));
-for (const btn of document.querySelectorAll('[data-free-move]'))
-  btn.onclick = () => freeMove(btn.dataset.freeMove);
-document.addEventListener('keydown', (e) => {
-  if ($('free').hidden || !e.ctrlKey || e.altKey || e.metaKey || !freeSelected) return;
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-  const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
-  if (!dir) return;
-  e.preventDefault();
-  freeMove(dir, e.shiftKey ? 10 : 1);
-});
-for (let key of ['W', 'H', 'D', 'T', 'B', 'E'])
-  $('free' + key).onchange = (e) => {
-    let v = Number(e.target.value);
-    freePush();
-    freeState[key] = v;
-    freeRender();
-  };
-$('freeName').onchange = (e) => {
-  freePush();
-  freeState.name = e.target.value.trim() || 'تصميم حر جديد';
-  freeRender();
-};
-for (let [field, key] of [
-  ['Name', 'name'],
-  ['X', 'x'],
-  ['Y', 'y'],
-  ['Z', 'z'],
-  ['W', 'w'],
-  ['H', 'h'],
-  ['D', 'd'],
-  ['Role', 'role'],
-  ['Fit', 'fit'],
-  ['Material', 'material'],
-  ['Grain', 'grain'],
-])
-  $('fp' + field).onchange = (e) => {
-    let p = freeState.panels.find((p) => p.id === freeSelected);
-    if (!p) return;
-    freePush();
-    if (['x', 'y', 'z', 'w', 'h', 'd'].includes(key)) {
-      Object.assign(p, (({ x, y, z, w, h, d }) => ({ x, y, z, w, h, d }))(freeDerived(p)));
-      p.anchor = null;
-    }
-    p[key] = ['name', 'role', 'fit', 'material', 'grain'].includes(key)
-      ? e.target.value
-      : Number(e.target.value);
-    freeRender();
-  };
-$('fpEdges')
-  .querySelectorAll('input')
-  .forEach(
-    (el) =>
-      (el.onchange = (e) => {
-        let p = freeState.panels.find((p) => p.id === freeSelected);
-        if (!p) return;
-        freePush();
-        p.edges[e.target.dataset.edge] = e.target.checked;
-        freeRender();
-      }),
-  );
-$('freeRemove').onclick = () => {
-  if (!freeSelected) return;
-  freePush();
-  freeState.panels = freeState.panels.filter((p) => p.id !== freeSelected);
-  freeSelected = null;
-  freeRender();
-};
-$('freeDuplicate').onclick = () => {
-  let p = freeState.panels.find((p) => p.id === freeSelected);
-  if (!p) return;
-  freePush();
-  const q = structuredClone({ ...p, ...freeDerived(p) });
-  q.anchor = null;
-  q.id = 'FP' + String(freeState.nextId++).padStart(3, '0');
-  q.name += ' — نسخة';
-  const candidates = [
-    [q.w + 2, 0, 0],
-    [-q.w - 2, 0, 0],
-    [0, q.h + 2, 0],
-    [0, -q.h - 2, 0],
-    [0, 0, q.d + 2],
-    [0, 0, -q.d - 2],
-  ];
-  const spot = candidates
-    .map(([dx, dy, dz]) => ({ ...q, x: q.x + dx, y: q.y + dy, z: q.z + dz }))
-    .find(
-      (v) =>
-        v.x >= 0 &&
-        v.y >= 0 &&
-        v.z >= -freeState.T &&
-        v.x + v.w <= freeState.W &&
-        v.y + v.h <= freeState.H &&
-        v.z + v.d <= freeState.D &&
-        freeState.panels
-          .map(freeDerived)
-          .every((a) =>
-            ['x', 'y', 'z'].some(
-              (axis, k) =>
-                Math.min(a[axis] + a[['w', 'h', 'd'][k]], v[axis] + v[['w', 'h', 'd'][k]]) -
-                  Math.max(a[axis], v[axis]) <=
-                0.01,
-            ),
-          ),
-    );
-  if (!spot) {
-    freeHistory.pop();
-    return alert('لا يوجد موضع خالٍ مجاور للنسخة؛ وفر مساحة أو غيّر مقاس القطعة أولاً.');
-  }
-  Object.assign(q, spot);
-  if (q.role === 'horizontal') q.fit = 'manual';
-  freeState.panels.push(q);
-  freeSelected = q.id;
-  freeRender();
-};
-$('freeUndo').onclick = () => {
-  if (!freeHistory.length) return;
-  freeFuture.push(structuredClone(freeState));
-  freeState = freeHistory.pop();
-  freeSelected = null;
-  freeSync();
-};
-$('freeRedo').onclick = () => {
-  if (!freeFuture.length) return;
-  freeHistory.push(structuredClone(freeState));
-  freeState = freeFuture.pop();
-  freeSelected = null;
-  freeSync();
-};
-$('freeIso').onclick = () => {
-  freeCamera = { yaw: -0.54, pitch: 0.26, zoom: 1 };
-  freeDraw3d();
-};
-$('freeFront').onclick = () => {
-  freeCamera = { yaw: 0, pitch: 0, zoom: 1 };
-  freeDraw3d();
-};
-$('freeTop').onclick = () => {
-  freeCamera = { yaw: 0, pitch: 1.36, zoom: 1 };
-  freeDraw3d();
-};
-$('freeZoomIn').onclick = () => {
-  freeCamera.zoom = Math.min(3, freeCamera.zoom * 1.15);
-  freeDraw3d();
-};
-$('freeZoomOut').onclick = () => {
-  freeCamera.zoom = Math.max(0.35, freeCamera.zoom / 1.15);
-  freeDraw3d();
-};
-let freeDrag = null;
-freeCanvas.addEventListener('pointerdown', (e) => {
-  freeDrag = {
-    x: e.clientX,
-    y: e.clientY,
-    yaw: freeCamera.yaw,
-    pitch: freeCamera.pitch,
-    moved: false,
-  };
-  freeCanvas.setPointerCapture(e.pointerId);
-});
-freeCanvas.addEventListener('pointermove', (e) => {
-  if (!freeDrag) return;
-  let dx = e.clientX - freeDrag.x,
-    dy = e.clientY - freeDrag.y;
-  if (Math.abs(dx) + Math.abs(dy) > 5) freeDrag.moved = true;
-  freeCamera.yaw = freeDrag.yaw - dx * 0.008;
-  freeCamera.pitch = Math.max(-1.35, Math.min(1.35, freeDrag.pitch + dy * 0.008));
-  freeDraw3d();
-});
-freeCanvas.addEventListener('pointerup', (e) => {
-  if (freeDrag && !freeDrag.moved) {
-    const r = freeCanvas.getBoundingClientRect(),
-      x = e.clientX - r.left,
-      y = e.clientY - r.top;
-    for (let i = freeProjected.length - 1; i >= 0; i--) {
-      let vs = freeProjected[i].vs,
-        hit = false;
-      for (let j = 0, k = vs.length - 1; j < vs.length; k = j++) {
-        let u = vs[j],
-          v = vs[k];
-        if (u.y > y !== v.y > y && x < ((v.x - u.x) * (y - u.y)) / (v.y - u.y) + u.x) hit = !hit;
-      }
-      if (hit) {
-        freeSelect(freeProjected[i].id);
-        break;
-      }
-    }
-  }
-  freeDrag = null;
-});
-freeCanvas.addEventListener(
-  'wheel',
-  (e) => {
-    e.preventDefault();
-    freeCamera.zoom = Math.max(0.3, Math.min(3, freeCamera.zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
-    freeDraw3d();
-  },
-  { passive: false },
-);
-window.addEventListener('resize', () => {
-  if (!$('free').hidden) freeDraw3d();
-});
-$('freeSave').onclick = () => {
-  if (!freeSafeCheck()) return alert('صحح الأخطاء قبل الحفظ: ' + freeError);
-  if (!freeState.panels.length) return alert('أضف قطعاً قبل حفظ التصميم.');
-  try {
-    const a = freeSaved(),
-      id =
-        freeEditingId || 'free' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      item = {
-        id,
-        name: freeState.name || 'تصميم حر',
-        date: new Date().toISOString(),
-        state: structuredClone(freeState),
-      };
-    let idx = a.findIndex((v) => v.id === id);
-    if (idx >= 0) a[idx] = item;
-    else a.unshift(item);
-    repository.writeJson(storageKeys.free, a);
-    freeEditingId = id;
-    download(
-      'furniture-free-design-' + id + '.json',
-      JSON.stringify({ freeDesignerVersion: 1, item }, null, 2),
-      'application/json',
-    );
-    alert('تم حفظ التصميم وتنزيل نسخة JSON احتياطية. راجع تحذيرات التقاطع قبل التصنيع.');
-  } catch (e) {
-    alert('لم ينجح الحفظ: ' + e.message);
-  }
-};
-$('freeImport').onclick = () => $('freeImportFile').click();
-$('freeImportFile').onchange = async (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const checked = decodeFreeBackup(await f.text());
-    if (
-      freeState.panels.length &&
-      !confirm('استيراد التصميم سيستبدل التصميم المفتوح. هل تريد المتابعة؟')
-    )
-      return;
-    freeState = checked;
-    freeEditingId = null;
-    freeSelected = null;
-    freeHistory = [];
-    freeFuture = [];
-    freeSync();
-    if (!freeSafeCheck()) alert('تم الاستيراد، لكن توجد ملاحظات فحص يجب إصلاحها قبل الحفظ.');
-  } catch (err) {
-    alert('فشل الاستيراد: ' + err.message);
-  } finally {
-    e.target.value = '';
-  }
-};
-$('freeExportCsv').onclick = () => {
-  if (!freeSafeCheck() || freeCollisionWarnings().length)
-    return alert('صحح الأخطاء وتقاطعات الأرفف والقواطيع قبل تصدير قطعيات القص.');
-  let rows = [
-    [
-      'الكود',
-      'الاسم',
-      'المقاس النهائي طول',
-      'عرض',
-      'سمك',
-      'القص طول',
-      'عرض',
-      'سمك',
-      'الخامة',
-      'الثمرة',
-      'حواف طول',
-      'حواف عرض',
-    ],
-  ];
-  for (let p of freeState.panels) {
-    let d = freeDimensions(p),
-      c = freeCut(p),
-      e = p.edges;
-    rows.push([
-      p.id,
-      p.name,
-      ...d.map(freeRound),
-      ...c,
-      p.material,
-      p.grain,
-      Number(e.top) + Number(e.bottom),
-      Number(e.left) + Number(e.right),
-    ]);
-  }
-  download(
-    'furniture-free-design-cuts.csv',
-    '\ufeff' +
-      rows
-        .map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(','))
-        .join('\r\n'),
-    'text/csv;charset=utf-8',
-  );
-};
-
 const workspace = $('orderWorkspace');
 if (workspace && workspace.children.length > 1) {
   workspace.insertBefore(workspace.children[1], workspace.children[0]);
@@ -3695,15 +3086,22 @@ if (__FDS_TEST__)
       currentProjectUnitId,
       savedName,
       history: { past: history.past.length, future: history.future.length },
-      freeState,
-      freeError,
+      ...freeStudio.read(),
       projected,
     }),
     edit(fn) {
-      fn({ model, bayTiers, partConfig, overrides, cutExcluded, deletedParts, freeState });
+      fn({
+        model,
+        bayTiers,
+        partConfig,
+        overrides,
+        cutExcluded,
+        deletedParts,
+        freeState: freeStudio.read().freeState,
+      });
       rebuild();
     },
     freeSync,
-    freeAdd: freeAdded,
+    freeAdd: freeStudio.add,
     readProjects: projectsStore,
   };
