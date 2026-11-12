@@ -1,5 +1,6 @@
+import { dims } from './parts.js';
 import { deriveFreePanel } from './free-geometry.js';
-import { resolveFreeLayout, validateLayout } from './free-layout.js';
+import { resolveFreeLayout, validateLayout, isGrooveJoint } from './free-layout.js';
 import { clone } from '../domain/numbers.js';
 export function freeRound(v) {
   return Math.round(v * 100) / 100;
@@ -72,6 +73,7 @@ export function createFreeContext(input) {
   }
   function freeDimensions(p) {
     let q = freeDerived(p);
+    if (q.cellId) return dims(q);
     if (q.role === 'side') return [q.h, q.d, q.w];
     if (q.role === 'horizontal') return [q.w, q.d, q.h];
     return [q.h, q.w, q.d];
@@ -122,8 +124,9 @@ export function createFreeContext(input) {
         q.y < -0.01 ||
         q.x + q.w > a.W + 0.01 ||
         q.y + q.h > a.H + 0.01 ||
-        q.z + q.d > a.D + 0.01 ||
-        q.z < -a.T - 0.01
+        (q.z + q.d > a.D + 0.01 &&
+          !(a.backConfig?.mode === 'overlay' && q.layoutKind === 'back')) ||
+        q.z < -(q.cellId && q.meta?.role === 'face' ? Math.max(a.T, q.d) : a.T) - 0.01
       )
         problems.push('قطعة خارج الحدود الاسمية للوحدة: ' + p.name);
       if (
@@ -153,6 +156,7 @@ export function createFreeContext(input) {
         const a = panels[i],
           b = panels[j];
         if (
+          !isGrooveJoint(freeState, a, b) &&
           ['x', 'y', 'z'].every(
             (axis, k) =>
               Math.min(a[axis] + a[['w', 'h', 'd'][k]], b[axis] + b[['w', 'h', 'd'][k]]) -

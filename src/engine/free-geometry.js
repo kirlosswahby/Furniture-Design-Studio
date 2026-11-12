@@ -11,6 +11,19 @@ export function deriveFreePanel(state, p) {
   if (p.anchor === 'bottom') Object.assign(q, { x: t, y: 0, z: 0, w: a.W - 2 * t, h: t, d: a.D });
   if (p.anchor === 'back')
     Object.assign(q, { x: t, y: t, z: a.D - b, w: a.W - 2 * t, h: a.H - 2 * t, d: b });
+  if (p.anchor === 'back' && a.backConfig) {
+    const c = a.backConfig;
+    if (c.mode === 'overlay') Object.assign(q, { x: 0, y: 0, z: a.D, w: a.W, h: a.H, d: b });
+    if (c.mode === 'groove')
+      Object.assign(q, {
+        x: t - c.groove,
+        y: t - c.groove,
+        z: a.D - c.setback - b,
+        w: a.W - 2 * t + 2 * c.groove,
+        h: a.H - 2 * t + 2 * c.groove,
+        d: b,
+      });
+  }
   if (p.fit === 'between' && p.role === 'horizontal') {
     q.x = t;
     q.w = a.W - 2 * t;

@@ -22,6 +22,10 @@ import {
   resizeFreeDesign,
   layoutPreview,
   overlaps,
+  isGrooveJoint,
+  independentShelves,
+  configureCell,
+  configureBack,
   fitInteriorDepths,
   detachFreeSegments,
 } from '../engine/free-layout.js';
@@ -43,6 +47,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     pendingSelection = null,
     context = createFreeContext(state),
     showNames = false,
+    view = { hideFaces: false, hideBack: false, ghost: false, explode: false, open: false },
     invalidIds = [];
   const canvas = $('freeCanvas'),
     renderer = createFreeRenderer({
@@ -51,6 +56,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       derive: (p) => context.freeDerived(p),
       state: () => ({
         freeState: state,
+        view,
         freeCamera: camera,
         freeSelected: selected,
         invalidIds,
@@ -69,6 +75,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     render(true);
   }
   function propose(next, title, preview = true) {
+    if (next.layout && $('freeIndependent').checked) next = independentShelves(next);
     const calc = calculateFreeDesign(next);
     if (calc.issues.length) throw Error(calc.issues.join(' | '));
     const info = layoutPreview(state, next);
@@ -173,7 +180,10 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     invalidIds = [];
     for (let i = 0; i < calc.parts.length; i++)
       for (let j = i + 1; j < calc.parts.length; j++)
-        if (overlaps(calc.parts[i], calc.parts[j]))
+        if (
+          overlaps(calc.parts[i], calc.parts[j]) &&
+          !isGrooveJoint(state, calc.parts[i], calc.parts[j])
+        )
           invalidIds.push(calc.parts[i].id, calc.parts[j].id);
     const spaces = freeSpaces(state);
     if (target && !spaces.some((c) => c.id === target)) target = null;
@@ -192,6 +202,16 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         )
         .join('');
     $('freeSpaceTarget').value = target || '';
+    cellFields();
+    if (sync) {
+      $('freeBackMode').value =
+        state.backConfig?.mode ||
+        (state.panels.some((p) => p.layoutKind === 'back' || p.anchor === 'back')
+          ? 'legacy'
+          : 'none');
+      $('freeBackGroove').value = state.backConfig?.groove ?? 8;
+      $('freeBackSetback').value = state.backConfig?.setback ?? 10;
+    }
     const scope = spaces.find((c) => c.id === target);
     $('freeScopeInfo').textContent = scope
       ? `الإضافة داخل فراغ ${scope.number}: ${freeRound(scope.w)} عرض × ${freeRound(scope.h)} ارتفاع مم`
@@ -200,6 +220,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     $('freeMetricBoards').textContent = state.layout?.boards.length ?? state.panels.length;
     $('freeMetricParts').textContent = state.panels.length;
     $('freeCount').textContent = state.panels.length + ' قطعة';
+    for (const el of $('freeInspector').querySelectorAll('input,select'))
+      el.disabled = !!source()?.cellId;
     $('freeUndo').disabled = !history.past.length;
     $('freeRedo').disabled = !history.future.length;
     $('freeParts').innerHTML =
@@ -215,6 +237,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         (el) =>
           (el.onclick = () => {
             selected = el.dataset.freePart;
+            const p = state.panels.find((p) => p.id === selected);
+            if (p?.cellSpace) target = p.cellSpace;
             render();
           }),
       );
@@ -231,11 +255,12 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     $('freeNoSelection').hidden = !!board;
     if (board) {
       const raw = state.layout
-          ? logicalBoards(state).find((p) => p.id === board.id)
+          ? logicalBoards(state).find((p) => p.id === board.id) || context.freeDerived(board)
           : context.freeDerived(board),
         siblings = state.panels.filter((p) => (p.sourceId || p.id) === board.id);
-      $('freeSourceInfo').textContent =
-        siblings.length > 1
+      $('freeSourceInfo').textContent = board.cellId
+        ? 'قطعة محسوبة تلقائياً؛ عدّل التجهيز من بطاقة الخلية، أو اختر مفتوحة لإزالته.'
+        : siblings.length > 1
           ? `اللوح ${board.id} ينتج ${siblings.length} قطع. التعديلات هنا تخص اللوح كله. استخدم «فصل الأجزاء» لتحريرها كل واحدة بمفردها.`
           : `القطعة ${physical.id} · ${board.bounds ? 'مرتبطة بالفراغ وتتبع تغيره' : 'مقاسات يدوية أو جسم مرتبط بالأبعاد الكلية'}`;
       for (const [key, field] of [
@@ -289,6 +314,77 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       );
     });
   }
+
+  function cellFields() {
+    const c = state.layout?.cells?.find((c) => c.space === target);
+    for (const [id, key, def] of [
+      ['freeCellMode', 'mode', 'open'],
+      ['freeCellMount', 'mount', 'inset'],
+      ['freeCellDoors', 'doors', 1],
+      ['freeCellDrawers', 'drawers', 2],
+      ['freeCellHinge', 'hinge', 'right'],
+      ['freeCellSlide', 'slide', 12.5],
+      ['freeCellDepth', 'depth', 0],
+      ['freeCellGap', 'gap', 2],
+      ['freeCellThickness', 'thickness', state.T],
+      ['freeCellRear', 'rear', 30],
+      ['freeCellTopOffset', 'topOffset', 30],
+      ['freeCellBottomOffset', 'bottomOffset', 30],
+      ['freeCellDrawerT', 'drawerT', 18],
+      ['freeCellBottomT', 'bottomT', 8],
+      ['freeCellHeights', 'heights', ''],
+      ['freeCellBottomMode', 'bottomMode', 'inside'],
+      ['freeCellBottomRise', 'bottomRise', 10],
+    ])
+      $(id).value = c?.[key] ?? def;
+  }
+  $('freeCellApply').onclick = () =>
+    action(() => {
+      if (!target) throw Error('اختار خلية من المسقط أولاً.');
+      const cfg = {
+        mode: $('freeCellMode').value,
+        mount: $('freeCellMount').value,
+        doors: Number($('freeCellDoors').value),
+        drawers: Number($('freeCellDrawers').value),
+        hinge: $('freeCellHinge').value,
+        slide: Number($('freeCellSlide').value),
+        depth: Number($('freeCellDepth').value),
+        gap: Number($('freeCellGap').value),
+        thickness: Number($('freeCellThickness').value),
+        rear: Number($('freeCellRear').value),
+        topOffset: Number($('freeCellTopOffset').value),
+        bottomOffset: Number($('freeCellBottomOffset').value),
+        drawerT: Number($('freeCellDrawerT').value),
+        bottomT: Number($('freeCellBottomT').value),
+        heights: $('freeCellHeights').value,
+        bottomMode: $('freeCellBottomMode').value,
+        bottomRise: Number($('freeCellBottomRise').value),
+      };
+      propose(configureCell(state, target, cfg), 'تجهيز الخلية وتوليد قطعها');
+    });
+  $('freeBackApply').onclick = () =>
+    action(() =>
+      propose(
+        configureBack(state, {
+          mode: $('freeBackMode').value,
+          groove: Number($('freeBackGroove').value),
+          setback: Number($('freeBackSetback').value),
+        }),
+        'تغيير الظهر ومقاسات الأجزاء الداخلية',
+      ),
+    );
+  for (const [id, key] of [
+    ['freeHideFaces', 'hideFaces'],
+    ['freeHideBack', 'hideBack'],
+    ['freeGhost', 'ghost'],
+    ['freeExplode', 'explode'],
+    ['freeOpen', 'open'],
+  ])
+    $(id).onclick = () => {
+      view[key] = !view[key];
+      $(id).classList.toggle('active', view[key]);
+      projected = renderer.draw();
+    };
   $('freeSpaceTarget').onchange = (e) => {
     target = e.target.value || null;
     render();
@@ -427,7 +523,11 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         const value = ['name', 'role', 'fit', 'material', 'grain'].includes(key)
           ? e.target.value
           : Number(e.target.value);
-        const next = editFreeBoard(state, selected, { [key]: value });
+        const next = editFreeBoard(
+          $('freeIndependent').checked ? independentShelves(state) : state,
+          selected,
+          { [key]: value },
+        );
         propose(
           next,
           'تعديل اللوح وتحديث القطع المرتبطة',
@@ -443,9 +543,13 @@ export function createFreeStudio({ element: $, show, repository, download }) {
             const board = source();
             if (!board) return;
             propose(
-              editFreeBoard(state, selected, {
-                edges: { ...board.edges, [e.target.dataset.edge]: e.target.checked },
-              }),
+              editFreeBoard(
+                $('freeIndependent').checked ? independentShelves(state) : state,
+                selected,
+                {
+                  edges: { ...board.edges, [e.target.dataset.edge]: e.target.checked },
+                },
+              ),
               'تحديث شريط الحرف',
               false,
             );
@@ -462,10 +566,18 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         )
       )
         return;
-      propose(removeFreeBoard(state, selected), 'حذف اللوح وتحديث التقسيمات');
+      propose(
+        board.cellId
+          ? configureCell(state, board.cellSpace, { mode: 'open' })
+          : removeFreeBoard(state, selected),
+        'حذف اللوح وتحديث التقسيمات',
+      );
     });
   $('freeDuplicate').onclick = () =>
-    action(() => propose(duplicateFreeBoard(state, selected), 'نسخة مستقلة من اللوح في موضع خال'));
+    action(() => {
+      if (source()?.cellId) throw Error('اختار خلية أخرى وجهّزها لإنشاء مجموعة مستقلة.');
+      propose(duplicateFreeBoard(state, selected), 'نسخة مستقلة من اللوح في موضع خال');
+    });
   $('freeUndo').onclick = () => {
     const s = history.undo(state);
     if (s) {
@@ -484,19 +596,31 @@ export function createFreeStudio({ element: $, show, repository, download }) {
   };
   function move(dir, multiplier = 1) {
     if (!selected) return;
+    if (source()?.cellId) {
+      alert('استخدم إعدادات الخلية لتعديل الواجهة والصندوق معاً.');
+      return;
+    }
     action(() => {
       const step = Number($('freeMoveStep').value);
       if (!Number.isFinite(step) || step < 0.5 || step > 100)
         throw Error('خطوة الحركة من 0.5 إلى 100 مم.');
       const board = source(),
         p = state.layout
-          ? logicalBoards(state).find((p) => p.id === board.id)
+          ? logicalBoards(state).find((p) => p.id === board.id) || context.freeDerived(board)
           : context.freeDerived(board);
       const patch = {};
       if (dir === 'left' || dir === 'right')
         patch.x = p.x + (dir === 'left' ? -1 : 1) * step * multiplier;
       else patch.y = p.y + (dir === 'down' ? -1 : 1) * step * multiplier;
-      propose(editFreeBoard(state, selected, patch), 'تحريك اللوح وإعادة حساب أجزائه', false);
+      propose(
+        editFreeBoard(
+          $('freeIndependent').checked ? independentShelves(state) : state,
+          selected,
+          patch,
+        ),
+        'تحريك اللوح وإعادة حساب أجزائه',
+        false,
+      );
     });
   }
   document
@@ -566,6 +690,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         }
         if (hit) {
           selected = projected[i].id;
+          const p = state.panels.find((p) => p.id === selected);
+          if (p?.cellSpace) target = p.cellSpace;
           render();
           break;
         }
@@ -602,7 +728,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       editingId = key;
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 2, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 3, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
@@ -646,6 +772,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           'حواف طول',
           'حواف عرض',
           'اللوح الأصلي',
+          'عمليات الظهر',
         ],
       ];
       for (const p of state.panels) {
@@ -660,6 +787,10 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           Number(!!e.top) + Number(!!e.bottom),
           Number(!!e.left) + Number(!!e.right),
           p.sourceId || p.id,
+          state.backConfig?.mode === 'groove' &&
+          ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
+            ? `مجرى ظهر: عرض ${state.B} مم؛ عمق ${state.backConfig.groove} مم؛ الحافة الخلفية للمجرى تبعد ${state.backConfig.setback} مم عن مؤخرة الجسم`
+            : '',
         ]);
       }
       download(

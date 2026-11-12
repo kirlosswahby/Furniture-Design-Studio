@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.1.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.2.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.1.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.2.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -411,6 +411,10 @@
             </div>
             <div class="card">
               <h2>2. التجميع ونطاق الإضافة</h2>
+              <label
+                ><input type="checkbox" id="freeIndependent" checked style="width: auto" /> الرف
+                المقسوم يصبح قطعتين مستقلتين تلقائيًا</label
+              >
               <div class="field">
                 <label for="freeAssembly">أي الألواح يظل مستمرًا؟</label
                 ><select id="freeAssembly">
@@ -436,6 +440,154 @@
                 ><button id="freeFitDepth">ضبط العمق خلف الظهر</button>
               </div>
               <p class="muted">كل تغيير تجميع له معاينة؛ لا تتغير التصميمات القديمة بمجرد فتحها.</p>
+            </div>
+            <div class="card">
+              <h2>إعدادات الخلية المختارة</h2>
+              <p class="muted">
+                اختار فراغًا من المسقط. الأجزاء هنا تُحسب بمحرك تصنيع الوحدات نفسه.
+              </p>
+              <div class="two">
+                <label
+                  >نوع الخلية<select id="freeCellMode">
+                    <option value="open">مفتوحة</option>
+                    <option value="door">ضلفة</option>
+                    <option value="drawer">أدراج</option>
+                  </select></label
+                ><label
+                  >تركيب الواجهة<select id="freeCellMount">
+                    <option value="inset">غاطسة</option>
+                    <option value="overlay">خارجية بنصف تغطية</option>
+                  </select></label
+                ><label
+                  >عدد الضلف<select id="freeCellDoors">
+                    <option>1</option>
+                    <option>2</option>
+                  </select></label
+                ><label
+                  >عدد الأدراج<input
+                    id="freeCellDrawers"
+                    type="number"
+                    min="1"
+                    max="12"
+                    value="2" /></label
+                ><label
+                  >المفصلة<select id="freeCellHinge">
+                    <option value="right">يمين</option>
+                    <option value="left">شمال</option>
+                  </select></label
+                ><label
+                  >خلوص الواجهة<input id="freeCellGap" type="number" min="0" value="2" /></label
+                ><label
+                  >خلوص المجرى لكل جانب<input
+                    id="freeCellSlide"
+                    type="number"
+                    value="12.5"
+                    min="0"
+                    step=".5" /></label
+                ><label
+                  >عمق الدرج (صفر تلقائي)<input id="freeCellDepth" type="number" value="0" min="0"
+                /></label>
+              </div>
+              <details>
+                <summary>إعدادات تصنيع إضافية</summary>
+                <div class="two">
+                  <label
+                    >سمك الواجهة (مم)<input
+                      id="freeCellThickness"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="18" /></label
+                  ><label
+                    >الخلوص الخلفي للدرج (مم)<input
+                      id="freeCellRear"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="30" /></label
+                  ><label
+                    >فراغ أعلى صندوق الدرج (مم)<input
+                      id="freeCellTopOffset"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="30" /></label
+                  ><label
+                    >فراغ أسفل صندوق الدرج (مم)<input
+                      id="freeCellBottomOffset"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="30" /></label
+                  ><label
+                    >سمك صندوق الدرج (مم)<input
+                      id="freeCellDrawerT"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="18" /></label
+                  ><label
+                    >سمك قاع الدرج (مم)<input
+                      id="freeCellBottomT"
+                      type="number"
+                      min="0"
+                      step=".5"
+                      value="8"
+                  /></label>
+                </div>
+                <label
+                  >ارتفاعات واجهات الأدراج من أسفل لأعلى (مم، مفصولة بفاصلة؛ فارغ = متساوية)<input
+                    id="freeCellHeights"
+                    placeholder="مثال: 180, 220, 0"
+                /></label>
+              </details>
+              <div class="two">
+                <label
+                  >قاع الدرج<select id="freeCellBottomMode">
+                    <option value="inside">داخل الصندوق</option>
+                    <option value="under">أسفل الصندوق</option>
+                  </select></label
+                ><label
+                  >ارتفاع القاع الداخلي (مم)<input
+                    id="freeCellBottomRise"
+                    type="number"
+                    min="0"
+                    value="10"
+                /></label>
+              </div>
+              <button id="freeCellApply" class="primary">معاينة تجهيز الخلية</button>
+            </div>
+            <div class="card">
+              <h2>الظهر</h2>
+              <label
+                >التركيب<select id="freeBackMode">
+                  <option value="legacy" disabled>ظهر داخلي — التصميم الحالي القديم</option>
+                  <option value="overlay">على حواف العلبة من الخلف</option>
+                  <option value="groove">داخل مجرى</option>
+                  <option value="none">بدون ظهر</option>
+                </select></label
+              >
+              <div class="two">
+                <label
+                  >دخول الظهر في المجرى<input
+                    id="freeBackGroove"
+                    type="number"
+                    value="8"
+                    min="1" /></label
+                ><label
+                  >ارتداد المجرى من الخلف<input
+                    id="freeBackSetback"
+                    type="number"
+                    value="10"
+                    min="0"
+                /></label>
+              </div>
+              <p class="muted">
+                العمق D للجسم؛ الظهر على الحواف يزيد العمق الإجمالي بسمك الظهر. داخل المجرى: الأرفف
+                والقواطيع تقف أمام الظهر بخلوص 2 مم، والمجرى في إطار الجسم الخارجي. ارتداد المجرى
+                محسوب من حافته الخلفية.
+              </p>
+              <button id="freeBackApply">معاينة الظهر</button>
             </div>
             <div class="card">
               <h2>3. إضافة ألواح وتقسيمات</h2>
@@ -583,7 +735,11 @@
             <div class="card">
               <div class="row" style="justify-content: space-between">
                 <h2>المنظور الثلاثي — ألواح التصنيع الفعلية</h2>
-                <button id="freeLabels" class="mini">أكواد القطع</button>
+                <button id="freeHideFaces">إخفاء الواجهات</button
+                ><button id="freeHideBack">إخفاء الظهر</button
+                ><button id="freeGhost">شفافية الجسم</button><button id="freeExplode">تفكيك</button
+                ><button id="freeOpen">فتح الواجهات</button
+                ><button id="freeLabels" class="mini">أكواد القطع</button>
               </div>
               <div class="tools">
                 <button id="freeIso">منظور 3D</button><button id="freeFront">أمامي</button
@@ -1110,7 +1266,7 @@
       </div>
     </main>
     <footer class="foot">
-      v1.1.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.2.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

@@ -12,6 +12,7 @@ export function createFreeRenderer(bindings) {
       invalidIds = [],
       showNames = false,
       selectedSource = null,
+      view = {},
     } = bindings.state();
     if ($('free').hidden) return;
     const c = freeCanvas,
@@ -42,8 +43,20 @@ export function createFreeRenderer(bindings) {
     }
     let polys = [];
     for (let original of a.panels) {
-      const p = freeDerived(original),
-        x = p.x,
+      const source = freeDerived(original);
+      if (
+        (view.hideFaces && (source.layoutKind === 'face' || source.meta?.role === 'face')) ||
+        (view.hideBack && source.layoutKind === 'back')
+      )
+        continue;
+      const p = { ...source };
+      if (view.explode) {
+        p.x += Math.sign(p.x + p.w / 2 - freeState.W / 2) * 30;
+        p.y += Math.sign(p.y + p.h / 2 - freeState.H / 2) * 30;
+      }
+      const door = p.cellId && p.meta?.role === 'face' && p.meta.drawer === undefined;
+      if (view.open && p.cellId && !door) p.z -= Math.min(180, freeState.D * 0.4);
+      const x = p.x,
         y = p.y,
         z = p.z,
         w = p.w,
@@ -58,7 +71,21 @@ export function createFreeRenderer(bindings) {
         [x + w, y, z + d],
         [x + w, y + h, z + d],
         [x, y + h, z + d],
-      ].map((q) => project(...q));
+      ].map((q) => {
+        if (view.open && door) {
+          const right = p.meta.hinge !== 'left',
+            hx = right ? x + w : x,
+            dx = q[0] - hx,
+            dz = q[2] - z,
+            ang = right ? -Math.PI * 0.42 : Math.PI * 0.42;
+          q = [
+            hx + dx * Math.cos(ang) + dz * Math.sin(ang),
+            q[1],
+            z - dx * Math.sin(ang) + dz * Math.cos(ang),
+          ];
+        }
+        return project(...q);
+      });
       for (let [idx, ids] of [
         [0, [0, 3, 2, 1]],
         [1, [4, 5, 6, 7]],
@@ -93,7 +120,11 @@ export function createFreeRenderer(bindings) {
               : f.idx === 2 || f.idx === 3
                 ? '#b38b5d'
                 : '#d5af7a';
+      freeCtx.save();
+      if (view.ghost && ['sideL', 'sideR', 'top', 'bottom', 'back'].includes(f.p.layoutKind))
+        freeCtx.globalAlpha = 0.18;
       freeCtx.fill();
+      freeCtx.restore();
       const highlighted =
         f.id === freeSelected || (selectedSource && f.p.sourceId === selectedSource);
       freeCtx.strokeStyle = highlighted ? '#2563eb' : '#826744';

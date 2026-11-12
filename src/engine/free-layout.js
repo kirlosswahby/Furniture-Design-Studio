@@ -1,3 +1,4 @@
+import { cellParts } from './free-cell.js';
 import { clone } from '../domain/numbers.js';
 import { deriveFreePanel } from './free-geometry.js';
 
@@ -64,7 +65,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    l.version !== 1 ||
+    ![1, 2].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -76,6 +77,56 @@ export function validateLayout(state) {
     Array.isArray(l.partIds)
   )
     throw Error('بيانات التجميع الذكي غير صالحة.');
+  if (l.cells !== undefined) {
+    if (!Array.isArray(l.cells) || l.cells.length > 300) throw Error('بيانات الخلايا غير صالحة.');
+    const cellIds = new Set(),
+      spaceIds = new Set();
+    for (const c of l.cells) {
+      if (
+        !c ||
+        typeof c.id !== 'string' ||
+        cellIds.has(c.id) ||
+        typeof c.space !== 'string' ||
+        spaceIds.has(c.space) ||
+        !['open', 'door', 'drawer'].includes(c.mode)
+      )
+        throw Error('بيانات الخلية غير صالحة.');
+      cellIds.add(c.id);
+      spaceIds.add(c.space);
+      if (c.mount !== undefined && !['inset', 'overlay'].includes(c.mount))
+        throw Error('تركيب الواجهة غير صالح.');
+      if (c.bottomMode !== undefined && !['inside', 'under'].includes(c.bottomMode))
+        throw Error('تركيب قاع الدرج غير صالح.');
+      if (c.hinge !== undefined && !['left', 'right'].includes(c.hinge))
+        throw Error('اتجاه المفصلة غير صالح.');
+      for (const k of ['gap', 'slide', 'rear', 'topOffset', 'bottomOffset', 'depth'])
+        if (c[k] !== undefined && (!Number.isFinite(c[k]) || c[k] < 0))
+          throw Error('خلوص غير صالح: ' + k);
+      for (const k of ['thickness', 'drawerT', 'bottomT'])
+        if (c[k] !== undefined && (!Number.isFinite(c[k]) || c[k] <= 0))
+          throw Error('سمك غير صالح: ' + k);
+      for (const [k, max] of [
+        ['doors', 2],
+        ['drawers', 12],
+      ])
+        if (c[k] !== undefined && (!Number.isInteger(c[k]) || c[k] < 1 || c[k] > max))
+          throw Error('عدد غير صالح: ' + k);
+      if (c.heights !== undefined && typeof c.heights !== 'string')
+        throw Error('ارتفاعات الأدراج غير صالحة.');
+    }
+  }
+  if (state.backConfig) {
+    const c = state.backConfig;
+    if (
+      !['none', 'overlay', 'groove'].includes(c.mode) ||
+      !Number.isFinite(c.groove) ||
+      !Number.isFinite(c.setback) ||
+      c.setback < 0 ||
+      (c.mode === 'groove' &&
+        (c.groove <= 0 || c.groove >= state.T || c.setback + state.B >= state.D - 20))
+    )
+      throw Error('إعدادات الظهر غير صالحة.');
+  }
   const ids = new Set();
   for (const b of l.boards) {
     if (
@@ -191,6 +242,8 @@ function rawGeometry(state) {
     }
     if (!axes.concat(sizes).every((k) => Number.isFinite(p[k])) || p.w <= 0 || p.h <= 0 || p.d <= 0)
       throw Error('المساحة لا تسمح باللوح: ' + p.name);
+    if (state.backConfig && ['shelf', 'divider'].includes(kind(b)))
+      p.d = Math.min(p.d, depth - p.z);
     cache.set(boardId, p);
     visiting.delete(boardId);
     return p;
@@ -267,10 +320,27 @@ export function resolveFreeLayout(input) {
   if (new Set(panels.map((p) => p.id)).size !== panels.length)
     throw Error('أكواد القطع الناتجة متكررة.');
   s.panels = panels;
+  if (s.layout.cells?.length) {
+    s.panels.push(...cellParts(s, freeSpaces(s, true)));
+    for (const p of s.panels.filter((p) => ['shelf', 'divider'].includes(p.layoutKind))) {
+      let start = p.z;
+      for (const f of s.panels.filter(
+        (f) => f.layoutKind === 'cell' && f.meta?.role === 'face' && f.z >= 0,
+      ))
+        if (
+          Math.min(p.x + p.w, f.x + f.w) - Math.max(p.x, f.x) > 0.01 &&
+          Math.min(p.y + p.h, f.y + f.h) - Math.max(p.y, f.y) > 0.01
+        )
+          start = Math.max(start, f.z + f.d + 2);
+      p.d -= start - p.z;
+      p.z = start;
+      if (p.d <= 0) throw Error('الواجهة لا تترك عمقاً كافياً للأجزاء الداخلية.');
+    }
+  }
   return s;
 }
-export function freeSpaces(input) {
-  const s = resolveFreeLayout(input),
+export function freeSpaces(input, resolved = false) {
+  const s = resolved ? input : resolveFreeLayout(input),
     raw = rawGeometry(s),
     r = raw.outer;
   if (r.endX - r.x < 1 || r.endY - r.y < 1) return [];
@@ -464,6 +534,8 @@ export function editFreeBoard(input, partId, patch) {
   const s = enableLayout(input),
     board = selectedBoard(s, partId);
   if (!board) throw Error('اختر لوحاً أولاً.');
+  if (board.cellId)
+    throw Error('عدّل هذه القطعة من إعدادات الخلية للحفاظ على حسابات الصندوق والواجهة.');
   const raw = rawGeometry(s).boards.find((p) => p.id === board.id);
   const geometryKeys = Object.keys(patch).filter((k) => axes.concat(sizes).includes(k));
   if (geometryKeys.length) {
@@ -621,4 +693,84 @@ export function detachFreeSegments(input, partId) {
         }),
   );
   return resolveFreeLayout(s);
+}
+export function independentShelves(input) {
+  let s = clone(input);
+  if (!s.layout) return s;
+  const groups = s.layout.boards.filter(
+    (b) => kind(b) === 'shelf' && s.panels.filter((p) => p.sourceId === b.id).length > 1,
+  );
+  for (const b of groups) {
+    const raw = rawGeometry(s),
+      pieces = s.panels.filter((p) => p.sourceId === b.id);
+    const original = { ...b };
+    s = detachFreeSegments(s, b.id);
+    for (const p of pieces) {
+      const board = s.layout.boards.find((x) => x.id === p.id),
+        keys = p.segmentKey.split('|'),
+        bottom = original.bounds?.bottom ?? '$bottom',
+        top = original.bounds?.top ?? '$top';
+      board.bounds = {
+        left: keys[1] === 'start' ? (original.bounds?.left ?? '$left') : keys[1],
+        right: keys[2] === 'end' ? (original.bounds?.right ?? '$right') : keys[2],
+        bottom,
+        top,
+      };
+      board.position = { mode: 'offset', value: p.y - raw.edge(bottom, 'bottom') };
+      board.independent = true;
+    }
+  }
+  return resolveFreeLayout(s);
+}
+export function configureCell(input, space, settings) {
+  const s = enableLayout(input);
+  s.layout.version = 2;
+  s.layout.cells ||= [];
+  const i = s.layout.cells.findIndex((c) => c.space === space);
+  if (settings.mode === 'open') {
+    if (i >= 0) s.layout.cells.splice(i, 1);
+  } else {
+    const c = {
+      ...(i >= 0 ? s.layout.cells[i] : { id: 'C' + (s.layout.nextCellId || 1), space }),
+      ...settings,
+    };
+    if (i < 0) {
+      s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
+      s.layout.cells.push(c);
+    } else s.layout.cells[i] = c;
+  }
+  return resolveFreeLayout(s);
+}
+export function configureBack(input, settings) {
+  const s = enableLayout(input);
+  s.layout.version = 2;
+  s.backConfig = { mode: 'overlay', groove: 8, setback: 10, ...settings };
+  if (
+    !['overlay', 'groove', 'none'].includes(s.backConfig.mode) ||
+    !Number.isFinite(s.backConfig.groove) ||
+    (s.backConfig.mode === 'groove' && (s.backConfig.groove <= 0 || s.backConfig.groove >= s.T)) ||
+    !Number.isFinite(s.backConfig.setback) ||
+    s.backConfig.setback < 0 ||
+    s.backConfig.setback + s.B >= s.D - 20
+  )
+    throw Error('إعدادات الظهر أو المجرى غير صالحة.');
+  if (
+    s.backConfig.mode === 'groove' &&
+    !['sideL', 'sideR', 'top', 'bottom'].every((k) => s.layout.boards.some((b) => kind(b) === k))
+  )
+    throw Error('الظهر داخل مجرى يحتاج جانبين ورأسًا وقاعدة.');
+  if (s.backConfig.mode === 'none')
+    s.layout.boards = s.layout.boards.filter((b) => kind(b) !== 'back');
+  else if (!s.layout.boards.some((b) => kind(b) === 'back'))
+    return configureBack(appendFreePanel(s, 'back'), settings);
+  return resolveFreeLayout(s);
+}
+
+export function isGrooveJoint(state, a, b) {
+  if (state.backConfig?.mode !== 'groove') return false;
+  const back = [a, b].find((p) => p.layoutKind === 'back'),
+    other = back === a ? b : a;
+  if (!back || !['sideL', 'sideR', 'top', 'bottom'].includes(other.layoutKind)) return false;
+  const expected = deriveFreePanel(state, { anchor: 'back' });
+  return ['x', 'y', 'z', 'w', 'h', 'd'].every((k) => Math.abs(back[k] - expected[k]) <= EPS);
 }

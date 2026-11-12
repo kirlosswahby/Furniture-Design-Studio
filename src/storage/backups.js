@@ -3,8 +3,8 @@ import { validateDesignData } from '../domain/design.js';
 import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
-/** Envelope versions are preserved. Unknown future versions are never guessed. */
-export const backupVersions = Object.freeze({ unit: 8, library: 1, project: 1, free: 2 });
+/** Read supported old envelopes; never guess unknown future versions. */
+export const backupVersions = Object.freeze({ unit: 8, library: 1, project: 1, free: 3 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -40,7 +40,7 @@ export function decodeLibraryBackup(text) {
 }
 export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
-  if (data.freeDesignerVersion !== undefined && ![1, 2].includes(data.freeDesignerVersion))
+  if (data.freeDesignerVersion !== undefined && ![1, 2, 3].includes(data.freeDesignerVersion))
     throw Error('إصدار تصميم حر غير مدعوم.');
   return validateFreeData(data.item?.state || data.state);
 }
