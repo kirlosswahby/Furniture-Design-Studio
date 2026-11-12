@@ -1,3 +1,6 @@
+import { prepareGenerated, isGeneratedJoint, frameKinds } from './generated-cabinet.js';
+import { validatePartSettings } from '../domain/part-settings.js';
+import { createTemplateDesign } from '../domain/template-design.js';
 import { cellParts, combinedSpace } from './free-cell.js';
 import { clone } from '../domain/numbers.js';
 import { deriveFreePanel } from './free-geometry.js';
@@ -65,7 +68,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2, 3, 4, 5].includes(l.version) ||
+    ![1, 2, 3, 4, 5, 6].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -188,7 +191,8 @@ export function validateLayout(state) {
   for (const value of Object.values(l.partIds))
     if (typeof value !== 'string') throw Error('خريطة أكواد غير صالحة.');
 }
-function rawGeometry(state) {
+function rawGeometry(state, prepared = false) {
+  if (!prepared) state = prepareGenerated(state);
   validateLayout(state);
   const boards = state.layout?.boards || state.panels,
     base = { freeDerived: (p) => deriveFreePanel(state, p) },
@@ -270,13 +274,14 @@ function rawGeometry(state) {
       }
       p.fit = 'manual';
     }
-    if (b.autoDepth) {
+    if (b.autoDepth && !b.templatePart) {
       p.z = b.frontRecess || 0;
       p.d = depth - p.z;
     }
     if (!axes.concat(sizes).every((k) => Number.isFinite(p[k])) || p.w <= 0 || p.h <= 0 || p.d <= 0)
       throw Error('المساحة لا تسمح باللوح: ' + p.name);
     if (
+      !b.templatePart &&
       (b.cellRecess !== undefined || state.frontRecess !== undefined) &&
       !b.depthOverride &&
       ['shelf', 'divider'].includes(kind(b))
@@ -285,6 +290,7 @@ function rawGeometry(state) {
       p.d = depth - p.z;
     }
     if (
+      !b.templatePart &&
       (state.backConfig || state.rearClearance !== undefined) &&
       ['shelf', 'divider'].includes(kind(b))
     )
@@ -300,10 +306,10 @@ export function logicalBoards(state) {
   return rawGeometry(state).boards;
 }
 export function resolveFreeLayout(input) {
-  const s = clone(input);
+  const s = prepareGenerated(input);
   if (!s.layout) return s;
   validateLayout(s);
-  const geometry = rawGeometry(s),
+  const geometry = rawGeometry(s, true),
     vertical = s.layout.policy === 'divider-continuous',
     cutters = geometry.boards.filter((p) => kind(p) === (vertical ? 'divider' : 'shelf')),
     axis = vertical ? 'x' : 'y',
@@ -316,7 +322,7 @@ export function resolveFreeLayout(input) {
     const cuttable = kind(board) === (vertical ? 'shelf' : 'divider');
     if (cuttable)
       for (const cutter of cutters) {
-        if (!overlaps(board, cutter)) continue;
+        if (!overlaps(board, cutter) || isGeneratedJoint(board, cutter)) continue;
         const a = cutter[axis] - s.layout.gap,
           b = cutter[axis] + cutter[size] + s.layout.gap;
         pieces = pieces.flatMap((piece) => {
@@ -340,7 +346,12 @@ export function resolveFreeLayout(input) {
         ...board,
         edges: { ...board.edges },
         [axis]: piece.start,
-        [size]: piece.end - piece.start,
+        [size]:
+          pieces.length === 1 &&
+          piece.start === board[axis] &&
+          piece.end === board[axis] + board[size]
+            ? board[size]
+            : piece.end - piece.start,
         id: pieceId,
         sourceId: board.id,
         segmentKey: key,
@@ -408,6 +419,7 @@ export function resolveFreeLayout(input) {
       if (p.d <= 0) throw Error('الواجهة لا تترك عمقاً كافياً للأجزاء الداخلية.');
     }
   }
+  for (const p of s.panels) Object.assign(p, s.partSettings?.[p.id] || {});
   return s;
 }
 export function freeSpaces(input, resolved = false) {
@@ -608,6 +620,8 @@ export function editFreeBoard(input, partId, patch) {
   const s = enableLayout(input),
     board = selectedBoard(s, partId);
   if (!board) throw Error('اختر لوحاً أولاً.');
+  if (board.templatePart && ('role' in patch || 'fit' in patch))
+    throw Error('اتجاه اللوح المولد يتبع القالب؛ استخدم إعدادات القالب أو أضف لوحًا مستقلاً.');
   if (board.cellId)
     throw Error('عدّل هذه القطعة من إعدادات الخلية للحفاظ على حسابات الصندوق والواجهة.');
   const raw = rawGeometry(s).boards.find((p) => p.id === board.id);
@@ -642,6 +656,7 @@ export function editFreeBoard(input, partId, patch) {
   if ((board.role === 'horizontal' && 'h' in patch) || (board.role === 'side' && 'w' in patch))
     board.customThickness = true;
   if ('role' in patch) {
+    delete board.meta;
     board.anchor = null;
     delete board.bounds;
     delete board.position;
@@ -654,7 +669,24 @@ export function editFreeBoard(input, partId, patch) {
             ? 'back'
             : 'face';
   }
+  if (board.templatePart) {
+    if (geometryKeys.length) board.binding = 'fixed';
+    board.userSettings = {
+      ...board.userSettings,
+      ...Object.fromEntries(Object.entries(patch).filter(([k]) => !axes.concat(sizes).includes(k))),
+    };
+  }
   Object.assign(board, clone(patch));
+  for (const p of s.panels.filter((p) => (p.sourceId || p.id) === board.id)) {
+    const settings = s.partSettings?.[p.id];
+    if (!settings) continue;
+    for (const k of Object.keys(patch)) delete settings[k];
+    if ('material' in patch) delete settings.materialName;
+  }
+  if ('material' in patch) {
+    board.materialName = null;
+    if (board.templatePart) board.userSettings.materialName = null;
+  }
   if ('edges' in patch) board.edges = { ...patch.edges };
   return resolveFreeLayout(s);
 }
@@ -662,6 +694,9 @@ export function removeFreeBoard(input, partId) {
   const s = enableLayout(input),
     board = selectedBoard(s, partId);
   if (!board) return s;
+  if (board.templatePart) {
+    s.generatedDeleted = [...(s.generatedDeleted || []), board.id];
+  }
   const raw = rawGeometry(s),
     before = new Map(raw.boards.map((p) => [p.id, p]));
   for (const b of s.layout.boards) {
@@ -708,6 +743,10 @@ export function duplicateFreeBoard(input, partId) {
   q.fit = 'manual';
   q.autoDepth = false;
   q.autoThickness = false;
+  for (const k of ['templatePart', 'templateId', 'sourceCode', 'generatedGeometry', 'userSettings'])
+    delete q[k];
+  q.binding = 'fixed';
+  q.motionGroup = q.id;
   s.layout.boards.push(q);
   return resolveFreeLayout(s);
 }
@@ -828,6 +867,13 @@ export function configureBack(input, settings) {
   const s = enableLayout(input);
   s.layout.version = Math.max(s.layout.version, 2);
   s.backConfig = { mode: 'overlay', groove: 8, setback: 10, ...settings };
+  if (s.sourceDocument || s.bodyConfig)
+    return configureBody(s, {
+      hasBack: settings.mode === 'none' ? 'no' : 'yes',
+      back: settings.mode === 'groove' ? 'groove' : 'overlay',
+      groove: s.backConfig.groove,
+      setback: s.backConfig.setback,
+    });
   if (
     !['overlay', 'groove', 'none'].includes(s.backConfig.mode) ||
     !Number.isFinite(s.backConfig.groove) ||
@@ -913,7 +959,7 @@ function captureRegions(s, spaces) {
       bottom: lo('y').bounds.bottom,
       top: hi('y', 'h').bounds.top,
     };
-    s.layout.version = 5;
+    s.layout.version = Math.max(5, s.layout.version);
   }
 }
 export function addCellShelves(input, space, count, recess) {
@@ -923,7 +969,7 @@ export function addCellShelves(input, space, count, recess) {
   const before = new Set((input.layout?.boards || input.panels).map((p) => p.id));
   for (const b of s.layout.boards)
     if (!before.has(b.id) && b.layoutKind === 'shelf') b.cellRecess = recess;
-  s.layout.version = 5;
+  s.layout.version = Math.max(5, s.layout.version);
   return resolveFreeLayout(s);
 }
 
@@ -938,4 +984,111 @@ export function freeRegions(input) {
         Y = raw.edge(c.region.top, 'top');
       return { id: c.space, x, y, w: X - x, h: Y - y, bounds: c.region, number: 'واجهة خارجية' };
     });
+}
+
+export function fromCabinetDocument(document, name = 'وحدة من قالب') {
+  const m = document.model;
+  return resolveFreeLayout({
+    ...newFreeDesign(),
+    name,
+    W: m.W,
+    H: m.H,
+    D: m.D,
+    T: m.T,
+    B: m.B,
+    E: m.E,
+    sourceDocument: clone(document),
+    layout: { version: 6, policy: 'divider-continuous', gap: 0, boards: [], partIds: {} },
+  });
+}
+export function configureBody(input, settings) {
+  const s = enableLayout(input);
+  if (s.sourceDocument) Object.assign(s.sourceDocument.model, settings);
+  else {
+    if (!s.bodyConfig)
+      s.layout.boards = s.layout.boards.filter((b) => !frameKinds.includes(kind(b)));
+    s.bodyConfig = {
+      hasLeft: true,
+      hasRight: true,
+      hasTop: true,
+      hasBottom: true,
+      openTop: false,
+      assembly: 'sides',
+      baseType: 'none',
+      baseHeight: 100,
+      baseRecess: 50,
+      rail: 80,
+      extraRails: 0,
+      hasBack: 'yes',
+      back: s.backConfig?.mode === 'groove' ? 'groove' : 'overlay',
+      groove: s.backConfig?.groove ?? 8,
+      setback: s.backConfig?.setback ?? 10,
+      backSections: 1,
+      ...s.bodyConfig,
+      ...settings,
+    };
+  }
+  s.layout.version = 6;
+  return resolveFreeLayout(s);
+}
+export function setPartSettings(input, id, patch) {
+  const s = enableLayout(input);
+  if (!s.panels.some((p) => p.id === id)) throw Error('القطعة غير موجودة.');
+  s.partSettings ??= {};
+  validatePartSettings(patch);
+  s.partSettings[id] = { ...s.partSettings[id], ...clone(patch) };
+  s.layout.version = 6;
+  return resolveFreeLayout(s);
+}
+export function setBoardBinding(input, id, mode, spaceId) {
+  if (!['fixed', 'linked'].includes(mode)) throw Error('ارتباط قطعة غير صالح.');
+  const s = enableLayout(input),
+    board = selectedBoard(s, id);
+  if (!board || board.cellId) throw Error('اختر لوحًا مستقلاً.');
+  if (mode === 'fixed') {
+    const p = logicalBoards(s).find((p) => p.id === board.id);
+    Object.assign(board, Object.fromEntries(axes.concat(sizes).map((k) => [k, p[k]])));
+    board.anchor = null;
+    board.fit = 'manual';
+    board.autoDepth = false;
+    delete board.bounds;
+    delete board.position;
+    board.binding = 'fixed';
+  } else {
+    if (board.templatePart) {
+      board.binding = 'linked';
+    } else {
+      if (!['shelf', 'divider'].includes(kind(board)))
+        throw Error('الربط بالخلية متاح للرف والقاطع؛ بقية ألواح الجسم تتبع إعدادات التجميع.');
+      const g = rawGeometry(s),
+        p = g.boards.find((p) => p.id === board.id),
+        inferred = { ...frame };
+      const dividers = g.boards.filter(
+          (b) => b.id !== board.id && kind(b) === 'divider' && b.y <= p.y && b.y + b.h >= p.y + p.h,
+        ),
+        shelves = g.boards.filter(
+          (b) => b.id !== board.id && kind(b) === 'shelf' && b.x <= p.x && b.x + b.w >= p.x + p.w,
+        );
+      const nearest = (a, test, axis, descending) =>
+        a.filter(test).sort((a, b) => (descending ? b[axis] - a[axis] : a[axis] - b[axis]))[0];
+      inferred.left = nearest(dividers, (b) => b.x + b.w <= p.x + EPS, 'x', true)?.id || frame.left;
+      inferred.right =
+        nearest(dividers, (b) => b.x >= p.x + p.w - EPS, 'x', false)?.id || frame.right;
+      inferred.bottom =
+        nearest(shelves, (b) => b.y + b.h <= p.y + EPS, 'y', true)?.id || frame.bottom;
+      inferred.top = nearest(shelves, (b) => b.y >= p.y + p.h - EPS, 'y', false)?.id || frame.top;
+      const chosen = freeSpaces(s).find((c) => c.id === spaceId),
+        bounds = { ...(chosen?.bounds || inferred) };
+      for (const k of Object.keys(frame)) if (bounds[k] === board.id) bounds[k] = inferred[k];
+      const cell = { x: g.edge(bounds.left, 'left'), y: g.edge(bounds.bottom, 'bottom') };
+      board.bounds = bounds;
+      board.position = {
+        mode: 'offset',
+        value: board.role === 'horizontal' ? p.y - cell.y : p.x - cell.x,
+      };
+      board.autoDepth = true;
+      board.binding = 'linked';
+    }
+  }
+  return resolveFreeLayout(s);
 }

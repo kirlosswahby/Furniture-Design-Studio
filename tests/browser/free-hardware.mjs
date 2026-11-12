@@ -112,7 +112,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 6 && backup.item.state.layout.version === 5,
+    backup.freeDesignerVersion === 7 && backup.item.state.layout.version === 5,
     'new clearance contract versioned',
   );
   await p.locator('#freeImportFile').setInputFiles({
@@ -155,7 +155,7 @@ try {
   await p.locator('#freeImportFile').setInputFiles({
     name: 'scene.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ freeDesignerVersion: 6, state: photo })),
+    buffer: Buffer.from(JSON.stringify({ freeDesignerVersion: 7, state: photo })),
   });
   await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
   await p.setViewportSize({ width: 390, height: 844 });

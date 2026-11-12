@@ -1,10 +1,11 @@
+import { validateWorkspaceDocument } from '../engine/workspace.js';
 import { clone } from '../domain/numbers.js';
 import { validateDesignData } from '../domain/design.js';
 import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 1, free: 6 });
+export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 1, free: 7 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -56,7 +57,7 @@ export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6].includes(data.freeDesignerVersion)
+    ![1, 2, 3, 4, 5, 6, 7].includes(data.freeDesignerVersion)
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
   return validateFreeData(data.item?.state || data.state);
@@ -67,7 +68,7 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (data.projectVersion !== backupVersions.project || !Array.isArray(data.projects))
+  if (![1, 2].includes(data.projectVersion) || !Array.isArray(data.projects))
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
   const imported = [];
   for (const p of data.projects) {
@@ -76,7 +77,7 @@ export function decodeProjectBackup(
     const copy = clone(p);
     const newCode = projectSerial([...existing, ...imported]);
     for (const u of copy.units) {
-      u.data = validateDesignData(u.data);
+      u.data = validateWorkspaceDocument(u.data);
       if (typeof u.code !== 'string' || typeof u.name !== 'string')
         throw Error('بيانات وحدة مشروع غير صالحة.');
     }

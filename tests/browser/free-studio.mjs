@@ -136,7 +136,7 @@ try {
   const last = s.layout.boards.at(-1);
   check('shelf linked to selected space', last.bounds.right !== '$right');
   const backup = JSON.parse((await downloaded(p, '#freeSave')).toString());
-  check('new layout backup version', backup.freeDesignerVersion === 6);
+  check('new layout backup version', backup.freeDesignerVersion === 7);
   check(
     'backup retains source boards and part ID map',
     backup.item.state.layout.boards.length === s.layout.boards.length &&

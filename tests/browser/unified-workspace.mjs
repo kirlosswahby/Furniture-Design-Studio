@@ -1,0 +1,298 @@
+import assert from 'node:assert/strict';
+import { readFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { buildHtml } from '../../scripts/build.mjs';
+import { startServer, launchBrowser, root } from './helpers.mjs';
+await buildHtml({ test: true });
+const server = await startServer(),
+  browser = await launchBrowser();
+let count = 0;
+const check = (x, m) => {
+  assert.ok(x, m);
+  count++;
+};
+try {
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 1050 },
+    acceptDownloads: true,
+  });
+  await context.addInitScript(() => {
+    window.print = () => {};
+  });
+  const p = await context.newPage(),
+    alerts = [],
+    answers = [],
+    errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('dialog', async (d) => {
+    alerts.push(d.message());
+    await d.accept(d.type() === 'prompt' ? (answers.shift() ?? d.defaultValue()) : undefined);
+  });
+  const read = () => p.evaluate(() => __fdsTest.read().freeState);
+  const projects = () => p.evaluate(() => __fdsTest.readProjects());
+  const confirm = async () => {
+    check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview opened: ' + alerts.at(-1));
+    await p.locator('#freePlanConfirm').click();
+  };
+  const template = async (id) => {
+    await p.locator('#workspaceCatalog').selectOption(id);
+    await p.locator('#workspaceLoadTemplate').click();
+    await confirm();
+  };
+  const download = async (selector) => {
+    const event = p.waitForEvent('download');
+    await p.locator(selector).click();
+    const d = await event;
+    return readFile(await d.path(), 'utf8');
+  };
+  await p.goto(server.url + '/work/test.html');
+  await p.locator('#newBtn').click();
+  check(await p.locator('#free').isVisible(), 'new design uses unified workspace');
+  check((await p.locator('#workspaceCatalog option').count()) === 58, 'all 58 templates available');
+  await template('drawer3');
+  check((await read()).sourceDocument.template === 'drawer3', 'template keeps original source');
+  check(
+    (await p.locator('#freeValidation').textContent()).includes('لا توجد'),
+    'template validates',
+  );
+  const cabinetSession = await p.evaluate(() => __fdsTest.snapshot()),
+    beforeDialog = await read();
+  await p.locator('#workspaceTemplateOptions').click();
+  await p.locator('#W').fill('820');
+  await p.locator('#W').dispatchEvent('change');
+  await p.locator('#workspaceTemplateCancel').click();
+  assert.deepEqual(await read(), beforeDialog);
+  count++;
+  assert.deepEqual(await p.evaluate(() => __fdsTest.snapshot()), cabinetSession);
+  count++;
+  await p.locator('#workspaceTemplateOptions').click();
+  await p.locator('#W').fill('820');
+  await p.locator('#W').dispatchEvent('change');
+  await p.locator('#workspaceTemplateApply').click();
+  await confirm();
+  check(
+    (await read()).W === 820 && (await read()).sourceDocument.model.W === 820,
+    'advanced template edits applied in same workspace',
+  );
+  assert.deepEqual(await p.evaluate(() => __fdsTest.snapshot()), cabinetSession);
+  count++;
+  check(
+    (await p.locator('#editor .leftcol').count()) === 1 &&
+      (await p.locator('#workspaceTemplateFields').locator(':scope > *').count()) === 0,
+    'original parameter controls restored after dialog',
+  );
+  const drawerFace = (await read()).panels.find((q) => q.meta.role === 'face');
+  await p.locator(`[data-free-part="${drawerFace.id}"]`).click();
+  const geometry = await read();
+  await p.locator('#workspaceOpenPart').click();
+  await p.locator('#workspaceDims').click();
+  await p.locator('#workspaceHidePart').click();
+  await p.locator('#workspaceShowAll').click();
+  assert.deepEqual(await read(), geometry);
+  count++;
+  check(
+    (await p.locator('#workspaceSide [data-side-part]').count()) === geometry.panels.length,
+    'side elevation consumes all resolved parts',
+  );
+  await template('baseShelves2');
+  const shelf = (await read()).panels.find((q) => q.layoutKind === 'shelf');
+  await p.locator(`[data-free-part="${shelf.id}"]`).click();
+  await p.locator('#workspaceBinding').selectOption('fixed');
+  await p.locator('#workspaceBindingApply').click();
+  await confirm();
+  await p.locator('#freeW').fill('1000');
+  await p.locator('#freeW').dispatchEvent('change');
+  await confirm();
+  check(
+    (await read()).panels.find((q) => q.id === shelf.id).w === shelf.w,
+    'fixed template shelf keeps its size',
+  );
+  await p.locator('#workspaceBinding').selectOption('linked');
+  await p.locator('#workspaceBindingApply').click();
+  await confirm();
+  check(
+    (await read()).panels.find((q) => q.id === shelf.id).w === 473,
+    'relink restores original template equation',
+  );
+  await p.locator('#freeCabinet').click();
+  await p.locator('#bodyAssembly').evaluate((e) => (e.closest('details').open = true));
+  await p.locator('#bodyAssembly').selectOption('top');
+  await p.locator('#bodyBase').selectOption('legs');
+  await p.locator('#bodyBackSections').fill('2');
+  await p.locator('#workspaceBodyApply').click();
+  await confirm();
+  let s = await read();
+  check(
+    s.panels.filter((q) => q.layoutKind === 'back').length === 2 &&
+      s.panels.some((q) => q.layoutKind === 'leg'),
+    'generated body adds split backs and legs',
+  );
+  check(await p.evaluate(() => __fdsTest.read().freeError === ''), 'body assembly validates');
+  await p.locator('[data-free-add=shelf]').click();
+  await confirm();
+  const selectedShelf = (await read()).panels.find((q) => q.layoutKind === 'shelf');
+  await p.locator(`[data-free-part="${selectedShelf.id}"]`).click();
+  await p.locator('#workspaceMaterial').selectOption('MDF مغلف');
+  await p.locator('#workspaceGrain').selectOption('free');
+  await p.locator('#workspaceExclude').check();
+  await p.locator('#workspaceShelfType').selectOption('fixed');
+  await p.locator('#workspaceMaterialApply').click();
+  s = await read();
+  check(
+    s.panels.find((q) => q.id === selectedShelf.id).excludeFromCut,
+    'per-part cut flag persists in document',
+  );
+  check(
+    (await p.locator('#freeCuts').textContent()).includes('MDF مغلف'),
+    'cut table shows named material',
+  );
+  const csv = await download('#freeExportCsv'),
+    allCsv = await download('#workspaceExportAll');
+  check(
+    !csv.includes('"' + selectedShelf.id + '"') &&
+      allCsv.includes('"' + selectedShelf.id + '"') &&
+      allCsv.includes('MDF مغلف') &&
+      allCsv.includes('مطلوب قصه') &&
+      allCsv.includes('"لا"'),
+    'CSV distinguishes requested cuts from all drawing parts',
+  );
+  await p.locator('#workspaceFinish').selectOption('gray');
+  await p.locator('#workspaceSaveDefaults').click();
+  await p.locator('#workspaceFinish').selectOption('white');
+  await p.locator('#workspaceLoadDefaults').click();
+  await confirm();
+  check(
+    (await read()).finish === 'gray' && (await read()).bodyConfig.baseType === 'legs',
+    'workspace defaults restore body and finish',
+  );
+  await p.locator('[data-screen=projects]:visible').first().click();
+  await p.locator('#newProjectName').fill('مشروع المصمم الموحّد');
+  await p.locator('#createProject').click();
+  await p.evaluate(() => __fdsTest.show('free'));
+  answers.push('1', 'وحدة الجسم الحر');
+  await p.locator('#workspaceProject').click();
+  let a = await projects();
+  check(
+    a[0].units[0].data.documentType === 'free' &&
+      a[0].units[0].data.state.name === 'وحدة الجسم الحر',
+    'project stores named free document',
+  );
+  await template('drawer3');
+  answers.push('1', 'وحدة الأدراج');
+  await p.locator('#workspaceProject').click();
+  a = await projects();
+  check(
+    a[0].units.length === 2 && a[0].units[1].data.state.sourceDocument.template === 'drawer3',
+    'free and linked template units coexist in one project',
+  );
+  await p.locator('[data-screen=factory]:visible').first().click();
+  await p.locator('#createOrder').click();
+  await p.locator('#optimizeSheets').click();
+  a = await projects();
+  const oldOrder = a[0].orders[0];
+  check(
+    oldOrder.layouts.length > 0 && oldOrder.units.length === 2,
+    'both document types produce one saved manufacturing order',
+  );
+  check(
+    oldOrder.parts.some((q) => !q.cut && q.material === 'MDF مغلف') &&
+      !oldOrder.layouts.some((sh) => sh.placements.some((q) => q.code.includes(selectedShelf.id))),
+    'excluded shelf remains in order and is omitted from sheet nesting',
+  );
+  check(
+    oldOrder.parts.some((q) => q.operations.includes('فحص تجميع صندوق الدرج وقاعه')),
+    'template manufacturing notes preserved',
+  );
+  const factoryCsv = await download('#factoryExportCsv');
+  check(
+    factoryCsv.includes(oldOrder.parts.find((q) => q.cut).code),
+    'factory CSV traces permanent part codes',
+  );
+  const popupEvent = p.waitForEvent('popup');
+  await p.locator('#factoryPrint').click();
+  const popup = await popupEvent;
+  await popup.waitForLoadState('domcontentloaded');
+  check(
+    (await popup.locator('.label svg').count()) > 0 &&
+      (await popup.locator('body').textContent()).includes('P001-U01'),
+    'printable labels contain barcodes and free unit codes',
+  );
+  await popup.close();
+  await p.locator('[data-screen=projects]:visible').first().click();
+  await p.locator('[data-editunit]').first().click();
+  const oldWidth = (await read()).W;
+  await p.locator('#freeW').fill(String(oldWidth + 100));
+  await p.locator('#freeW').dispatchEvent('change');
+  await confirm();
+  await p.locator('#workspaceSaveProject').click();
+  a = await projects();
+  check(
+    a[0].units[0].revision === 2 && a[0].units[0].name === 'وحدة الجسم الحر',
+    'saving project creates revision without losing its name',
+  );
+  assert.deepEqual(a[0].orders[0], oldOrder);
+  count++;
+  await p.locator('[data-screen=factory]:visible').first().click();
+  await p.locator('#createOrder').click();
+  a = await projects();
+  check(
+    a[0].orders[1].units[0].revision === 2 && a[0].orders[0].units[0].revision === 1,
+    'new order captures updated revision; previous order remains immutable',
+  );
+  await p.locator('[data-screen=projects]:visible').first().click();
+  const backup = await download('#projectExport');
+  check(JSON.parse(backup).projectVersion === 2, 'new project envelope explicitly versioned');
+  await p.locator('#projectFile').setInputFiles({
+    name: 'synthetic-project.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(backup),
+  });
+  await p.waitForFunction(() => document.querySelector('#projectFile').value === '');
+  a = await projects();
+  check(
+    a.length === 2 &&
+      a[1].units[0].data.documentType === 'free' &&
+      a[1].orders[0].layouts.every((sh) => sh.placements.every((q) => q.code.startsWith('P002-'))),
+    'project import retains free documents and remaps nesting references',
+  );
+  await p.locator('[data-editunit]').nth(1).click();
+  const saveEvent = p.waitForEvent('download');
+  await p.locator('#freeSave').click();
+  await p.locator('#freeSaveLibrary').check();
+  await p.locator('#freeSaveForm button[type=submit]').click();
+  const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
+  check(
+    saved.freeDesignerVersion === 7 &&
+      saved.item.state.sourceDocument.template === 'drawer3' &&
+      saved.item.thumbnail.startsWith('data:image/png'),
+    'linked template saves with source equations and isolated thumbnail',
+  );
+  await p.locator('[data-screen=library]:visible').first().click();
+  await p.locator('[data-free-open]').first().click();
+  check(
+    (await read()).sourceDocument.template === 'drawer3',
+    'library reopens unified template without switching editors',
+  );
+  await mkdir(path.join(root, 'work'), { recursive: true });
+  await p.evaluate(() => {
+    document.querySelector('#free .leftcol').scrollTop = 0;
+    document.querySelector('#free .centercol').scrollTop = 0;
+    window.scrollTo(0, 0);
+  });
+  await p.screenshot({ path: path.join(root, 'work/unified-workspace.png'), fullPage: true });
+  await p.setViewportSize({ width: 420, height: 900 });
+  check(await p.locator('#freeCanvas').isVisible(), 'workspace canvas visible on narrow screen');
+  check(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
+    'no page overflow on narrow screen',
+  );
+  await p.screenshot({ path: path.join(root, 'work/unified-mobile.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  count++;
+  console.log(
+    `PASS ${count} unified workspace, project revision, manufacturing and persistence browser checks`,
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}

@@ -54,6 +54,8 @@ For new free-cell settings from v1.4.0, distinguish per-edge perimeter clearance
 
 From v1.5.0, an outer free-design front owns stable support-bound region references independent of leaf subdivisions. Adding nested shelves/dividers must preserve that front; do not restore blanket rejection of equipped-cell subdivision. Keep real collision checks. Saved thumbnails must be generated with isolated render state and must not alter the active camera or design.
 
+From v1.6.0, new-design/library entry points share the unified workspace. Preserve `sourceDocument` for imported parametric templates and use the original cabinet engine to regenerate them; do not reconstruct their equations in the renderer or silently replace source fronts with free-cell fronts. Keep source-template controls available in the workspace dialog. Original generated assemblies retain their original engine's checks; modified geometry and new free boards require free-layout collision validation. Explicit fixed/linked board sizing is separate from the manufacturing description of a fixed/adjustable shelf. Project units may contain legacy cabinet documents or typed free documents; orders must preserve captured revisions and dimensions when units change. New metadata overrides must not inject geometry.
+
 ## Engineering autonomy and decision boundaries
 
 Proceed within the requested scope with routine fixes, compatible refactoring, UI/UX improvements, meaningful validation, tests, performance work, and justified tooling or dependency changes. Check offline packaging and commercial-license suitability when introducing dependencies. Do not introduce a new framework or dependency without a concrete benefit.

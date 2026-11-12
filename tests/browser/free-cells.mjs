@@ -138,7 +138,7 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === 6 &&
+    backup.freeDesignerVersion === 7 &&
       backup.item.state.layout.version === 5 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',

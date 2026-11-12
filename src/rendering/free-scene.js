@@ -20,16 +20,20 @@ export function subtractBox(p, cut) {
 }
 export function displayScene(state, derive, view = {}) {
   const mesh = [],
-    back = state.panels.map(derive).find((p) => p.layoutKind === 'back');
+    backs = state.panels.map(derive).filter((p) => p.layoutKind === 'back'),
+    back = backs[0];
   for (const original of state.panels) {
     const p = derive(original);
+    if (view.hiddenIds?.has(p.id)) continue;
     const isFace = p.layoutKind === 'face' || p.meta?.role === 'face';
     if ((view.hideFaces && isFace) || (view.hideBack && p.layoutKind === 'back')) continue;
     const pieces =
       back &&
-      state.backConfig?.mode === 'groove' &&
+      (state.backConfig?.mode === 'groove' ||
+        state.sourceDocument?.model.back === 'groove' ||
+        state.bodyConfig?.back === 'groove') &&
       ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
-        ? subtractBox(p, back)
+        ? backs.reduce((parts, b) => parts.flatMap((q) => subtractBox(q, b)), [p])
         : [p];
     mesh.push({
       ...p,

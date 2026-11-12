@@ -80,3 +80,13 @@ assert.equal(
   'ce1016f71e60a857e1b7ae6bd8c926bbccb938a8',
   'v1.4.0 historical release changed',
 );
+const reference150 = await readFile(
+  new URL('../furniture_design_studio_v1_5_0.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${reference150.length}\0`), reference150]))
+    .digest('hex'),
+  '81c512da2917efce1e21d3c04ddaf701bf28b14f',
+  'v1.5.0 historical release changed',
+);

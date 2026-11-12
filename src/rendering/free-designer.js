@@ -56,8 +56,19 @@ export function createFreeRenderer(bindings) {
         p.y += Math.sign((p.owner || p).y + (p.owner || p).h / 2 - freeState.H / 2) * 30;
       }
       const parent = p.owner || p;
-      const door = !p.fixed && p.cellId && p.meta?.role === 'face' && p.meta.drawer === undefined;
-      if (view.open && p.cellId && !door && !p.fixed) p.z -= Math.min(180, freeState.D * 0.4);
+      const open = view.open || view.openedIds?.has(p.motionGroup || parent.id);
+      const door =
+        !p.fixed &&
+        (p.cellId || p.templatePart) &&
+        p.meta?.role === 'face' &&
+        p.meta.drawer === undefined;
+      if (
+        open &&
+        (p.cellId || p.meta?.role === 'face' || p.meta?.role === 'drawerbox') &&
+        !door &&
+        !p.fixed
+      )
+        p.z -= Math.min(180, freeState.D * 0.4);
       const x = p.x,
         y = p.y,
         z = p.z,
@@ -66,7 +77,7 @@ export function createFreeRenderer(bindings) {
         d = p.d;
       const mesh = meshGeometry(p);
       let v = mesh.points.map((q) => {
-        if (view.open && door) {
+        if (open && door) {
           const right = p.meta.hinge !== 'left',
             hx = (right ? parent.x + parent.w : parent.x) + (p.x - source.x),
             dx = q[0] - hx,
@@ -120,15 +131,17 @@ export function createFreeRenderer(bindings) {
         f.p.color ||
         (invalidIds.includes(f.id)
           ? '#f3a7a2'
-          : f.p.material === 'back'
-            ? '#9bafc1'
-            : f.p.role === 'vertical'
-              ? '#e8cfaa'
-              : f.idx === 4
-                ? '#ecd5af'
-                : f.idx === 2 || f.idx === 3
-                  ? '#b38b5d'
-                  : '#d5af7a');
+          : a.finish && a.finish !== 'wood' && f.p.material !== 'back'
+            ? { white: '#f0f3f6', gray: '#aab3bf', dark: '#725239' }[a.finish] || '#d5af7a'
+            : f.p.material === 'back'
+              ? '#9bafc1'
+              : f.p.role === 'vertical'
+                ? '#e8cfaa'
+                : f.idx === 4
+                  ? '#ecd5af'
+                  : f.idx === 2 || f.idx === 3
+                    ? '#b38b5d'
+                    : '#d5af7a');
       freeCtx.save();
       if (view.ghost && ['sideL', 'sideR', 'top', 'bottom', 'back'].includes(f.p.layoutKind))
         freeCtx.globalAlpha = 0.18;
@@ -161,6 +174,27 @@ export function createFreeRenderer(bindings) {
         freeCtx.fillStyle = '#143454';
         freeCtx.fillText(f.id, c.x, c.y);
       }
+    }
+    if (view.dimensions) {
+      const segments = [
+        [[0, 0, 0], [a.W, 0, 0], `W ${a.W} mm`],
+        [[0, 0, 0], [0, a.H, 0], `H ${a.H} mm`],
+        [[a.W, 0, 0], [a.W, 0, a.D], `D ${a.D} mm`],
+      ];
+      freeCtx.save();
+      freeCtx.strokeStyle = '#147990';
+      freeCtx.fillStyle = '#125e75';
+      freeCtx.font = '12px Arial';
+      for (const [u, v, label] of segments) {
+        const p = project(...u),
+          q = project(...v);
+        freeCtx.beginPath();
+        freeCtx.moveTo(p.x, p.y);
+        freeCtx.lineTo(q.x, q.y);
+        freeCtx.stroke();
+        freeCtx.fillText(label, (p.x + q.x) / 2 + 8, (p.y + q.y) / 2 - 8);
+      }
+      freeCtx.restore();
     }
     freeCtx.direction = 'ltr';
     freeCtx.fillStyle = '#30445c';

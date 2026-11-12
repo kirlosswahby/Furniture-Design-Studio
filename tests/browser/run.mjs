@@ -139,7 +139,11 @@ try {
   await p.reload();
   await p.locator('#savedBtn').click();
   await p.locator('[data-open]').first().click();
-  check('unit survives reload and opens', (await p.locator('#W').inputValue()) === '450');
+  check(
+    'legacy saved unit opens in unified workspace with original dimensions',
+    (await p.locator('#freeW').inputValue()) === '450' &&
+      (await p.evaluate(() => __fdsTest.read().freeState.sourceDocument.model.W === 450)),
+  );
   const inputFile = { name: 'unit.json', mimeType: 'application/json', buffer: unitBackup };
   await importFile(p, '#importInput', inputFile);
   check('JSON unit import', dialogs.at(-1).includes('تم الاستيراد'));
@@ -226,7 +230,7 @@ try {
   const freeBackup = await downloadText(p, '#freeSave');
   check(
     'new free JSON envelope carries linked assembly version',
-    JSON.parse(freeBackup).freeDesignerVersion === 6,
+    JSON.parse(freeBackup).freeDesignerVersion === 7,
   );
   const freeCsv = await downloadText(p, '#freeExportCsv');
   check('free CSV exports panels', freeCsv.includes('FP001'));
@@ -252,16 +256,20 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_5_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_6_0.html');
   check('no production diagnostics', await release.evaluate(() => !('__fdsTest' in globalThis)));
   await production.setOffline(true);
   await release.locator('#newBtn').click();
-  await release.locator('#W').fill('800');
-  await release.locator('#W').dispatchEvent('change');
+  await release.locator('#workspaceCatalog').selectOption('base2');
+  await release.locator('#workspaceLoadTemplate').click();
+  await release.locator('#freePlanConfirm').click();
+  await release.locator('#freeW').fill('800');
+  await release.locator('#freeW').dispatchEvent('change');
+  await release.locator('#freePlanConfirm').click();
   check(
-    'offline recalculation',
-    (await release.locator('#validation').textContent()) === '' &&
-      (await release.locator('#partCount').textContent()) === '9 قطعة',
+    'offline unified recalculation',
+    (await release.locator('#freeMetricParts').textContent()) === '9' &&
+      !(await release.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
   );
   check('single document only, no external asset requests', requests.length === 1);
   await production.close();
@@ -269,10 +277,15 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_5_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_6_0.html', import.meta.url).href,
     );
     await local.locator('#newBtn').click();
-    check('direct file:// launch', (await local.locator('#partCount').textContent()) === '9 قطعة');
+    await local.locator('#workspaceLoadTemplate').click();
+    await local.locator('#freePlanConfirm').click();
+    check(
+      'direct file:// unified launch',
+      (await local.locator('#freeMetricParts').textContent()) === '9',
+    );
     diagnostics.push('file:// passed');
   } catch (e) {
     if (

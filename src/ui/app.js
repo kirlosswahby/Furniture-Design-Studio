@@ -1,3 +1,10 @@
+import { createTemplateDialog } from './template-dialog.js';
+import {
+  isFreeDocument,
+  validateWorkspaceDocument,
+  workspaceDimensions,
+  collectWorkspaceCuts,
+} from '../engine/workspace.js';
 import { captureThumbnail, thumbnailMarkup } from '../rendering/thumbnails.js';
 import { createFreeStudio } from './free-studio.js';
 import { createTemplateDesign } from '../application/templates.js';
@@ -51,6 +58,7 @@ window.addEventListener('error', (event) => {
 const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
 let cabinetRenderer;
+let activeWorkspace = 'cabinet';
 
 let openedIds = new Set(),
   showAccessories = true,
@@ -81,6 +89,8 @@ let model = clone(defaults),
 const storageKey = 'furnitureStudioV06';
 
 function show(s) {
+  if (s === 'free') activeWorkspace = 'free';
+  if (s === 'editor') activeWorkspace = 'cabinet';
   ['home', 'saved', 'library', 'projects', 'factory', 'editor', 'free'].forEach(
     (id) => ($(id).hidden = id !== s),
   );
@@ -200,10 +210,7 @@ function organizeSettings() {
 organizeSettings();
 $('projectsBtn').onclick = () => show('projects');
 $('factoryBtn').onclick = () => show('factory');
-$('newBtn').onclick = () => {
-  loadTemplate('base2', true);
-  show('editor');
-};
+$('newBtn').onclick = () => freeStudio.startNew();
 $('savedBtn').onclick = () => show('saved');
 $('libraryBtn').onclick = () => show('library');
 function templateChoices() {
@@ -227,6 +234,7 @@ function templateChoices() {
   $('thumb').innerHTML = out;
 }
 function loadTemplate(id, clear) {
+  activeWorkspace = 'cabinet';
   if (clear) {
     detachDocument();
   }
@@ -251,6 +259,7 @@ function detachDocument() {
   updateHistory();
 }
 function openDocument(data, { id = null, name = '', projectId = null, unitCode = null } = {}) {
+  activeWorkspace = 'cabinet';
   const prepared = prepareDocumentOpen(data, { id, name, projectId, unitCode });
   const checked = prepared.document;
   detachDocument();
@@ -1703,8 +1712,7 @@ function renderSaved() {
           let x = savedItems().find((a) => a.id === b.dataset.open);
           if (!x) return;
           try {
-            openDocument(x.data, { id: x.id, name: x.name });
-            show('editor');
+            freeStudio.openTemplate(x.data, x.name);
           } catch (e) {
             alert('تعذر فتح الوحدة: ' + e.message);
           }
@@ -1829,7 +1837,7 @@ function renderLibrary() {
   if (filter === 'all' || filter === 'free')
     for (let f of freeSaved().filter((f) => f.inLibrary !== false)) {
       if (search && !f.name.toLowerCase().includes(search)) continue;
-      html += `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">تصميماتي الحرة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الحر</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
+      html += `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">تصميماتي الحرة والمُوحّدة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الموحّد</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
     }
   $('libraryItems').innerHTML = html || '<p class="muted">لا توجد قوالب في هذا التصنيف بعد.</p>';
   $('libraryItems')
@@ -1883,12 +1891,14 @@ function renderLibrary() {
             let item = customLibrary().find((x) => x.id === b.dataset.useTemplate);
             if (!item) return;
             try {
-              openDocument(item.data);
+              freeStudio.openTemplate(item.data, item.name);
             } catch (e) {
               return alert('تعذر فتح القالب: ' + e.message);
             }
-          } else loadTemplate(b.dataset.useTemplate, true);
-          show('editor');
+          } else {
+            const id = b.dataset.useTemplate;
+            freeStudio.openTemplate(createTemplateDesign(id), tmpl(id)[2]);
+          }
         }),
     );
   $('libraryItems')
@@ -2186,40 +2196,64 @@ function projectById(id) {
 }
 
 function saveProjectUnit() {
-  if (!currentProjectId || !currentProjectUnitId) return alert('افتح وحدة تابعة لمشروع أولاً.');
-  if (error) return alert('صحح أخطاء الوحدة قبل حفظها في المشروع.');
+  const free = activeWorkspace === 'free',
+    link = free
+      ? freeStudio.projectIdentity()
+      : { projectId: currentProjectId, unitCode: currentProjectUnitId };
+  if (!link?.projectId || !link?.unitCode) return alert('افتح وحدة تابعة لمشروع أولاً.');
+  if (!free && error) return alert('صحح أخطاء الوحدة قبل حفظها في المشروع.');
   const a = projectsStore(),
-    p = a.find((x) => x.id === currentProjectId),
-    u = p?.units.find((x) => x.code === currentProjectUnitId);
+    p = a.find((x) => x.id === link.projectId),
+    u = p?.units.find((x) => x.code === link.unitCode);
   if (!u) return alert('الوحدة غير موجودة بالمشروع');
-  u.data = snapshot();
+  const data = free ? { documentType: 'free', state: freeStudio.read().freeState } : snapshot();
+  try {
+    collectWorkspaceCuts(p, { ...u, data });
+  } catch (e) {
+    return alert(e.message);
+  }
+  u.data = data;
   u.revision = (u.revision || 1) + 1;
   u.modified = new Date().toISOString();
-  u.name = savedName || u.name;
+  u.name = free ? freeStudio.read().freeState.name : savedName || u.name;
   persistProjects(a);
   alert('تم حفظ مراجعة ' + u.revision + ' داخل ' + p.name + '؛ أوامر التصنيع السابقة لم تتغير.');
 }
 function addCurrentToProject(pid) {
-  if (error) return alert('أصلح حسابات التصميم أولاً');
+  const free = activeWorkspace === 'free';
+  if (!free && error) return alert('أصلح حسابات التصميم أولاً');
   let a = projectsStore(),
     p = a.find((x) => x.id === pid);
   if (!p) return;
-  let name = prompt('اسم الوحدة داخل المشروع', savedName || tmpl(template)[2]);
+  let name = prompt(
+    'اسم الوحدة داخل المشروع',
+    free ? freeStudio.read().freeState.name : savedName || tmpl(template)[2],
+  );
   if (!name?.trim()) return;
   let code = unitSerial(p.units);
+  const data = free ? { documentType: 'free', state: freeStudio.read().freeState } : snapshot();
+  try {
+    collectWorkspaceCuts(p, { code, name: name.trim(), data });
+  } catch (e) {
+    return alert(e.message);
+  }
+  if (free) data.state.name = name.trim();
   p.units.push({
     id: 'unit' + Date.now() + Math.random().toString(36).slice(2, 7),
     code,
     name: name.trim(),
     revision: 1,
-    data: snapshot(),
+    data,
     created: new Date().toISOString(),
   });
   persistProjects(a);
-  currentProjectId = p.id;
-  currentProjectUnitId = code;
-  savedName = name.trim();
-  sync();
+  if (free) freeStudio.attachProject({ projectId: p.id, unitCode: code }, name.trim());
+  else {
+    currentProjectId = p.id;
+    currentProjectUnitId = code;
+    savedName = name.trim();
+    sync();
+  }
   alert('تمت إضافة ' + code + ' للمشروع. بعد التعديل استخدم «حفظ في المشروع».');
   renderProjects();
 }
@@ -2228,8 +2262,12 @@ function openProjectUnit(pid, uid) {
     u = p?.units.find((v) => v.code === uid);
   if (!u) return;
   try {
-    openDocument(u.data, { projectId: pid, unitCode: uid, name: u.name });
-    show('editor');
+    if (isFreeDocument(u.data))
+      freeStudio.openSaved(
+        { id: null, name: u.name, state: u.data.state },
+        { projectId: pid, unitCode: uid },
+      );
+    else freeStudio.openTemplate(u.data, u.name, { projectId: pid, unitCode: uid });
   } catch (e) {
     alert('تعذر فتح وحدة المشروع: ' + e.message);
   }
@@ -2245,7 +2283,7 @@ function renderProjects() {
     ? a
         .map(
           (p) =>
-            `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>📁 ${escapeHtml(p.name)} <span class="chip">${p.code}</span></h2><p class="muted">${p.units.length} وحدات · ${(p.orders || []).length} أوامر تصنيع</p></div><div class="row"><button data-addcur="${escapeHtml(p.id)}">إضافة التصميم المفتوح</button><button data-addsaved="${escapeHtml(p.id)}">إضافة وحدة محفوظة</button><button data-build="${escapeHtml(p.id)}" class="primary">الذهاب للتصنيع</button><button data-rmproject="${escapeHtml(p.id)}" class="mini">حذف المشروع</button></div></div><div class="saved-grid">${p.units.map((u) => `<div class="saved-item"><b>${escapeHtml(u.code)} · ${escapeHtml(u.name)}</b><p class="muted">${u.data.model.W} × ${u.data.model.H} × ${u.data.model.D} مم · مراجعة ${u.revision || 1}</p><div class="row"><button class="primary" data-editunit="${escapeHtml(p.id)}|${u.code}">فتح وتعديل</button><button data-copyunit="${escapeHtml(p.id)}|${u.code}">نسخ</button><button data-delunit="${escapeHtml(p.id)}|${u.code}">حذف</button></div></div>`).join('') || '<p class="muted">لا توجد وحدات بعد؛ افتح وحدة من المكتبة وأضفها للمشروع، أو أضف وحدة محفوظة.</p>'}</div></div>`,
+            `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>📁 ${escapeHtml(p.name)} <span class="chip">${p.code}</span></h2><p class="muted">${p.units.length} وحدات · ${(p.orders || []).length} أوامر تصنيع</p></div><div class="row"><button data-addcur="${escapeHtml(p.id)}">إضافة التصميم المفتوح</button><button data-addsaved="${escapeHtml(p.id)}">إضافة وحدة محفوظة</button><button data-build="${escapeHtml(p.id)}" class="primary">الذهاب للتصنيع</button><button data-rmproject="${escapeHtml(p.id)}" class="mini">حذف المشروع</button></div></div><div class="saved-grid">${p.units.map((u) => `<div class="saved-item"><b>${escapeHtml(u.code)} · ${escapeHtml(u.name)}</b><p class="muted">${workspaceDimensions(u.data).W} × ${workspaceDimensions(u.data).H} × ${workspaceDimensions(u.data).D} مم · مراجعة ${u.revision || 1}</p><div class="row"><button class="primary" data-editunit="${escapeHtml(p.id)}|${u.code}">فتح وتعديل</button><button data-copyunit="${escapeHtml(p.id)}|${u.code}">نسخ</button><button data-delunit="${escapeHtml(p.id)}|${u.code}">حذف</button></div></div>`).join('') || '<p class="muted">لا توجد وحدات بعد؛ افتح وحدة من المكتبة وأضفها للمشروع، أو أضف وحدة محفوظة.</p>'}</div></div>`,
         )
         .join('')
     : '<div class="card muted">لا يوجد أي مشروع حالياً. ابدأ بإنشاء مشروع جديد.</div>';
@@ -2257,7 +2295,13 @@ function renderProjects() {
       (b.onclick = () => {
         const a = projectsStore(),
           p = a.find((x) => x.id === b.dataset.addsaved),
-          items = savedItems();
+          items = [
+            ...savedItems(),
+            ...freeSaved().map((f) => ({
+              name: f.name,
+              data: { documentType: 'free', state: f.state },
+            })),
+          ];
         if (!items.length) return alert('لا توجد وحدات محفوظة؛ احفظ وحدة من شاشة التصميم أولاً.');
         let name = prompt(
           'اكتب رقم الوحدة المحفوظة المطلوب إضافتها:\n' +
@@ -2364,7 +2408,13 @@ $('projectExport').onclick = () =>
   download(
     'furniture-projects-backup-v100.json',
     JSON.stringify(
-      { app: 'FurnitureDesignStudio', projectVersion: 1, projects: projectsStore() },
+      {
+        app: 'FurnitureDesignStudio',
+        projectVersion: projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+          ? 2
+          : 1,
+        projects: projectsStore(),
+      },
       null,
       2,
     ),
@@ -2413,7 +2463,7 @@ function setupProjectEditorButton() {
   $('saveProjectUnitBtn').hidden = !(currentProjectId && currentProjectUnitId);
 }
 function collectUnitCuts(project, unit) {
-  return collectProjectUnitCuts(project, unit);
+  return collectWorkspaceCuts(project, unit);
 }
 
 function renderFactory() {
@@ -3130,7 +3180,67 @@ $('factorySheetPrint').onclick = () => {
 function freeSaved() {
   return repository.readCollection(storageKeys.free);
 }
-const freeStudio = createFreeStudio({ element: $, show, repository, download });
+const templateDialog = createTemplateDialog({
+  element: $,
+  captureSession: () => ({
+    data: snapshot(),
+    identity: {
+      id: savedId,
+      name: savedName,
+      projectId: currentProjectId,
+      unitCode: currentProjectUnitId,
+    },
+    past: clone(history.past),
+    future: clone(history.future),
+    selectedId,
+    hidden: [...hiddenIds],
+    opened: [...openedIds],
+    rotation: { ...rotation },
+    hideFaces,
+    hideBack,
+    exploded,
+    dimensions,
+    ghostBody,
+    active: activeWorkspace,
+  }),
+  restoreSession: (s) => {
+    openDocument(s.data, s.identity);
+    history.past = s.past;
+    history.future = s.future;
+    selectedId = s.selectedId;
+    hiddenIds = new Set(s.hidden);
+    openedIds = new Set(s.opened);
+    rotation = s.rotation;
+    hideFaces = s.hideFaces;
+    hideBack = s.hideBack;
+    exploded = s.exploded;
+    dimensions = s.dimensions;
+    ghostBody = s.ghostBody;
+    activeWorkspace = s.active;
+    updateHistory();
+  },
+  openDocument,
+  snapshot,
+  getError: () => error,
+});
+const freeStudio = createFreeStudio({
+  element: $,
+  show,
+  repository,
+  download,
+  onTemplateOptions: (doc, commit) => templateDialog.open(doc, commit),
+  onSaveProject: saveProjectUnit,
+  onProject: () => {
+    const a = projectsStore();
+    if (!a.length) return alert('أنشئ مشروعًا أولاً من صفحة المشاريع.');
+    const answer = prompt(
+      'اختر رقم المشروع:\n' + a.map((p, i) => i + 1 + '. ' + p.name).join('\n'),
+      '1',
+    );
+    const p = a[Number(answer) - 1];
+    if (p) addCurrentToProject(p.id);
+  },
+});
 function freeRender() {
   freeStudio.render();
 }

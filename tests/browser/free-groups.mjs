@@ -177,31 +177,28 @@ try {
   );
   await p.locator('#libraryCategory').selectOption('all');
   await p.locator('[data-use-template="base1"]').click();
-  await p.locator('#saveBtn').click();
-  await p.locator('#saveName').fill('وحدة من القالب');
-  await p.locator('#saveToLibrary').check();
+  await p.locator('#freeSave').click();
+  await p.locator('#freeSaveName').fill('وحدة من القالب');
+  await p.locator('#freeSaveLibrary').check();
   const unitDownload = p.waitForEvent('download');
-  await p.locator('#saveForm button[type=submit]').click();
+  await p.locator('#freeSaveForm button[type=submit]').click();
   await unitDownload;
   check(
     await p.evaluate(() =>
-      JSON.parse(localStorage.getItem('furnitureStudioCustomLibraryV1')).some(
-        (x) => x.name === 'وحدة من القالب',
+      JSON.parse(localStorage.getItem('furnitureStudioFreeDesignerV1')).some(
+        (x) => x.name === 'وحدة من القالب' && x.state.sourceDocument?.template === 'base1',
       ),
     ),
-    'cabinet named save optionally adds editable library template',
+    'catalog template saved in unified workspace',
   );
   check(
     await p.evaluate(() => {
-      const u = JSON.parse(localStorage.getItem('furnitureStudioV06')).find(
-          (x) => x.name === 'وحدة من القالب',
-        ),
-        l = JSON.parse(localStorage.getItem('furnitureStudioCustomLibraryV1')).find(
-          (x) => x.name === 'وحدة من القالب',
-        );
-      return u.thumbnail.startsWith('data:image/png;base64,') && l.thumbnail === u.thumbnail;
+      const u = JSON.parse(localStorage.getItem('furnitureStudioFreeDesignerV1')).find(
+        (x) => x.name === 'وحدة من القالب',
+      );
+      return u.thumbnail.startsWith('data:image/png;base64,') && u.inLibrary;
     }),
-    'cabinet saved and library copies retain captured image',
+    'catalog saved image and library flag retained',
   );
   check(errors.length === 0, 'cabinet/library transitions have no JS errors');
   await p.screenshot({ path: path.join(root, 'work/free-groups.png'), fullPage: true });

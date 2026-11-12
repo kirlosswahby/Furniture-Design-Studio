@@ -1,4 +1,7 @@
 import { captureThumbnail } from '../rendering/thumbnails.js';
+import { mountWorkspaceTools } from './workspace-tools.js';
+import { drawSideSection } from '../rendering/free-sections.js';
+import { isGeneratedJoint } from '../engine/generated-cabinet.js';
 import { createFreeRenderer } from '../rendering/free-designer.js';
 import { escapeHtml } from '../rendering/html.js';
 import {
@@ -9,6 +12,8 @@ import {
 } from '../engine/free-designer.js';
 import {
   newFreeDesign,
+  fromCabinetDocument,
+  configureBody,
   createFreeCabinet,
   appendFreePanel,
   addSpaceBoards,
@@ -39,13 +44,22 @@ import { storageKeys } from '../storage/repository.js';
 import { createHistory } from '../application/history.js';
 
 /** Free designer owns its document, relationships, previews and history; cabinet editor is untouched. */
-export function createFreeStudio({ element: $, show, repository, download }) {
+export function createFreeStudio({
+  element: $,
+  show,
+  repository,
+  download,
+  onTemplateOptions,
+  onProject,
+  onSaveProject,
+}) {
   let state = setAssemblyClearances(newFreeDesign(), 0),
     selected = null,
     target = null,
     targets = new Set(),
     dirtyFields = new Set(),
     editingId = null,
+    projectLink = null,
     history = createHistory(60),
     camera = { yaw: -0.54, pitch: 0.26, zoom: 1 },
     projected = [],
@@ -201,7 +215,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       for (let j = i + 1; j < calc.parts.length; j++)
         if (
           overlaps(calc.parts[i], calc.parts[j]) &&
-          !isGrooveJoint(state, calc.parts[i], calc.parts[j])
+          !isGrooveJoint(state, calc.parts[i], calc.parts[j]) &&
+          !isGeneratedJoint(calc.parts[i], calc.parts[j])
         )
           invalidIds.push(calc.parts[i].id, calc.parts[j].id);
     const leafSpaces = freeSpaces(state),
@@ -277,7 +292,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       .map((p) => {
         const d = context.freeDimensions(p),
           c = context.freeCut(p);
-        return `<tr class="${invalidIds.includes(p.id) ? 'free-collision' : ''}"><td>${escapeHtml(p.id)} · ${escapeHtml(p.name)}</td><td dir="ltr">${d.map(freeRound).join(' × ')}</td><td dir="ltr">${c[0]} × ${c[1]}</td></tr>`;
+        return `<tr class="${invalidIds.includes(p.id) ? 'free-collision' : ''}"><td>${escapeHtml(p.id)} · ${escapeHtml(p.name)}${p.excludeFromCut ? ' · مستبعد من القص' : ''}</td><td dir="ltr">${d.map(freeRound).join(' × ')}</td><td dir="ltr">${c[0]} × ${c[1]}</td><td>${escapeHtml(p.materialName || (p.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق'))}</td></tr>`;
       })
       .join('');
     const board = source(),
@@ -309,10 +324,14 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       ])
         $('fp' + field).value = ['x', 'y', 'z', 'w', 'h', 'd'].includes(key)
           ? freeRound(raw[key])
-          : board[key];
+          : physical[key];
       $('fpFit').value = board.fit;
+      if (board.templatePart) {
+        $('fpRole').disabled = true;
+        $('fpFit').disabled = true;
+      }
       for (const box of $('fpEdges').querySelectorAll('input'))
-        box.checked = !!board.edges[box.dataset.edge];
+        box.checked = !!physical.edges[box.dataset.edge];
       $('freeDetach').disabled = siblings.length < 2;
     }
     $('freeValidation').innerHTML =
@@ -327,6 +346,11 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       `${state.W} × ${state.H} × ${state.D} مم · ${state.panels.length} قطعة تصنيع · ${calc.collisions.length ? 'راجع القطع المظللة بالأحمر' : 'الرسم وبيان القطعيات من نفس الألواح'}`;
     $('freeStatus').className = 'notice';
     drawFront(state, $('freeFrontPlan'), target);
+    tools.render();
+    drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
+      selected = id;
+      render();
+    });
     projected = renderer.draw();
   }
   function add(type, count = 1) {
@@ -616,6 +640,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       target = null;
       targets.clear();
       editingId = null;
+      projectLink = null;
       render(true);
     });
   $('freeBlank').onclick = () => {
@@ -626,6 +651,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     target = null;
     targets.clear();
     editingId = null;
+    projectLink = null;
     render(true);
   };
   document
@@ -898,7 +924,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 6, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 7, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
@@ -913,6 +939,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       if (state.panels.length && !confirm('استبدال التصميم المفتوح بالتصميم المستورد؟')) return;
       state = next;
       editingId = null;
+      projectLink = null;
       selected = null;
       target = null;
       targets.clear();
@@ -924,6 +951,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       e.target.value = '';
     }
   };
+  let exportingAll = false;
   $('freeExportCsv').onclick = () =>
     action(() => {
       const calc = calculateFreeDesign(state);
@@ -945,16 +973,17 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           'حواف عرض',
           'اللوح الأصلي',
           'عمليات الظهر',
+          'مطلوب قصه',
         ],
       ];
-      for (const p of state.panels) {
+      for (const p of state.panels.filter((p) => exportingAll || !p.excludeFromCut)) {
         const e = p.edges || {};
         rows.push([
           p.id,
           p.name,
           ...context.freeDimensions(p).map(freeRound),
           ...context.freeCut(p),
-          p.material,
+          p.materialName || (p.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق'),
           p.grain,
           Number(!!e.top) + Number(!!e.bottom),
           Number(!!e.left) + Number(!!e.right),
@@ -963,6 +992,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
             ? `مجرى ظهر: عرض ${state.B} مم؛ عمق ${state.backConfig.groove} مم؛ الحافة الخلفية للمجرى تبعد ${state.backConfig.setback} مم عن مؤخرة الجسم`
             : '',
+          p.excludeFromCut ? 'لا' : 'نعم',
         ]);
       }
       download(
@@ -974,6 +1004,42 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         'text/csv;charset=utf-8',
       );
     });
+  $('workspaceExportAll').onclick = () => exportAllCuts();
+  function exportAllCuts() {
+    exportingAll = true;
+    try {
+      $('freeExportCsv').click();
+    } finally {
+      exportingAll = false;
+    }
+  }
+  const tools = mountWorkspaceTools({
+    element: $,
+    repository,
+    read: snapshot,
+    preview: propose,
+    selected: () => selected,
+    view,
+    redraw: () => {
+      projected = renderer.draw();
+    },
+    projectIdentity: () => projectLink,
+    onProject,
+    onSaveProject,
+    onTemplateOptions: (doc) =>
+      onTemplateOptions?.(doc, (next) =>
+        action(() => {
+          let s = snapshot();
+          s.sourceDocument = next;
+          s.finish = next.model.finish;
+          Object.assign(
+            s,
+            Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, next.model[k]])),
+          );
+          propose(resolveFreeLayout(s), 'تطبيق إعدادات القالب على نفس الوحدة');
+        }),
+      ),
+  });
   $('freeBtn').onclick = () => {
     show('free');
     render(true);
@@ -981,9 +1047,40 @@ export function createFreeStudio({ element: $, show, repository, download }) {
   return {
     render,
     add,
-    openSaved(item) {
+    startNew() {
+      if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
+      state = setAssemblyClearances(newFreeDesign(), 0);
+      editingId = null;
+      projectLink = null;
+      selected = null;
+      target = null;
+      targets.clear();
+      history.clear();
+      show('free');
+      render(true);
+    },
+    openTemplate(document, name, identity = null) {
+      state = fromCabinetDocument(document, name);
+      editingId = null;
+      projectLink = identity;
+      selected = null;
+      target = null;
+      targets.clear();
+      history.clear();
+      show('free');
+      render(true);
+    },
+    projectIdentity: () => projectLink,
+    attachProject(identity, name) {
+      projectLink = identity;
+      if (name) state.name = name;
+      render();
+    },
+    openSaved(item, identity = null) {
       state = validateFreeData(item.state);
+      if (identity && item.name) state.name = item.name;
       editingId = item.id;
+      projectLink = identity;
       selected = null;
       target = null;
       targets.clear();

@@ -1,4 +1,6 @@
+import { isGeneratedJoint, isCanonicalGenerated, prepareGenerated } from './generated-cabinet.js';
 import { dims } from './parts.js';
+import { validatePartSettings } from '../domain/part-settings.js';
 import { deriveFreePanel } from './free-geometry.js';
 import { resolveFreeLayout, validateLayout, isGrooveJoint } from './free-layout.js';
 import { clone } from '../domain/numbers.js';
@@ -53,6 +55,11 @@ export function validateFreeData(state) {
     copy.nextId,
     ...copy.panels.map((p) => Number(p.id.match(/^FP(\d+)$/)?.[1] || 0) + 1),
   );
+  if (copy.partSettings) {
+    if (typeof copy.partSettings !== 'object' || Array.isArray(copy.partSettings))
+      throw Error('إعدادات القطع غير صالحة.');
+    Object.values(copy.partSettings).forEach(validatePartSettings);
+  }
   validateLayout(copy);
   if (copy.layout)
     copy.nextId = Math.max(
@@ -73,7 +80,7 @@ export function createFreeContext(input) {
   }
   function freeDimensions(p) {
     let q = freeDerived(p);
-    if (q.cellId) return dims(q);
+    if (q.cellId || q.templatePart || q.meta?.role) return dims(q);
     if (q.role === 'side') return [q.h, q.d, q.w];
     if (q.role === 'horizontal') return [q.w, q.d, q.h];
     return [q.h, q.w, q.d];
@@ -120,13 +127,14 @@ export function createFreeContext(input) {
       const [L, W, T] = freeCut(p);
       if (Math.min(L, W, T) <= 0) problems.push('شريط الحرف أكبر من مقاس القطعة: ' + p.name);
       if (
-        q.x < -0.01 ||
-        q.y < -0.01 ||
-        q.x + q.w > a.W + 0.01 ||
-        q.y + q.h > a.H + 0.01 ||
-        (q.z + q.d > a.D + 0.01 &&
-          !(a.backConfig?.mode === 'overlay' && q.layoutKind === 'back')) ||
-        q.z < -(q.cellId && q.meta?.role === 'face' ? Math.max(a.T, q.d) : a.T) - 0.01
+        !isCanonicalGenerated(q) &&
+        (q.x < -0.01 ||
+          q.y < -0.01 ||
+          q.x + q.w > a.W + 0.01 ||
+          q.y + q.h > a.H + 0.01 ||
+          (q.z + q.d > a.D + 0.01 &&
+            !(a.backConfig?.mode === 'overlay' && q.layoutKind === 'back')) ||
+          q.z < -(q.cellId && q.meta?.role === 'face' ? Math.max(a.T, q.d) : a.T) - 0.01)
       )
         problems.push('قطعة خارج الحدود الاسمية للوحدة: ' + p.name);
       if (
@@ -143,7 +151,12 @@ export function createFreeContext(input) {
         !p.customThickness
       )
         problems.push('تحذير: سمك الرف مختلف عن السمك العام: ' + p.name);
-      if (p.role === 'vertical' && p.material === 'back' && Math.abs(q.d - a.B) > 0.01)
+      if (
+        !p.templatePart &&
+        p.role === 'vertical' &&
+        p.material === 'back' &&
+        Math.abs(q.d - a.B) > 0.01
+      )
         problems.push('تحذير: سمك الظهر مختلف عن الإعداد العام: ' + p.name);
     }
     return [...new Set(problems)];
@@ -157,6 +170,7 @@ export function createFreeContext(input) {
           b = panels[j];
         if (
           !isGrooveJoint(freeState, a, b) &&
+          !isGeneratedJoint(a, b) &&
           ['x', 'y', 'z'].every(
             (axis, k) =>
               Math.min(a[axis] + a[['w', 'h', 'd'][k]], b[axis] + b[['w', 'h', 'd'][k]]) -

@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.5.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.6.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.5.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.6.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -26,8 +26,8 @@
           ><button class="choice" id="libraryBtn">
             ▤ &nbsp; مكتبة الوحدات<span>القوالب الجاهزة والقوالب الخاصة بك</span></button
           ><button class="choice" id="freeBtn">
-            ✥ &nbsp; المصمم الحر
-            <span>ابنِ وحدة من الصفر أو من جسم جاهز · تجربة منفصلة</span></button
+            ✥ &nbsp; مصمم الوحدات
+            <span>قالب جاهز أو وحدة حرة · نفس المكتبة والمشاريع والتصنيع</span></button
           ><button class="choice" id="savedBtn">
             ▣ &nbsp; الوحدات المحفوظة<span>افتح التصميمات أو استورد نسخة احتياطية</span>
           </button>
@@ -346,21 +346,26 @@
           <button data-screen="home">⌂ الرئيسية</button
           ><button data-screen="library">▤ المكتبة</button>
           <button id="freeSavedBtn">▣ المحفوظات</button>
-          <h2>✥ المصمم الحر — ورشة التقسيم</h2>
-          <span class="grow"></span><button id="freeUndo">↶ تراجع</button
-          ><button id="freeRedo">↷ إعادة</button><button id="freeExportCsv">تصدير قطعيات CSV</button
+          <h2>✥ مصمم الوحدات الموحّد</h2>
+          <button id="workspaceExportAll">تصدير جميع القطعيات</button
+          ><button id="workspaceProject">إضافة لمشروع</button
+          ><button id="workspaceSaveProject" hidden>حفظ مراجعة المشروع</button
+          ><button data-screen="projects">المشاريع</button
+          ><button data-screen="factory">التصنيع وتوزيع الألواح</button> <span class="grow"></span
+          ><button id="freeUndo">↶ تراجع</button><button id="freeRedo">↷ إعادة</button
+          ><button id="freeExportCsv">تصدير قطعيات CSV</button
           ><button id="freeImport">استيراد تصميم JSON</button
           ><input type="file" id="freeImportFile" accept=".json" hidden /><button
             id="freeSave"
             class="primary"
           >
-            حفظ في «تصميماتي الحرة» + JSON
+            حفظ التصميم + نسخة JSON
           </button>
         </div>
         <div class="notice" style="margin-bottom: 12px">
           اختار فراغ، ضيف أرفف أو قواطيع، وراجع القطع الحقيقية قبل الاعتماد. تغيير طريقة التجميع
-          يعيد حساب القطع والرسم معًا. كل المقاسات بالمليمتر. التصدير هنا مستقل عن أوامر المشاريع
-          الجماعية.
+          يعيد حساب القطع والرسم معًا. كل المقاسات بالمليمتر. أضف الوحدة لمشروع لإصدار أمر تصنيع
+          وتوزيعها على الألواح وطباعة ملصقاتها.
         </div>
         <div class="free-metrics">
           <div><span>فراغات صافية</span><b id="freeMetricSpaces">1</b></div>
@@ -371,6 +376,10 @@
           <div class="leftcol">
             <div class="card">
               <h2>1. بداية التصميم</h2>
+              <label>قالب جاهز<select id="workspaceCatalog"></select></label
+              ><button id="workspaceLoadTemplate" class="primary">معاينة القالب في المصمم</button>
+              <p id="workspaceOrigin" class="notice"></p>
+              <button id="workspaceTemplateOptions" hidden>إعدادات القالب التفصيلية</button>
               <div class="row">
                 <button id="freeBlank">＋ صفحة فاضية</button
                 ><button id="freeCabinet" class="primary">▣ جسم وحدة جاهز</button>
@@ -412,6 +421,69 @@
             </div>
             <div class="card">
               <h2>2. التجميع ونطاق الإضافة</h2>
+              <details>
+                <summary>جسم الوحدة والوزرة وشرائح الربط</summary>
+                <div class="two">
+                  <label
+                    >التجميع<select id="bodyAssembly">
+                      <option value="sides">الجوانب كاملة</option>
+                      <option value="top">الرأس والقاعدة كاملان</option>
+                    </select></label
+                  ><label
+                    >القاعدة<select id="bodyBase">
+                      <option value="none">بدون وزرة</option>
+                      <option value="plinth">وزرة منفصلة</option>
+                      <option value="integrated">وزرة وجوانب ممتدة</option>
+                      <option value="legs">أرجل مبسطة</option>
+                    </select></label
+                  ><label
+                    >ارتفاع الوزرة/الأرجل<input
+                      id="bodyBaseHeight"
+                      type="number"
+                      value="100"
+                      min="0" /></label
+                  ><label
+                    >ارتداد الوزرة<input
+                      id="bodyBaseRecess"
+                      type="number"
+                      value="50"
+                      min="0" /></label
+                  ><label
+                    >عرض شرائح الربط<input id="bodyRail" type="number" value="80" min="30" /></label
+                  ><label
+                    >تدعيم إضافي<select id="bodyExtraRails">
+                      <option value="0">بدون</option>
+                      <option value="1">أمامي وخلفي</option>
+                    </select></label
+                  ><label
+                    >عدد أجزاء الظهر<input
+                      id="bodyBackSections"
+                      type="number"
+                      min="1"
+                      max="4"
+                      value="1"
+                  /></label>
+                </div>
+                <label
+                  ><input id="bodyOpenTop" type="checkbox" style="width: auto" /> رأس مفتوح بشرائح
+                  ربط</label
+                >
+                <div class="two">
+                  <label
+                    ><input id="bodyLeft" type="checkbox" checked style="width: auto" /> جنب
+                    شمال</label
+                  ><label
+                    ><input id="bodyRight" type="checkbox" checked style="width: auto" /> جنب
+                    يمين</label
+                  ><label
+                    ><input id="bodyTop" type="checkbox" checked style="width: auto" /> رأس</label
+                  ><label
+                    ><input id="bodyBottom" type="checkbox" checked style="width: auto" />
+                    قاعدة</label
+                  >
+                </div>
+                <button id="workspaceBodyApply">معاينة التجميع</button>
+              </details>
               <label
                 ><input type="checkbox" id="freeIndependent" checked style="width: auto" /> الرف
                 المقسوم يصبح قطعتين مستقلتين تلقائيًا</label
@@ -720,6 +792,36 @@
             </div>
             <div class="card">
               <h2>4. خصائص اللوح المحدد</h2>
+              <div class="two">
+                <label
+                  >ارتباط المقاس<select id="workspaceBinding">
+                    <option value="linked">يتبع القالب / الخلية</option>
+                    <option value="fixed">مقاس ثابت</option>
+                  </select></label
+                ><button id="workspaceBindingApply">معاينة الارتباط</button>
+              </div>
+              <label
+                >خامة القطعة<select id="workspaceMaterial">
+                  <option>كونتر ملزوق</option>
+                  <option>MDF مغلف</option>
+                  <option>ميلامين</option>
+                  <option>HDF / خشب ظهر</option>
+                </select></label
+              ><label
+                >العروق<select id="workspaceGrain">
+                  <option value="L">طولي</option>
+                  <option value="W">عرضي</option>
+                  <option value="free">غير مهم — يسمح بالتدوير</option>
+                </select></label
+              ><label
+                ><input id="workspaceExclude" type="checkbox" style="width: auto" /> استبعاد من القص
+                مع بقائها في الرسم</label
+              ><label
+                >نوع الرف<select id="workspaceShelfType">
+                  <option value="adjustable">متحرك</option>
+                  <option value="fixed">ثابت</option>
+                </select></label
+              ><button id="workspaceMaterialApply">تطبيق إعدادات القطعة</button>
               <p id="freeSourceInfo" class="notice"></p>
               <button id="freeDetach" class="mini">فصل الأجزاء لتحريرها بشكل مستقل</button>
               <div id="freeNoSelection" class="muted">
@@ -826,7 +928,11 @@
                   ><button id="freeGhost">شفافية</button><button id="freeExplode">تفكيك</button
                   ><button id="freeOpen">فتح</button
                   ><button id="freeHardware" class="active">الإكسسوارات</button
-                  ><button id="freeLabels">الأكواد</button>
+                  ><button id="freeLabels">الأكواد</button
+                  ><button id="workspaceDims">الأبعاد</button
+                  ><button id="workspaceOpenPart">فتح المحدد</button
+                  ><button id="workspaceHidePart">إخفاء/إظهار المحدد</button
+                  ><button id="workspaceShowAll">إظهار الكل</button>
                 </div>
                 <div class="free-tool-group">
                   <span>التكبير</span><button id="freeZoomIn" aria-label="تكبير">＋</button
@@ -856,7 +962,23 @@
               </p>
             </div>
             <div class="card">
+              <h2>المسقط الجانبي</h2>
+              <svg id="workspaceSide" viewBox="0 0 400 280" class="free-front-plan"></svg>
+            </div>
+            <div class="card">
               <h2>فحص قبل القطع</h2>
+              <label
+                >لون العرض<select id="workspaceFinish">
+                  <option value="wood">خشبي</option>
+                  <option value="white">أبيض</option>
+                  <option value="gray">رمادي</option>
+                  <option value="dark">خشبي داكن</option>
+                </select></label
+              >
+              <div class="row">
+                <button id="workspaceSaveDefaults">حفظ افتراضي</button
+                ><button id="workspaceLoadDefaults">تطبيق الافتراضي</button>
+              </div>
               <div id="freeValidation" class="muted"></div>
             </div>
           </div>
@@ -874,6 +996,7 @@
                       <th>القطعة</th>
                       <th>النهائي L × W × T</th>
                       <th>القص L × W</th>
+                      <th>الخامة</th>
                     </tr>
                   </thead>
                   <tbody id="freeCuts"></tbody>
@@ -1374,9 +1497,21 @@
           </div>
         </form>
       </dialog>
+      <dialog id="workspaceTemplateDialog" class="workspace-template-dialog">
+        <h2>إعدادات القالب المرتبط</h2>
+        <p class="notice">
+          هذه الإعدادات تعالج نفس الوحدة في المصمم. معاينة التطبيق قبل الاعتماد؛ الإلغاء يحافظ على
+          الوحدة.
+        </p>
+        <div id="workspaceTemplateFields"></div>
+        <div class="row">
+          <button id="workspaceTemplateCancel">إلغاء</button
+          ><button id="workspaceTemplateApply" class="primary">معاينة تطبيق إعدادات القالب</button>
+        </div>
+      </dialog>
     </main>
     <footer class="foot">
-      v1.5.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.6.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>
