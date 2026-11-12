@@ -1,3 +1,4 @@
+import { displayScene, meshGeometry } from './free-scene.js';
 export function createFreeRenderer(bindings) {
   const freeCanvas = bindings.canvas,
     freeCtx = freeCanvas.getContext('2d'),
@@ -42,8 +43,8 @@ export function createFreeRenderer(bindings) {
       return { x: cw / 2 + xx * scale, y: ch / 2 - yy * scale, depth: y * sp + zz * cp };
     }
     let polys = [];
-    for (let original of a.panels) {
-      const source = freeDerived(original);
+    for (let original of displayScene(a, freeDerived, view)) {
+      const source = original;
       if (
         (view.hideFaces && (source.layoutKind === 'face' || source.meta?.role === 'face')) ||
         (view.hideBack && source.layoutKind === 'back')
@@ -51,49 +52,35 @@ export function createFreeRenderer(bindings) {
         continue;
       const p = { ...source };
       if (view.explode) {
-        p.x += Math.sign(p.x + p.w / 2 - freeState.W / 2) * 30;
-        p.y += Math.sign(p.y + p.h / 2 - freeState.H / 2) * 30;
+        p.x += Math.sign((p.owner || p).x + (p.owner || p).w / 2 - freeState.W / 2) * 30;
+        p.y += Math.sign((p.owner || p).y + (p.owner || p).h / 2 - freeState.H / 2) * 30;
       }
-      const door = p.cellId && p.meta?.role === 'face' && p.meta.drawer === undefined;
-      if (view.open && p.cellId && !door) p.z -= Math.min(180, freeState.D * 0.4);
+      const parent = p.owner || p;
+      const door = !p.fixed && p.cellId && p.meta?.role === 'face' && p.meta.drawer === undefined;
+      if (view.open && p.cellId && !door && !p.fixed) p.z -= Math.min(180, freeState.D * 0.4);
       const x = p.x,
         y = p.y,
         z = p.z,
         w = p.w,
         h = p.h,
         d = p.d;
-      let v = [
-        [x, y, z],
-        [x + w, y, z],
-        [x + w, y + h, z],
-        [x, y + h, z],
-        [x, y, z + d],
-        [x + w, y, z + d],
-        [x + w, y + h, z + d],
-        [x, y + h, z + d],
-      ].map((q) => {
+      const mesh = meshGeometry(p);
+      let v = mesh.points.map((q) => {
         if (view.open && door) {
           const right = p.meta.hinge !== 'left',
-            hx = right ? x + w : x,
+            hx = (right ? parent.x + parent.w : parent.x) + (p.x - source.x),
             dx = q[0] - hx,
-            dz = q[2] - z,
+            dz = q[2] - parent.z,
             ang = right ? -Math.PI * 0.42 : Math.PI * 0.42;
           q = [
             hx + dx * Math.cos(ang) + dz * Math.sin(ang),
             q[1],
-            z - dx * Math.sin(ang) + dz * Math.cos(ang),
+            parent.z - dx * Math.sin(ang) + dz * Math.cos(ang),
           ];
         }
         return project(...q);
       });
-      for (let [idx, ids] of [
-        [0, [0, 3, 2, 1]],
-        [1, [4, 5, 6, 7]],
-        [2, [0, 4, 7, 3]],
-        [3, [1, 2, 6, 5]],
-        [4, [3, 7, 6, 2]],
-        [5, [0, 1, 5, 4]],
-      ]) {
+      for (let [idx, ids] of mesh.faces.entries()) {
         let vs = ids.map((i) => v[i]),
           b = vs[1],
           cc = vs[2],
@@ -109,17 +96,19 @@ export function createFreeRenderer(bindings) {
       freeCtx.moveTo(vs[0].x, vs[0].y);
       for (let i = 1; i < vs.length; i++) freeCtx.lineTo(vs[i].x, vs[i].y);
       freeCtx.closePath();
-      freeCtx.fillStyle = invalidIds.includes(f.id)
-        ? '#f3a7a2'
-        : f.p.material === 'back'
-          ? '#9bafc1'
-          : f.p.role === 'vertical'
-            ? '#e8cfaa'
-            : f.idx === 4
-              ? '#ecd5af'
-              : f.idx === 2 || f.idx === 3
-                ? '#b38b5d'
-                : '#d5af7a';
+      freeCtx.fillStyle =
+        f.p.color ||
+        (invalidIds.includes(f.id)
+          ? '#f3a7a2'
+          : f.p.material === 'back'
+            ? '#9bafc1'
+            : f.p.role === 'vertical'
+              ? '#e8cfaa'
+              : f.idx === 4
+                ? '#ecd5af'
+                : f.idx === 2 || f.idx === 3
+                  ? '#b38b5d'
+                  : '#d5af7a');
       freeCtx.save();
       if (view.ghost && ['sideL', 'sideR', 'top', 'bottom', 'back'].includes(f.p.layoutKind))
         freeCtx.globalAlpha = 0.18;
@@ -127,7 +116,7 @@ export function createFreeRenderer(bindings) {
       freeCtx.restore();
       const highlighted =
         f.id === freeSelected || (selectedSource && f.p.sourceId === selectedSource);
-      freeCtx.strokeStyle = highlighted ? '#2563eb' : '#826744';
+      freeCtx.strokeStyle = highlighted ? '#2563eb' : f.p.hardware ? '#526170' : '#826744';
       freeCtx.lineWidth = highlighted ? 3 : 1;
       freeCtx.stroke();
       freeProjected.push(f);
@@ -137,7 +126,7 @@ export function createFreeRenderer(bindings) {
       freeCtx.textAlign = 'center';
       const seen = new Set();
       for (const f of [...polys].reverse()) {
-        if (seen.has(f.id)) continue;
+        if (!f.p.wood || seen.has(f.id)) continue;
         seen.add(f.id);
         const c = project(f.p.x + f.p.w / 2, f.p.y + f.p.h / 2, f.p.z);
         freeCtx.fillStyle = '#143454';

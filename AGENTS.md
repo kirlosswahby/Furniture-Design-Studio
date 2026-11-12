@@ -50,6 +50,8 @@ Manufacturing output is production-critical: errors can waste material or produc
 
 New free designs place shelves/dividers against the inner back surface (zero rear gap). Their front recess is measured from the cabinet body front and is independent of door/drawer settings. Existing saved geometry keeps its previous convention until an explicit assembly update. Shared fronts may span adjacent rectangular cell groups while retaining internal boards; batch cell editing keeps cells independent and changes only touched fields. Keep these two operations distinct.
 
+For new free-cell settings from v1.4.0, distinguish per-edge perimeter clearance from the total gap between fronts. Split a shared external-front gap once at the supporting board centre; inset fronts in separate openings still reveal the intervening board plus each opening clearance. Hardware display meshes and routed groove display geometry must never become wooden cut-list parts or silently introduce drilling operations.
+
 ## Engineering autonomy and decision boundaries
 
 Proceed within the requested scope with routine fixes, compatible refactoring, UI/UX improvements, meaningful validation, tests, performance work, and justified tooling or dependency changes. Check offline packaging and commercial-license suitability when introducing dependencies. Do not introduce a new framework or dependency without a concrete benefit.

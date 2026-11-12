@@ -65,7 +65,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2, 3].includes(l.version) ||
+    ![1, 2, 3, 4].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -97,13 +97,13 @@ export function validateLayout(state) {
         spaceIds.add(id);
       }
       if (c.spaces && c.mode !== 'door') throw Error('الواجهة المشتركة للضلف فقط.');
-      if (c.mount !== undefined && !['inset', 'overlay'].includes(c.mount))
+      if (c.mount !== undefined && !['inset', 'overlay', 'full-overlay'].includes(c.mount))
         throw Error('تركيب الواجهة غير صالح.');
       if (c.bottomMode !== undefined && !['inside', 'under'].includes(c.bottomMode))
         throw Error('تركيب قاع الدرج غير صالح.');
       if (c.hinge !== undefined && !['left', 'right'].includes(c.hinge))
         throw Error('اتجاه المفصلة غير صالح.');
-      for (const k of ['gap', 'slide', 'rear', 'topOffset', 'bottomOffset', 'depth'])
+      for (const k of ['gap', 'betweenGap', 'slide', 'rear', 'topOffset', 'bottomOffset', 'depth'])
         if (c[k] !== undefined && (!Number.isFinite(c[k]) || c[k] < 0))
           throw Error('خلوص غير صالح: ' + k);
       for (const k of ['thickness', 'drawerT', 'bottomT'])
@@ -115,6 +115,20 @@ export function validateLayout(state) {
       ])
         if (c[k] !== undefined && (!Number.isInteger(c[k]) || c[k] < 1 || c[k] > max))
           throw Error('عدد غير صالح: ' + k);
+      if (c.clearanceVersion !== undefined && c.clearanceVersion !== 2)
+        throw Error('إصدار خلوص غير مدعوم.');
+      if (c.handle !== undefined && !['bar', 'knob', 'none'].includes(c.handle))
+        throw Error('المقبض غير صالح.');
+      if (
+        c.handleSize !== undefined &&
+        (!Number.isFinite(c.handleSize) || c.handleSize < 16 || c.handleSize > 400)
+      )
+        throw Error('مقاس المقبض من 16 إلى 400 مم.');
+      if (
+        c.handlePosition !== undefined &&
+        !['auto', 'center', 'top', 'bottom'].includes(c.handlePosition)
+      )
+        throw Error('موضع المقبض غير صالح.');
       if (c.heights !== undefined && typeof c.heights !== 'string')
         throw Error('ارتفاعات الأدراج غير صالحة.');
     }
@@ -752,6 +766,11 @@ export function independentShelves(input) {
 export function configureCell(input, space, settings) {
   const s = enableLayout(input);
   s.layout.version = Math.max(s.layout.version, 2);
+  if (
+    settings.clearanceVersion === 2 ||
+    ['handle', 'handleSize', 'handlePosition'].some((k) => k in settings)
+  )
+    s.layout.version = 4;
   s.layout.cells ||= [];
   const i = s.layout.cells.findIndex((c) => c.space === space);
   if (settings.mode === 'open') {
@@ -804,7 +823,7 @@ export function isGrooveJoint(state, a, b) {
 
 export function setAssemblyClearances(input, frontRecess = 0) {
   const s = enableLayout(input);
-  s.layout.version = 3;
+  s.layout.version = Math.max(s.layout.version, 3);
   s.rearClearance = 0;
   s.frontRecess = frontRecess;
   for (const b of s.layout.boards) delete b.depthOverride;
@@ -819,7 +838,7 @@ export function configureSharedFront(input, ids, settings) {
     )
   )
     throw Error('فك الواجهة المشتركة الحالية أولاً.');
-  s.layout.version = 3;
+  s.layout.version = Math.max(s.layout.version, settings.clearanceVersion === 2 ? 4 : 3);
   s.layout.cells = (s.layout.cells || []).filter(
     (c) => !(c.spaces || [c.space]).some((id) => ids.includes(id)),
   );

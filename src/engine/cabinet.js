@@ -1066,6 +1066,24 @@ export function createCalculationContext(input) {
         lastY = tieri === tierCount - 1;
       let fyL = inset ? y + G : firstY ? bY + G : y - T / 2 + m.faceGap / 2;
       let fyR = inset ? y + h - G : lastY ? H - G : y + h + T / 2 - m.faceGap / 2;
+      // Explicit adapter bounds keep free-cell fronts and drawer boxes on the same calculation path.
+      if (input.freeFaceBounds) {
+        const b = input.freeFaceBounds;
+        if (
+          !['left', 'right', 'bottom', 'top'].every((k) => Number.isFinite(b[k])) ||
+          b.left < 0 ||
+          b.right > W ||
+          b.bottom < 0 ||
+          b.top > H ||
+          b.right <= b.left ||
+          b.top <= b.bottom
+        )
+          throw Error('حدود الواجهة غير صالحة.');
+        fxL = b.left;
+        fxR = b.right;
+        fyL = b.bottom;
+        fyR = b.top;
+      }
       let faceW = fxR - fxL,
         faceH = fyR - fyL;
       if (faceW < 30 || faceH < 35) throw Error('الواجهات أصغر من المسموح في ' + desc);

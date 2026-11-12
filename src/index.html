@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.3.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.4.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.3.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.4.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -463,7 +463,7 @@
                 </div>
                 <p class="muted">
                   العمق D للجسم؛ الظهر على الحواف يزيد العمق الإجمالي بسمك الظهر. داخل المجرى:
-                  الأرفف والقواطيع تقف أمام الظهر بخلوص 2 مم، والمجرى في إطار الجسم الخارجي. ارتداد
+                  الأرفف والقواطيع تلامس الوجه الداخلي للظهر، والمجرى في إطار الجسم الخارجي. ارتداد
                   المجرى محسوب من حافته الخلفية.
                 </p>
                 <button id="freeBackApply">معاينة الظهر</button>
@@ -534,7 +534,8 @@
                 ><label
                   >تركيب الواجهة<select id="freeCellMount">
                     <option value="inset">غاطسة</option>
-                    <option value="overlay">خارجية بنصف تغطية</option>
+                    <option value="overlay">نصف تغطية</option>
+                    <option value="full-overlay">أوفرلاي كامل</option>
                   </select></label
                 ><label
                   >عدد الضلف<select id="freeCellDoors">
@@ -554,7 +555,11 @@
                     <option value="left">شمال</option>
                   </select></label
                 ><label
-                  >خلوص الواجهة<input id="freeCellGap" type="number" min="0" value="2" /></label
+                  >خلوص محيط الواجهة لكل جهة (مم)<input
+                    id="freeCellGap"
+                    type="number"
+                    min="0"
+                    value="2" /></label
                 ><label
                   >خلوص المجرى لكل جانب<input
                     id="freeCellSlide"
@@ -642,6 +647,41 @@
                 <button id="freeShared">واجهة مشتركة للخلايا المحددة</button
                 ><button id="freeUnshare">فك الواجهة المشتركة</button>
               </div>
+              <div class="two">
+                <label
+                  >الخلوص النهائي بين الواجهات (مم)<input
+                    id="freeCellBetweenGap"
+                    type="number"
+                    min="0"
+                    value="2"
+                    step=".5" /></label
+                ><label
+                  >المقبض<select id="freeCellHandle">
+                    <option value="bar">بار معدني</option>
+                    <option value="knob">زرار دائري</option>
+                    <option value="none">بدون مقبض</option>
+                  </select></label
+                ><label
+                  >أقصى طول لبار المقبض (مم)<input
+                    id="freeCellHandleSize"
+                    type="number"
+                    min="16"
+                    max="400"
+                    value="96" /></label
+                ><label
+                  >موضع المقبض<select id="freeCellHandlePosition">
+                    <option value="auto">تلقائي حسب المفصلة / درج</option>
+                    <option value="center">المنتصف</option>
+                    <option value="top">أعلى</option>
+                    <option value="bottom">أسفل</option>
+                  </select></label
+                >
+              </div>
+              <p class="muted">
+                الغاطس: 2 مم من كل جهة افتراضيًا. بين ضلفتين في الفتحة: 2 مم إجماليًا. عند وجود لوح
+                فاصل بين فتحتين غاطستين، يظهر سمك اللوح بالإضافة إلى خلوص كل فتحة. الإكسسوارات للعرض
+                دون تخريم تلقائي.
+              </p>
               <button id="freeCellApply" class="primary">معاينة تجهيز الخلية</button>
             </div>
 
@@ -746,18 +786,31 @@
               </div>
             </div>
             <div class="card">
-              <div class="row" style="justify-content: space-between">
-                <h2>المنظور الثلاثي — ألواح التصنيع الفعلية</h2>
-                <button id="freeHideFaces">إخفاء الواجهات</button
-                ><button id="freeHideBack">إخفاء الظهر</button
-                ><button id="freeGhost">شفافية الجسم</button><button id="freeExplode">تفكيك</button
-                ><button id="freeOpen">فتح الواجهات</button
-                ><button id="freeLabels" class="mini">أكواد القطع</button>
+              <div class="free-view-heading">
+                <h2>المنظور الثلاثي — القطع والتجميع</h2>
+                <div class="free-history">
+                  <button id="freeViewUndo" title="تراجع عن تعديل التصميم">↶ تراجع</button
+                  ><button id="freeViewRedo" title="إعادة تعديل التصميم">↷ إعادة</button>
+                </div>
               </div>
-              <div class="tools">
-                <button id="freeIso">منظور 3D</button><button id="freeFront">أمامي</button
-                ><button id="freeTop">علوي</button><button id="freeZoomIn">＋ تكبير</button
-                ><button id="freeZoomOut">− تصغير</button>
+              <div class="free-view-toolbar" role="toolbar" aria-label="أدوات العرض الثلاثي">
+                <div class="free-tool-group">
+                  <span>المسقط</span><button id="freeIso">3D</button
+                  ><button id="freeFront">أمامي</button><button id="freeTop">علوي</button
+                  ><button id="freeRear">خلفي</button>
+                </div>
+                <div class="free-tool-group">
+                  <span>العرض</span><button id="freeHideFaces">إخفاء الواجهات</button
+                  ><button id="freeHideBack">إخفاء الظهر</button
+                  ><button id="freeGhost">شفافية</button><button id="freeExplode">تفكيك</button
+                  ><button id="freeOpen">فتح</button
+                  ><button id="freeHardware" class="active">الإكسسوارات</button
+                  ><button id="freeLabels">الأكواد</button>
+                </div>
+                <div class="free-tool-group">
+                  <span>التكبير</span><button id="freeZoomIn" aria-label="تكبير">＋</button
+                  ><button id="freeZoomOut" aria-label="تصغير">−</button>
+                </div>
               </div>
               <div class="viewer">
                 <canvas id="freeCanvas" style="height: 520px"></canvas>
@@ -1302,7 +1355,7 @@
       </dialog>
     </main>
     <footer class="foot">
-      v1.3.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.4.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

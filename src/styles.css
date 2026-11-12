@@ -827,3 +827,70 @@ th:has(.name-filter-panel) {
 #freeSaveDialog::backdrop {
   background: #142437aa;
 }
+
+#free .free-view-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#free .free-history {
+  display: flex;
+  gap: 6px;
+}
+#free .free-history button {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+#free .free-view-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  align-items: center;
+}
+#free .free-tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  background: #f3f6fa;
+  border: 1px solid #e0e7ef;
+  padding: 6px;
+  border-radius: 9px;
+}
+#free .free-tool-group span {
+  font-size: 10px;
+  color: #667c96;
+  margin-inline: 4px;
+}
+#free .free-tool-group button {
+  font-size: 11px;
+  padding: 7px 9px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+#free .free-tool-group button.active {
+  background: #dceaff;
+  border-color: #759df5;
+  color: #1645a0;
+}
+
+#free .grid > div {
+  min-width: 0;
+}
+#free .two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#free .two > * {
+  min-width: 0;
+}
+#free .leftcol input,
+#free .leftcol select {
+  min-width: 0;
+  max-width: 100%;
+}
+#free .free-tool-group {
+  max-width: 100%;
+}

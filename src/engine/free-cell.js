@@ -40,7 +40,7 @@ export function cellParts(state, spaces) {
       faceGap: cfg.gap,
       FT: cfg.thickness,
       G: cfg.mount === 'overlay' ? T / 2 + cfg.gap : cfg.gap,
-      mount: cfg.mount,
+      mount: cfg.mount === 'full-overlay' ? 'overlay' : cfg.mount,
       hasBack: 'no',
       openTop: false,
       bays: 1,
@@ -63,6 +63,17 @@ export function cellParts(state, spaces) {
       hinge: cfg.hinge,
       heights: cfg.heights || '',
     });
+    if (cfg.clearanceVersion === 2) {
+      const rect = frontBounds(state, spaces, cell, cfg);
+      doc.freeFaceBounds = {
+        left: rect.x - cell.x + T,
+        right: rect.x + rect.w - cell.x + T,
+        bottom: rect.y - cell.y + T,
+        top: rect.y + rect.h - cell.y + T,
+      };
+      doc.model.doorGap = cfg.betweenGap ?? cfg.gap;
+      doc.model.faceGap = cfg.betweenGap ?? cfg.gap;
+    }
     const r = calculateDesign(doc);
     if (r.error) throw Error('الخلية ' + cell.number + ': ' + r.error);
     for (const p of r.parts.filter((p) => p.kind === 'face' || p.kind === 'drawerbox')) {
@@ -93,7 +104,14 @@ export function cellParts(state, spaces) {
         cellSpace: c.space,
         customThickness: true,
         edges: r.cuts.find((x) => x.id === p.id).edges,
-        meta: p.meta,
+        meta: {
+          ...p.meta,
+          hardware: {
+            handle: cfg.handle ?? 'bar',
+            handleSize: cfg.handleSize ?? 96,
+            handlePosition: cfg.handlePosition ?? 'auto',
+          },
+        },
       };
       output.push(q);
     }
@@ -137,4 +155,66 @@ export function combinedSpace(spaces, ids, state) {
     w: endX - x,
     h: endY - y,
   };
+}
+
+/** The perimeter gap is per outer edge; a shared gap is split once around the divider centre. */
+export function frontBounds(state, spaces, cell, cfg) {
+  const gap = cfg.gap ?? 2,
+    between = cfg.betweenGap ?? gap,
+    T = state.T;
+  let left = cell.x + gap,
+    right = cell.x + cell.w - gap,
+    bottom = cell.y + gap,
+    top = cell.y + cell.h - gap;
+  if (cfg.mount !== 'inset') {
+    const edge = (axis, pos, outer) => {
+      if (outer) return (cfg.mount === 'full-overlay' ? T : T / 2) - gap;
+      const kind = axis === 'x' ? 'divider' : 'shelf',
+        size = axis === 'x' ? 'w' : 'h';
+      const wall = state.panels.find(
+        (p) =>
+          p.layoutKind === kind &&
+          (Math.abs(p[axis] - pos) < 0.02 || Math.abs(p[axis] + p[size] - pos) < 0.02),
+      );
+      const thickness = wall?.[size] ?? T;
+      let common = between;
+      for (const c of state.layout?.cells || []) {
+        if (c.id === cfg.id || c.mount === 'inset' || c.mode === 'open') continue;
+        const other = c.spaces
+          ? combinedSpace(spaces, c.spaces, state)
+          : spaces.find((s) => s.id === c.space);
+        if (!other) continue;
+        const overlap =
+          axis === 'x'
+            ? Math.min(cell.y + cell.h, other.y + other.h) - Math.max(cell.y, other.y)
+            : Math.min(cell.x + cell.w, other.x + other.w) - Math.max(cell.x, other.x);
+        if (
+          overlap > 0.01 &&
+          (Math.abs(other[axis] - pos - thickness) < 0.02 ||
+            Math.abs(other[axis] + other[size] - pos + thickness) < 0.02)
+        )
+          common = Math.max(common, c.betweenGap ?? c.gap ?? 2);
+      }
+      return thickness / 2 - common / 2;
+    };
+    left = cell.x - edge('x', cell.x, Math.abs(cell.x - T) < 0.02 || cell.x === 0);
+    right =
+      cell.x +
+      cell.w +
+      edge(
+        'x',
+        cell.x + cell.w,
+        Math.abs(cell.x + cell.w - (state.W - T)) < 0.02 || cell.x + cell.w === state.W,
+      );
+    bottom = cell.y - edge('y', cell.y, Math.abs(cell.y - T) < 0.02 || cell.y === 0);
+    top =
+      cell.y +
+      cell.h +
+      edge(
+        'y',
+        cell.y + cell.h,
+        Math.abs(cell.y + cell.h - (state.H - T)) < 0.02 || cell.y + cell.h === state.H,
+      );
+  }
+  return { x: left, y: bottom, w: right - left, h: top - bottom };
 }

@@ -27,10 +27,10 @@ export async function buildHtml({ test = false } = {}) {
   if (/<script[^>]+src=|<link[^>]+stylesheet/i.test(html))
     throw Error('Standalone build has external scripts/styles');
   if (!test && html.includes('__fdsTest')) throw Error('Test diagnostics leaked into release');
-  const out = path.join(root, test ? 'work/test.html' : 'dist/furniture_design_studio_v1_3_0.html');
+  const out = path.join(root, test ? 'work/test.html' : 'dist/furniture_design_studio_v1_4_0.html');
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, html);
-  if (!test) await writeFile(path.join(root, 'furniture_design_studio_v1_3_0.html'), html);
+  if (!test) await writeFile(path.join(root, 'furniture_design_studio_v1_4_0.html'), html);
   return out;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url))

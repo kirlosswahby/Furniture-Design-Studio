@@ -51,7 +51,14 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     pendingSelection = null,
     context = createFreeContext(state),
     showNames = false,
-    view = { hideFaces: false, hideBack: false, ghost: false, explode: false, open: false },
+    view = {
+      hardware: true,
+      hideFaces: false,
+      hideBack: false,
+      ghost: false,
+      explode: false,
+      open: false,
+    },
     invalidIds = [];
   const canvas = $('freeCanvas'),
     renderer = createFreeRenderer({
@@ -235,7 +242,9 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     for (const el of $('freeInspector').querySelectorAll('input,select'))
       el.disabled = !!source()?.cellId;
     $('freeUndo').disabled = !history.past.length;
+    $('freeViewUndo').disabled = !history.past.length;
     $('freeRedo').disabled = !history.future.length;
+    $('freeViewRedo').disabled = !history.future.length;
     $('freeParts').innerHTML =
       state.panels
         .map(
@@ -348,6 +357,10 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       ['freeCellSlide', 'slide', 12.5],
       ['freeCellDepth', 'depth', 0],
       ['freeCellGap', 'gap', 2],
+      ['freeCellBetweenGap', 'betweenGap', 2],
+      ['freeCellHandle', 'handle', 'bar'],
+      ['freeCellHandleSize', 'handleSize', 96],
+      ['freeCellHandlePosition', 'handlePosition', 'auto'],
       ['freeCellThickness', 'thickness', state.T],
       ['freeCellRear', 'rear', 30],
       ['freeCellTopOffset', 'topOffset', 30],
@@ -359,7 +372,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       ['freeCellBottomRise', 'bottomRise', 10],
     ]) {
       const el = $(id),
-        values = configs.map((c) => c?.[key] ?? def),
+        values = configs.map((c) => c?.[key] ?? (key === 'betweenGap' && c ? (c.gap ?? def) : def)),
         mixed = values.length > 1 && values.some((v) => v !== values[0]);
       if (el.tagName === 'SELECT') {
         el.querySelector('option[value="__mixed__"]')?.remove();
@@ -387,6 +400,10 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         slide: Number($('freeCellSlide').value),
         depth: Number($('freeCellDepth').value),
         gap: Number($('freeCellGap').value),
+        betweenGap: Number($('freeCellBetweenGap').value),
+        handle: $('freeCellHandle').value,
+        handleSize: Number($('freeCellHandleSize').value),
+        handlePosition: $('freeCellHandlePosition').value,
         thickness: Number($('freeCellThickness').value),
         rear: Number($('freeCellRear').value),
         topOffset: Number($('freeCellTopOffset').value),
@@ -405,7 +422,20 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         if (next.layout?.cells?.some((c) => c.spaces?.includes(id)))
           throw Error('فك الواجهة المشتركة أولاً لتعديل الخلايا بشكل مستقل.');
         const old = next.layout?.cells?.find((c) => c.space === id);
-        next = configureCell(next, id, { mode: old?.mode || 'open', ...patch });
+        const useNew =
+          old?.clearanceVersion === 2 ||
+          !old ||
+          ['mount', 'gap', 'betweenGap', 'mode'].some((k) => dirtyFields.has(k));
+        next = configureCell(next, id, {
+          mode: old?.mode || 'open',
+          ...patch,
+          ...(useNew
+            ? {
+                clearanceVersion: 2,
+                betweenGap: patch.betweenGap ?? old?.betweenGap ?? old?.gap ?? 2,
+              }
+            : {}),
+        });
       }
       propose(next, 'تطبيق الإعدادات على الخلايا المحددة');
     });
@@ -415,7 +445,14 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         configureSharedFront(state, [...targets], {
           mode: 'door',
           doors: Number($('freeCellDoors').value) || 1,
-          mount: $('freeCellMount').value === 'overlay' ? 'overlay' : 'inset',
+          mount: ['inset', 'overlay', 'full-overlay'].includes($('freeCellMount').value)
+            ? $('freeCellMount').value
+            : 'inset',
+          clearanceVersion: 2,
+          betweenGap: Number($('freeCellBetweenGap').value) || 0,
+          handle: $('freeCellHandle').value,
+          handleSize: Number($('freeCellHandleSize').value) || 96,
+          handlePosition: $('freeCellHandlePosition').value,
           gap: Number($('freeCellGap').value) || 0,
           thickness: Number($('freeCellThickness').value) || state.T,
           hinge: $('freeCellHinge').value === 'left' ? 'left' : 'right',
@@ -451,10 +488,12 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     ['freeGhost', 'ghost'],
     ['freeExplode', 'explode'],
     ['freeOpen', 'open'],
+    ['freeHardware', 'hardware'],
   ])
     $(id).onclick = () => {
       view[key] = !view[key];
       $(id).classList.toggle('active', view[key]);
+      $(id).setAttribute('aria-pressed', String(view[key]));
       projected = renderer.draw();
     };
   $('freeSpaceTarget').onchange = (e) => {
@@ -667,6 +706,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       render(true);
     }
   };
+  $('freeViewUndo').onclick = () => $('freeUndo').click();
+  $('freeViewRedo').onclick = () => $('freeRedo').click();
   $('freeRedo').onclick = () => {
     const s = history.redo(state);
     if (s) {
@@ -729,6 +770,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     ['freeIso', { yaw: -0.54, pitch: 0.26, zoom: 1 }],
     ['freeFront', { yaw: 0, pitch: 0, zoom: 1 }],
     ['freeTop', { yaw: 0, pitch: 1.36, zoom: 1 }],
+    ['freeRear', { yaw: Math.PI, pitch: 0.2, zoom: 1 }],
   ])
     $(button).onclick = () => {
       camera = { ...view };
@@ -836,7 +878,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 4, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 5, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');

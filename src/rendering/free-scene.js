@@ -1,0 +1,142 @@
+/** Display geometry only: accessories and groove removal never enter cuts or saved panels. */
+export function subtractBox(p, cut) {
+  const x = Math.max(p.x, cut.x),
+    y = Math.max(p.y, cut.y),
+    z = Math.max(p.z, cut.z),
+    X = Math.min(p.x + p.w, cut.x + cut.w),
+    Y = Math.min(p.y + p.h, cut.y + cut.h),
+    Z = Math.min(p.z + p.d, cut.z + cut.d);
+  if (X <= x || Y <= y || Z <= z) return [p];
+  return [
+    [p.x, p.y, p.z, x - p.x, p.h, p.d],
+    [X, p.y, p.z, p.x + p.w - X, p.h, p.d],
+    [x, p.y, p.z, X - x, y - p.y, p.d],
+    [x, Y, p.z, X - x, p.y + p.h - Y, p.d],
+    [x, y, p.z, X - x, Y - y, z - p.z],
+    [x, y, Z, X - x, Y - y, p.z + p.d - Z],
+  ]
+    .filter((v) => v.slice(3).every((n) => n > 0.001))
+    .map((v) => ({ ...p, x: v[0], y: v[1], z: v[2], w: v[3], h: v[4], d: v[5] }));
+}
+export function displayScene(state, derive, view = {}) {
+  const mesh = [],
+    back = state.panels.map(derive).find((p) => p.layoutKind === 'back');
+  for (const original of state.panels) {
+    const p = derive(original);
+    const isFace = p.layoutKind === 'face' || p.meta?.role === 'face';
+    if ((view.hideFaces && isFace) || (view.hideBack && p.layoutKind === 'back')) continue;
+    const pieces =
+      back &&
+      state.backConfig?.mode === 'groove' &&
+      ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
+        ? subtractBox(p, back)
+        : [p];
+    mesh.push(...pieces.map((q) => ({ ...q, owner: p, wood: true })));
+    const add = (kind, x, y, z, w, h, d, color = '#aeb9c4', fixed = false) =>
+      mesh.push({ ...p, x, y, z, w, h, d, color, owner: p, hardware: kind, fixed, wood: false });
+    if (view.hardware === false) continue;
+    if (isFace) {
+      const hw = p.meta?.hardware || {},
+        drawer = p.meta?.drawer !== undefined,
+        hinge = p.meta?.hinge || 'right',
+        style = hw.handle || 'bar';
+      if (style !== 'none') {
+        const vertical = !drawer,
+          available = (vertical ? p.h : p.w) - 20,
+          length = Math.min(hw.handleSize || 96, Math.max(16, available)),
+          cx =
+            drawer || hw.handlePosition === 'center'
+              ? p.x + p.w / 2
+              : p.x + (hinge === 'left' ? p.w - Math.min(40, p.w / 3) : Math.min(40, p.w / 3)),
+          rawCy =
+            hw.handlePosition === 'top'
+              ? p.y + p.h - Math.min(60, p.h / 3)
+              : hw.handlePosition === 'bottom'
+                ? p.y + Math.min(60, p.h / 3)
+                : p.y + p.h / 2;
+        const cy =
+          style === 'bar' && vertical
+            ? Math.max(p.y + length / 2 + 8, Math.min(rawCy, p.y + p.h - length / 2 - 8))
+            : rawCy;
+        if (style === 'knob') add('knob', cx - 7, cy - 7, p.z - 22, 14, 14, 22, '#384653');
+        else if (vertical) {
+          add('handle', cx - 4, cy - length / 2, p.z - 28, 8, length, 8, '#384653');
+          for (const sy of [-1, 1])
+            add('handle', cx - 4, cy + (sy * length) / 2 - 4, p.z - 20, 8, 8, 20, '#556675');
+        } else {
+          add('handle', cx - length / 2, cy - 4, p.z - 28, length, 8, 8, '#384653');
+          for (const sx of [-1, 1])
+            add('handle', cx + (sx * length) / 2 - 4, cy - 4, p.z - 20, 8, 8, 20, '#556675');
+        }
+      }
+      if (!drawer && view.hinges !== false) {
+        const count = p.h > 1000 ? 3 : 2,
+          offset = Math.min(90, p.h / 4);
+        for (let i = 0; i < count; i++) {
+          const yy = p.y + offset + ((p.h - 2 * offset) * i) / (count - 1),
+            xx = hinge === 'left' ? p.x + 8 : p.x + p.w - 36;
+          add('hinge', xx, yy - 16, p.z + p.d, 28, 32, 6);
+          add('hinge-cup', xx - 3, yy - 17, p.z + p.d + 6, 34, 34, 3, '#d1dae3');
+          add(
+            'hinge',
+            hinge === 'left' ? xx - 10 : xx + 24,
+            yy - 7,
+            p.z + p.d,
+            14,
+            14,
+            38,
+            '#8293a3',
+          );
+        }
+      }
+    }
+    if (p.meta?.orient === 'drawerSide' && view.slides !== false) {
+      const xx = p.id.endsWith('SideL') ? p.x - 4 : p.x + p.w,
+        yy = p.y + p.h * 0.35;
+      add('slide-fixed', xx, yy, p.z, 4, 20, p.d, '#8393a2', true);
+      add('slide-moving', xx - 1, yy + 5, p.z, 6, 10, p.d, '#dbe3eb');
+    }
+  }
+  return mesh;
+}
+
+export function meshGeometry(p) {
+  const { x, y, z, w, h, d } = p;
+  if (['knob', 'hinge-cup'].includes(p.hardware)) {
+    const n = 16,
+      points = [];
+    for (const zz of [z, z + d])
+      for (let i = 0; i < n; i++) {
+        const a = (i * 2 * Math.PI) / n;
+        points.push([x + w / 2 + (Math.cos(a) * w) / 2, y + h / 2 + (Math.sin(a) * h) / 2, zz]);
+      }
+    return {
+      points,
+      faces: [
+        [...Array(n).keys()].reverse(),
+        Array.from({ length: n }, (_, i) => i + n),
+        ...Array.from({ length: n }, (_, i) => [i, (i + 1) % n, ((i + 1) % n) + n, i + n]),
+      ],
+    };
+  }
+  return {
+    points: [
+      [x, y, z],
+      [x + w, y, z],
+      [x + w, y + h, z],
+      [x, y + h, z],
+      [x, y, z + d],
+      [x + w, y, z + d],
+      [x + w, y + h, z + d],
+      [x, y + h, z + d],
+    ],
+    faces: [
+      [0, 3, 2, 1],
+      [4, 5, 6, 7],
+      [0, 4, 7, 3],
+      [1, 2, 6, 5],
+      [3, 7, 6, 2],
+      [0, 1, 5, 4],
+    ],
+  };
+}
