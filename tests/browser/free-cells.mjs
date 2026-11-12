@@ -14,6 +14,10 @@ const check = (name, ok) => {
 async function download(p, button) {
   const ev = p.waitForEvent('download');
   await p.locator(button).click();
+  if (button === '#freeSave') {
+    await p.locator('#freeSaveLibrary').check();
+    await p.locator('#freeSaveForm button[type=submit]').click();
+  }
   const stream = await (await ev).createReadStream();
   let b = [];
   for await (const x of stream) b.push(x);
@@ -113,6 +117,7 @@ try {
     check(id + ' preserves manufacturing state', JSON.stringify(await read()) === before);
     await p.locator('#' + id).click();
   }
+  await p.locator('summary').filter({ hasText: 'إعدادات الظهر' }).click();
   await p.locator('#freeBackMode').selectOption('groove');
   await p.locator('#freeBackGroove').fill('8');
   await p.locator('#freeBackSetback').fill('10');
@@ -133,8 +138,8 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === 3 &&
-      backup.item.state.layout.version === 2 &&
+    backup.freeDesignerVersion === 4 &&
+      backup.item.state.layout.version === 3 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',
   );

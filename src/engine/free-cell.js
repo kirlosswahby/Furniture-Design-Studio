@@ -4,7 +4,9 @@ export function cellParts(state, spaces) {
   const output = [];
   for (const c of state.layout?.cells || []) {
     if (c.mode === 'open') continue;
-    const cell = spaces.find((x) => x.id === c.space);
+    const cell = c.spaces
+      ? combinedSpace(spaces, c.spaces, state)
+      : spaces.find((x) => x.id === c.space);
     if (!cell) throw Error('الخلية المجهزة تغيرت؛ اجعلها مفتوحة قبل تغيير تقسيمها.');
     const T = state.T,
       doc = createTemplateDesign('base1'),
@@ -97,4 +99,42 @@ export function cellParts(state, spaces) {
     }
   }
   return output;
+}
+
+export function combinedSpace(spaces, ids, state) {
+  if (!Array.isArray(ids) || ids.length < 2 || new Set(ids).size !== ids.length)
+    throw Error('حدد خليتين متجاورتين على الأقل.');
+  const members = ids.map((id) => spaces.find((c) => c.id === id));
+  if (members.some((c) => !c)) throw Error('تغيرت خلايا الواجهة المشتركة؛ فك الواجهة أولاً.');
+  const x = Math.min(...members.map((c) => c.x)),
+    y = Math.min(...members.map((c) => c.y)),
+    endX = Math.max(...members.map((c) => c.x + c.w)),
+    endY = Math.max(...members.map((c) => c.y + c.h));
+  if (
+    spaces.some(
+      (c) =>
+        !ids.includes(c.id) &&
+        Math.min(endX, c.x + c.w) - Math.max(x, c.x) > 0.01 &&
+        Math.min(endY, c.y + c.h) - Math.max(y, c.y) > 0.01,
+    )
+  )
+    throw Error('الخلايا المختارة يجب أن تكوّن مستطيلاً كاملاً بلا خلايا متروكة بينهما.');
+  const seen = new Set([members[0].id]),
+    gap = state.T + 2 * (state.layout?.gap || 0) + 0.02;
+  for (let i = 0; i < members.length; i++)
+    for (const a of members.filter((c) => seen.has(c.id)))
+      for (const b of members) {
+        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x),
+          oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if ((ox > 0.01 && oy >= -gap) || (oy > 0.01 && ox >= -gap)) seen.add(b.id);
+      }
+  if (seen.size !== members.length) throw Error('الخلايا المختارة غير متجاورة.');
+  return {
+    id: ids[0],
+    number: members.map((c) => c.number).join('+'),
+    x,
+    y,
+    w: endX - x,
+    h: endY - y,
+  };
 }

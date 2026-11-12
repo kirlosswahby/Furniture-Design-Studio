@@ -788,3 +788,42 @@ th:has(.name-filter-panel) {
     flex-basis: 100%;
   }
 }
+
+#free .leftcol {
+  font-size: 12px;
+}
+#free .leftcol .card {
+  padding: 12px;
+  margin-bottom: 8px;
+}
+#free .leftcol h2 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+#free .leftcol label,
+#free .leftcol .muted,
+#free .leftcol small {
+  font-size: 11px;
+}
+#free .leftcol button {
+  font-size: 11px;
+  padding: 7px 9px;
+  min-height: 32px;
+}
+#free .leftcol input,
+#free .leftcol select {
+  font-size: 12px;
+  padding: 6px 8px;
+  min-height: 32px;
+}
+#free .leftcol .field {
+  margin-bottom: 8px;
+}
+#freeSaveDialog {
+  border: 0;
+  border-radius: 14px;
+  width: min(460px, 92vw);
+}
+#freeSaveDialog::backdrop {
+  background: #142437aa;
+}

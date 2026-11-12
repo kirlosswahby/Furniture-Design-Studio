@@ -4,7 +4,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 8, library: 1, project: 1, free: 3 });
+export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 1, free: 4 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -30,17 +30,31 @@ export function decodeUnitBackup(text, filename = 'design.json') {
 }
 export function decodeLibraryBackup(text) {
   const data = JSON.parse(text);
-  version(data, 'libraryVersion', backupVersions.library);
-  if (!Array.isArray(data.templates) || !data.templates.length)
+  if (data.libraryVersion !== undefined && ![1, 2].includes(data.libraryVersion))
+    throw Error('إصدار مكتبة غير مدعوم.');
+  if (!Array.isArray(data.templates) || (!data.templates.length && !data.freeDesigns?.length))
     throw Error('المكتبة فارغة أو غير صالحة.');
-  return data.templates.map((item) => {
+  const regular = data.templates.map((item) => {
     validateDesignData(item?.data);
     return clone(item);
   });
+  if (data.freeDesigns !== undefined && !Array.isArray(data.freeDesigns))
+    throw Error('بيانات التصميمات الحرة غير صالحة.');
+  const free = (data.freeDesigns || []).map((item) => {
+    if (!item || typeof item.name !== 'string' || typeof item.id !== 'string')
+      throw Error('تعريف تصميم حر في المكتبة غير صالح.');
+    return {
+      ...clone(item),
+      kind: 'free',
+      state: validateFreeData(item.state),
+      inLibrary: true,
+    };
+  });
+  return [...regular, ...free];
 }
 export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
-  if (data.freeDesignerVersion !== undefined && ![1, 2, 3].includes(data.freeDesignerVersion))
+  if (data.freeDesignerVersion !== undefined && ![1, 2, 3, 4].includes(data.freeDesignerVersion))
     throw Error('إصدار تصميم حر غير مدعوم.');
   return validateFreeData(data.item?.state || data.state);
 }

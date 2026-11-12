@@ -25,8 +25,10 @@ import {
   isGrooveJoint,
   independentShelves,
   configureCell,
+  configureSharedFront,
+  removeSharedFront,
+  setAssemblyClearances,
   configureBack,
-  fitInteriorDepths,
   detachFreeSegments,
 } from '../engine/free-layout.js';
 import { decodeFreeBackup } from '../storage/backups.js';
@@ -35,9 +37,11 @@ import { createHistory } from '../application/history.js';
 
 /** Free designer owns its document, relationships, previews and history; cabinet editor is untouched. */
 export function createFreeStudio({ element: $, show, repository, download }) {
-  let state = newFreeDesign(),
+  let state = setAssemblyClearances(newFreeDesign(), 0),
     selected = null,
     target = null,
+    targets = new Set(),
+    dirtyFields = new Set(),
     editingId = null,
     history = createHistory(60),
     camera = { yaw: -0.54, pitch: 0.26, zoom: 1 },
@@ -147,7 +151,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       spaces
         .map(
           (c) =>
-            `<g data-free-space="${escapeHtml(c.id)}" tabindex="${interactive ? '0' : '-1'}" role="button" aria-label="فراغ ${c.number}: ${freeRound(c.w)} في ${freeRound(c.h)} مم"><rect x="${pad + c.x * scale}" y="${pad + (document.H - c.y - c.h) * scale}" width="${c.w * scale}" height="${c.h * scale}" fill="${c.id === chosen ? '#dbeafe' : '#f8fafc'}" stroke="${c.id === chosen ? '#2563eb' : '#dbe3ea'}"/><text x="${pad + (c.x + c.w / 2) * scale}" y="${pad + (document.H - c.y - c.h / 2) * scale - 4}" text-anchor="middle" font-size="13" fill="#284d68">${c.number}</text><text x="${pad + (c.x + c.w / 2) * scale}" y="${pad + (document.H - c.y - c.h / 2) * scale + 13}" text-anchor="middle" font-size="10" fill="#52677c" direction="ltr">${freeRound(c.w)} × ${freeRound(c.h)}</text></g>`,
+            `<g data-free-space="${escapeHtml(c.id)}" tabindex="${interactive ? '0' : '-1'}" role="button" aria-label="فراغ ${c.number}: ${freeRound(c.w)} في ${freeRound(c.h)} مم"><rect x="${pad + c.x * scale}" y="${pad + (document.H - c.y - c.h) * scale}" width="${c.w * scale}" height="${c.h * scale}" fill="${(interactive ? targets.has(c.id) : c.id === chosen) ? '#dbeafe' : '#f8fafc'}" stroke="${c.id === chosen ? '#2563eb' : '#dbe3ea'}"/><text x="${pad + (c.x + c.w / 2) * scale}" y="${pad + (document.H - c.y - c.h / 2) * scale - 4}" text-anchor="middle" font-size="13" fill="#284d68">${c.number}</text><text x="${pad + (c.x + c.w / 2) * scale}" y="${pad + (document.H - c.y - c.h / 2) * scale + 13}" text-anchor="middle" font-size="10" fill="#52677c" direction="ltr">${freeRound(c.w)} × ${freeRound(c.h)}</text></g>`,
         )
         .join('') +
       parts
@@ -160,15 +164,20 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       `<text x="${pad + w / 2}" y="20" text-anchor="middle" font-size="12" fill="#425a70">عرض ${document.W} مم</text><text x="${pad + w / 2}" y="${h + pad + 22}" text-anchor="middle" font-size="11" fill="#425a70">كل فراغ: العرض الصافي × الارتفاع الصافي بالمليمتر</text>`;
     if (interactive)
       svg.querySelectorAll('[data-free-space]').forEach((el) => {
-        const choose = () => {
-          target = el.dataset.freeSpace;
+        const choose = (e) => {
+          const id = el.dataset.freeSpace;
+          if (e?.ctrlKey || e?.metaKey || $('freeMulti').checked) {
+            if (targets.has(id)) targets.delete(id);
+            else targets.add(id);
+          } else targets = new Set([id]);
+          target = [...targets].at(-1) || null;
           render();
         };
         el.onclick = choose;
         el.onkeydown = (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            choose();
+            choose(e);
           }
         };
       });
@@ -187,6 +196,8 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           invalidIds.push(calc.parts[i].id, calc.parts[j].id);
     const spaces = freeSpaces(state);
     if (target && !spaces.some((c) => c.id === target)) target = null;
+    targets = new Set([...targets].filter((id) => spaces.some((c) => c.id === id)));
+    if (target && !targets.size) targets.add(target);
     if (sync) {
       $('freeName').value = state.name;
       for (const k of ['W', 'H', 'D', 'T', 'B', 'E']) $('free' + k).value = state[k];
@@ -204,6 +215,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     $('freeSpaceTarget').value = target || '';
     cellFields();
     if (sync) {
+      $('freeFrontRecess').value = state.frontRecess ?? 0;
       $('freeBackMode').value =
         state.backConfig?.mode ||
         (state.panels.some((p) => p.layoutKind === 'back' || p.anchor === 'back')
@@ -238,7 +250,11 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           (el.onclick = () => {
             selected = el.dataset.freePart;
             const p = state.panels.find((p) => p.id === selected);
-            if (p?.cellSpace) target = p.cellSpace;
+            if (p?.cellSpace) {
+              target = p.cellSpace;
+              const c = state.layout?.cells?.find((c) => c.id === p.cellId);
+              targets = new Set(c?.spaces || [target]);
+            }
             render();
           }),
       );
@@ -316,7 +332,13 @@ export function createFreeStudio({ element: $, show, repository, download }) {
   }
 
   function cellFields() {
-    const c = state.layout?.cells?.find((c) => c.space === target);
+    dirtyFields.clear();
+    const selectedIds = targets.size ? [...targets] : target ? [target] : [];
+    const configs = selectedIds.map((id) =>
+      state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)),
+    );
+    $('freeSelectionInfo').textContent =
+      `${selectedIds.length} خلايا محددة؛ التعديل يخص الحقول التي تغيّرها فقط. الواجهة المشتركة إجراء منفصل.`;
     for (const [id, key, def] of [
       ['freeCellMode', 'mode', 'open'],
       ['freeCellMount', 'mount', 'inset'],
@@ -335,8 +357,23 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       ['freeCellHeights', 'heights', ''],
       ['freeCellBottomMode', 'bottomMode', 'inside'],
       ['freeCellBottomRise', 'bottomRise', 10],
-    ])
-      $(id).value = c?.[key] ?? def;
+    ]) {
+      const el = $(id),
+        values = configs.map((c) => c?.[key] ?? def),
+        mixed = values.length > 1 && values.some((v) => v !== values[0]);
+      if (el.tagName === 'SELECT') {
+        el.querySelector('option[value="__mixed__"]')?.remove();
+        if (mixed) {
+          const op = document.createElement('option');
+          op.value = '__mixed__';
+          op.textContent = 'متعددة';
+          el.append(op);
+        }
+      }
+      el.value = mixed ? (el.tagName === 'SELECT' ? '__mixed__' : '') : (values[0] ?? def);
+      el.placeholder = mixed ? 'متعددة' : el.placeholder;
+      el.onchange = () => dirtyFields.add(key);
+    }
   }
   $('freeCellApply').onclick = () =>
     action(() => {
@@ -360,12 +397,47 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         bottomMode: $('freeCellBottomMode').value,
         bottomRise: Number($('freeCellBottomRise').value),
       };
-      propose(configureCell(state, target, cfg), 'تجهيز الخلية وتوليد قطعها');
+      let next = state;
+      const ids = targets.size ? [...targets] : [target];
+      if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
+      const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
+      for (const id of ids) {
+        if (next.layout?.cells?.some((c) => c.spaces?.includes(id)))
+          throw Error('فك الواجهة المشتركة أولاً لتعديل الخلايا بشكل مستقل.');
+        const old = next.layout?.cells?.find((c) => c.space === id);
+        next = configureCell(next, id, { mode: old?.mode || 'open', ...patch });
+      }
+      propose(next, 'تطبيق الإعدادات على الخلايا المحددة');
     });
+  $('freeShared').onclick = () =>
+    action(() =>
+      propose(
+        configureSharedFront(state, [...targets], {
+          mode: 'door',
+          doors: Number($('freeCellDoors').value) || 1,
+          mount: $('freeCellMount').value === 'overlay' ? 'overlay' : 'inset',
+          gap: Number($('freeCellGap').value) || 0,
+          thickness: Number($('freeCellThickness').value) || state.T,
+          hinge: $('freeCellHinge').value === 'left' ? 'left' : 'right',
+        }),
+        'واجهة مشتركة تغطي الخلايا المحددة',
+      ),
+    );
+  $('freeUnshare').onclick = () =>
+    action(() =>
+      propose(removeSharedFront(state, [...targets]), 'فك الواجهة المشتركة مع إبقاء التقسيمات'),
+    );
+  $('freeClearancesApply').onclick = () =>
+    action(() =>
+      propose(
+        setAssemblyClearances(state, Number($('freeFrontRecess').value)),
+        'تلامس الظهر وارتداد الأرفف والقواطيع من مقدمة الجسم',
+      ),
+    );
   $('freeBackApply').onclick = () =>
     action(() =>
       propose(
-        configureBack(state, {
+        configureBack(setAssemblyClearances(state, Number($('freeFrontRecess').value)), {
           mode: $('freeBackMode').value,
           groove: Number($('freeBackGroove').value),
           setback: Number($('freeBackSetback').value),
@@ -387,10 +459,12 @@ export function createFreeStudio({ element: $, show, repository, download }) {
     };
   $('freeSpaceTarget').onchange = (e) => {
     target = e.target.value || null;
+    targets = new Set(target ? [target] : []);
     render();
   };
   $('freeWholeUnit').onclick = () => {
     target = null;
+    targets.clear();
     render();
   };
   $('freeAssembly').onchange = () =>
@@ -415,7 +489,12 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       ),
     );
   $('freeFitDepth').onclick = () =>
-    action(() => propose(fitInteriorDepths(state), 'تقليل العمق لتجنب الظهر — خلوص خلفي 2 مم'));
+    action(() =>
+      propose(
+        setAssemblyClearances(state, Number($('freeFrontRecess').value)),
+        'ضبط عمق الأرفف والقواطيع على الظهر',
+      ),
+    );
   $('freeDetach').onclick = () =>
     action(() =>
       propose(detachFreeSegments(state, selected), 'فصل أجزاء اللوح لتحرير كل قطعة بمفردها'),
@@ -443,7 +522,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       )
         return;
       let next = changeAssembly(
-        createFreeCabinet(readSettings()),
+        setAssemblyClearances(createFreeCabinet(readSettings()), 0),
         $('freeAssembly').value,
         Number($('freeJointGap').value),
       );
@@ -467,7 +546,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       if (state.panels.length && !confirm('إنشاء جسم جديد سيستبدل التصميم المفتوح. هل تكمل؟'))
         return;
       const next = changeAssembly(
-        createFreeCabinet(readSettings()),
+        setAssemblyClearances(createFreeCabinet(readSettings()), 0),
         $('freeAssembly').value,
         Number($('freeJointGap').value),
       );
@@ -477,15 +556,17 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       state = next;
       selected = null;
       target = null;
+      targets.clear();
       editingId = null;
       render(true);
     });
   $('freeBlank').onclick = () => {
     if (state.panels.length && !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً.')) return;
     history.clear();
-    state = newFreeDesign();
+    state = setAssemblyClearances(newFreeDesign(), 0);
     selected = null;
     target = null;
+    targets.clear();
     editingId = null;
     render(true);
   };
@@ -691,7 +772,11 @@ export function createFreeStudio({ element: $, show, repository, download }) {
         if (hit) {
           selected = projected[i].id;
           const p = state.panels.find((p) => p.id === selected);
-          if (p?.cellSpace) target = p.cellSpace;
+          if (p?.cellSpace) {
+            target = p.cellSpace;
+            const c = state.layout?.cells?.find((c) => c.id === p.cellId);
+            targets = new Set(c?.spaces || [target]);
+          }
           render();
           break;
         }
@@ -711,28 +796,52 @@ export function createFreeStudio({ element: $, show, repository, download }) {
   window.addEventListener('resize', () => {
     if (!$('free').hidden) projected = renderer.draw();
   });
-  $('freeSave').onclick = () =>
+  $('freeSavedBtn').onclick = () => show('saved');
+  $('freeSave').onclick = () => {
+    $('freeSaveName').value = state.name;
+    const old = repository.readCollection(storageKeys.free).find((x) => x.id === editingId);
+    $('freeSaveLibrary').checked = old?.inLibrary ?? false;
+    $('freeSaveCopy').checked = false;
+    $('freeSaveError').textContent = '';
+    $('freeSaveDialog').showModal();
+  };
+  $('freeSaveCancel').onclick = () => $('freeSaveDialog').close();
+  $('freeSaveForm').onsubmit = (event) => {
+    event.preventDefault();
     action(() => {
-      const checked = validateFreeData(state),
+      const name = $('freeSaveName').value.trim();
+      if (!name) throw Error('اكتب اسم الوحدة.');
+      const checked = validateFreeData({ ...state, name }),
         calc = calculateFreeDesign(checked);
       if (calc.issues.length) throw Error(calc.issues.join(' | '));
       if (!checked.panels.length) throw Error('أضف قطعاً قبل الحفظ.');
       const list = repository.readCollection(storageKeys.free),
         key =
-          editingId || 'free' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        item = { id: key, name: state.name, date: new Date().toISOString(), state: checked };
+          (!$('freeSaveCopy').checked && editingId) ||
+          'free' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        item = {
+          id: key,
+          name,
+          inLibrary: $('freeSaveLibrary').checked,
+          date: new Date().toISOString(),
+          state: checked,
+        };
       const i = list.findIndex((x) => x.id === key);
       if (i >= 0) list[i] = item;
       else list.unshift(item);
       repository.writeCollection(storageKeys.free, list);
       editingId = key;
+      state = checked;
+      $('freeSaveDialog').close();
+      render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 3, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 4, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
     });
+  };
   $('freeImport').onclick = () => $('freeImportFile').click();
   $('freeImportFile').onchange = async (e) => {
     const file = e.target.files[0];
@@ -744,6 +853,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       editingId = null;
       selected = null;
       target = null;
+      targets.clear();
       history.clear();
       render(true);
     } catch (err) {
@@ -814,6 +924,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       editingId = item.id;
       selected = null;
       target = null;
+      targets.clear();
       history.clear();
       show('free');
       render(true);

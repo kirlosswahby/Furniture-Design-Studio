@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.2.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.3.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.2.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.3.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -345,6 +345,7 @@
         <div class="nav">
           <button data-screen="home">⌂ الرئيسية</button
           ><button data-screen="library">▤ المكتبة</button>
+          <button id="freeSavedBtn">▣ المحفوظات</button>
           <h2>✥ المصمم الحر — ورشة التقسيم</h2>
           <span class="grow"></span><button id="freeUndo">↶ تراجع</button
           ><button id="freeRedo">↷ إعادة</button><button id="freeExportCsv">تصدير قطعيات CSV</button
@@ -434,12 +435,89 @@
                   <option value="">الوحدة كلها</option>
                 </select>
               </div>
+              <details>
+                <summary>إعدادات الظهر</summary>
+                <h2>الظهر</h2>
+                <label
+                  >التركيب<select id="freeBackMode">
+                    <option value="legacy" disabled>ظهر داخلي — التصميم الحالي القديم</option>
+                    <option value="overlay">على حواف العلبة من الخلف</option>
+                    <option value="groove">داخل مجرى</option>
+                    <option value="none">بدون ظهر</option>
+                  </select></label
+                >
+                <div class="two">
+                  <label
+                    >دخول الظهر في المجرى<input
+                      id="freeBackGroove"
+                      type="number"
+                      value="8"
+                      min="1" /></label
+                  ><label
+                    >ارتداد المجرى من الخلف<input
+                      id="freeBackSetback"
+                      type="number"
+                      value="10"
+                      min="0"
+                  /></label>
+                </div>
+                <p class="muted">
+                  العمق D للجسم؛ الظهر على الحواف يزيد العمق الإجمالي بسمك الظهر. داخل المجرى:
+                  الأرفف والقواطيع تقف أمام الظهر بخلوص 2 مم، والمجرى في إطار الجسم الخارجي. ارتداد
+                  المجرى محسوب من حافته الخلفية.
+                </p>
+                <button id="freeBackApply">معاينة الظهر</button>
+              </details>
+              <label
+                >ارتداد الأرفف والقواطيع عن مقدمة الجسم (مم)<input
+                  id="freeFrontRecess"
+                  type="number"
+                  min="0"
+                  value="0" /></label
+              ><button id="freeClearancesApply">تطبيق الارتداد وتلامس الظهر</button>
               <p id="freeScopeInfo" class="notice"></p>
               <div class="row">
                 <button id="freeResolve">معالجة التقاطعات</button
                 ><button id="freeFitDepth">ضبط العمق خلف الظهر</button>
               </div>
               <p class="muted">كل تغيير تجميع له معاينة؛ لا تتغير التصميمات القديمة بمجرد فتحها.</p>
+            </div>
+            <div class="card">
+              <h2>3. إضافة ألواح وتقسيمات</h2>
+              <div class="row">
+                <button data-free-add="sideL">جنب شمال</button
+                ><button data-free-add="sideR">جنب يمين</button
+                ><button data-free-add="top">سطح / رأس</button
+                ><button data-free-add="bottom">قاعدة</button
+                ><button data-free-add="shelf">رف</button
+                ><button data-free-add="divider">فاصل رأسي</button
+                ><button data-free-add="back">ظهر</button
+                ><button data-free-add="face">واجهة / ضلفة</button>
+              </div>
+              <div class="two" style="margin-top: 12px">
+                <div class="field">
+                  <label>عدد الأرفف المراد إضافتها</label
+                  ><input id="freeShelfCount" type="number" min="1" max="20" step="1" value="2" />
+                </div>
+                <div class="field">
+                  <label>عدد القواطيع الرأسية المراد إضافتها</label
+                  ><input id="freeDividerCount" type="number" min="1" max="20" step="1" value="2" />
+                </div>
+              </div>
+              <div class="row">
+                <button id="freeAddShelves" class="primary">＋ إضافة الأرفف بالعدد</button
+                ><button id="freeAddDividers" class="primary">＋ إضافة القواطيع بالعدد</button>
+              </div>
+              <p class="muted">
+                الإضافة تتوزع بالتساوي داخل النطاق المحدد؛ ومع وجود ألواح موازية في الوحدة كلها
+                نستخدم أكبر مسافة خالية. لو اخترت الوحدة كلها، هتتعالج تقاطعات الأرفف والقواطيع حسب
+                طريقة التجميع.
+              </p>
+              <hr class="divider" />
+              <div class="row">
+                <button id="freeDuplicate">نسخ المحدد</button
+                ><button id="freeRemove" style="color: #b42318">حذف المحدد</button>
+              </div>
             </div>
             <div class="card">
               <h2>إعدادات الخلية المختارة</h2>
@@ -555,77 +633,18 @@
                     value="10"
                 /></label>
               </div>
+              <label
+                ><input id="freeMulti" type="checkbox" style="width: auto" /> تحديد متعدد (أو Ctrl +
+                النقر)</label
+              >
+              <p id="freeSelectionInfo" class="notice"></p>
+              <div class="row">
+                <button id="freeShared">واجهة مشتركة للخلايا المحددة</button
+                ><button id="freeUnshare">فك الواجهة المشتركة</button>
+              </div>
               <button id="freeCellApply" class="primary">معاينة تجهيز الخلية</button>
             </div>
-            <div class="card">
-              <h2>الظهر</h2>
-              <label
-                >التركيب<select id="freeBackMode">
-                  <option value="legacy" disabled>ظهر داخلي — التصميم الحالي القديم</option>
-                  <option value="overlay">على حواف العلبة من الخلف</option>
-                  <option value="groove">داخل مجرى</option>
-                  <option value="none">بدون ظهر</option>
-                </select></label
-              >
-              <div class="two">
-                <label
-                  >دخول الظهر في المجرى<input
-                    id="freeBackGroove"
-                    type="number"
-                    value="8"
-                    min="1" /></label
-                ><label
-                  >ارتداد المجرى من الخلف<input
-                    id="freeBackSetback"
-                    type="number"
-                    value="10"
-                    min="0"
-                /></label>
-              </div>
-              <p class="muted">
-                العمق D للجسم؛ الظهر على الحواف يزيد العمق الإجمالي بسمك الظهر. داخل المجرى: الأرفف
-                والقواطيع تقف أمام الظهر بخلوص 2 مم، والمجرى في إطار الجسم الخارجي. ارتداد المجرى
-                محسوب من حافته الخلفية.
-              </p>
-              <button id="freeBackApply">معاينة الظهر</button>
-            </div>
-            <div class="card">
-              <h2>3. إضافة ألواح وتقسيمات</h2>
-              <div class="row">
-                <button data-free-add="sideL">جنب شمال</button
-                ><button data-free-add="sideR">جنب يمين</button
-                ><button data-free-add="top">سطح / رأس</button
-                ><button data-free-add="bottom">قاعدة</button
-                ><button data-free-add="shelf">رف</button
-                ><button data-free-add="divider">فاصل رأسي</button
-                ><button data-free-add="back">ظهر</button
-                ><button data-free-add="face">واجهة / ضلفة</button>
-              </div>
-              <div class="two" style="margin-top: 12px">
-                <div class="field">
-                  <label>عدد الأرفف المراد إضافتها</label
-                  ><input id="freeShelfCount" type="number" min="1" max="20" step="1" value="2" />
-                </div>
-                <div class="field">
-                  <label>عدد القواطيع الرأسية المراد إضافتها</label
-                  ><input id="freeDividerCount" type="number" min="1" max="20" step="1" value="2" />
-                </div>
-              </div>
-              <div class="row">
-                <button id="freeAddShelves" class="primary">＋ إضافة الأرفف بالعدد</button
-                ><button id="freeAddDividers" class="primary">＋ إضافة القواطيع بالعدد</button>
-              </div>
-              <p class="muted">
-                الإضافة تتوزع بالتساوي داخل النطاق المحدد؛ ومع وجود ألواح موازية في الوحدة كلها
-                نستخدم أكبر مسافة خالية. لو اخترت الوحدة كلها، هتتعالج تقاطعات الأرفف والقواطيع حسب
-                طريقة التجميع.
-              </p>
-              <hr class="divider" />
-              <div class="row">
-                <button id="freeDuplicate">نسخ المحدد</button
-                ><button id="freeRemove" style="color: #b42318">حذف المحدد</button>
-              </div>
-            </div>
+
             <div class="card">
               <h2>تحريك القطعة المحددة</h2>
               <div class="field">
@@ -637,12 +656,6 @@
                 Shift مع Ctrl للحركة 10 خطوات مرة واحدة. تحريك لوح مرتبط قد يغيّر مقاسات القطع
                 المتصلة به، وبيان التصنيع يتحدث معه.
               </p>
-              <div class="row">
-                <button data-free-move="left">← شمال</button
-                ><button data-free-move="up">↑ أعلى</button
-                ><button data-free-move="down">↓ أسفل</button
-                ><button data-free-move="right">→ يمين</button>
-              </div>
             </div>
             <div class="card">
               <h2>4. خصائص اللوح المحدد</h2>
@@ -1220,6 +1233,12 @@
               placeholder="مثال: دولاب غرفة النوم"
               style="margin: 8px 0 16px"
             />
+            <label
+              ><input type="checkbox" id="saveToLibrary" style="width: auto" /> إضافة إلى
+              المكتبة</label
+            ><label
+              ><input type="checkbox" id="saveAsCopy" style="width: auto" /> حفظ نسخة مستقلة</label
+            >
             <div class="row" style="justify-content: flex-end">
               <button type="button" id="cancelSave">إلغاء</button
               ><button type="submit" class="primary">حفظ التصميم</button>
@@ -1264,9 +1283,26 @@
           </div>
         </div>
       </div>
+      <dialog id="freeSaveDialog">
+        <form id="freeSaveForm">
+          <h2>حفظ التصميم</h2>
+          <label>اسم الوحدة<input id="freeSaveName" required maxlength="100" /></label
+          ><label
+            ><input type="checkbox" id="freeSaveLibrary" style="width: auto" /> إضافة إلى
+            المكتبة</label
+          ><label
+            ><input type="checkbox" id="freeSaveCopy" style="width: auto" /> حفظ نسخة مستقلة</label
+          >
+          <p id="freeSaveError" class="error"></p>
+          <div class="row">
+            <button type="button" id="freeSaveCancel">إلغاء</button
+            ><button type="submit" class="primary">حفظ</button>
+          </div>
+        </form>
+      </dialog>
     </main>
     <footer class="foot">
-      v1.2.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.3.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

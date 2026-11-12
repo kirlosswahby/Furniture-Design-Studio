@@ -1569,6 +1569,8 @@ function openSaveModal() {
   let modal = $('saveModal');
   $('saveName').value = savedName || tmpl(template)[2] + ' ' + model.W + 'mm';
   $('saveMessage').textContent = '';
+  $('saveToLibrary').checked = false;
+  $('saveAsCopy').checked = false;
   modal.hidden = false;
   modal.style.display = 'flex';
   $('saveName').focus();
@@ -1590,7 +1592,9 @@ $('saveForm').addEventListener('submit', (e) => {
   let name = $('saveName').value.trim();
   if (!name) return;
   let items = savedItems(),
-    id = savedId || 'u' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    id =
+      (!$('saveAsCopy').checked && savedId) ||
+      'u' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     entry = { id, name, date: new Date().toISOString(), data: snapshot() };
   let ix = items.findIndex((x) => x.id === id);
   if (ix >= 0) items[ix] = entry;
@@ -1599,6 +1603,15 @@ $('saveForm').addEventListener('submit', (e) => {
     writeSaved(items);
     let verify = savedItems().some((x) => x.id === id && x.name === name);
     if (!verify) throw Error('Storage unavailable');
+    if ($('saveToLibrary').checked) {
+      const list = customLibrary(),
+        key = 'saved-' + id,
+        item = { id: key, name, category, created: new Date().toISOString(), data: entry.data };
+      const i = list.findIndex((x) => x.id === key);
+      if (i >= 0) list[i] = item;
+      else list.unshift(item);
+      writeLibrary(list);
+    }
     savedId = id;
     savedName = name;
     sync();
@@ -1646,6 +1659,28 @@ function renderSaved() {
         )
         .join('')
     : '<p class="muted">لا توجد وحدات محفوظة في مساحة التخزين الخاصة بهذه الصفحة. لو حفظت من نسخة HTML مختلفة، اضغط «استيراد JSON» واختر الملف الذي نزل وقت الحفظ.</p>';
+  if (!items.length && freeSaved().length) $('savedItems').innerHTML = '';
+  $('savedItems').insertAdjacentHTML(
+    'beforeend',
+    freeSaved()
+      .map(
+        (f) =>
+          `<div class="saved-item"><div class="chip">تصميم حر محفوظ</div><h3>${escapeHtml(f.name)}</h3><button class="primary" data-saved-free="${escapeHtml(f.id)}">فتح واستكمال التعديل</button></div>`,
+      )
+      .join(''),
+  );
+  $('savedItems')
+    .querySelectorAll('[data-saved-free]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          try {
+            freeStudio.openSaved(freeSaved().find((f) => f.id === b.dataset.savedFree));
+          } catch (e) {
+            alert(e.message);
+          }
+        }),
+    );
   $('savedItems')
     .querySelectorAll('[data-open]')
     .forEach(
@@ -1777,9 +1812,9 @@ function renderLibrary() {
     );
   }
   if (filter === 'all' || filter === 'free')
-    for (let f of freeSaved()) {
+    for (let f of freeSaved().filter((f) => f.inLibrary !== false)) {
       if (search && !f.name.toLowerCase().includes(search)) continue;
-      html += `<div class="saved-item"><div class="chip">تصميماتي الحرة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الحر</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
+      html += `<div class="saved-item"><div class="chip">تصميماتي الحرة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الحر</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
     }
   $('libraryItems').innerHTML = html || '<p class="muted">لا توجد قوالب في هذا التصنيف بعد.</p>';
   $('libraryItems')
@@ -1793,6 +1828,21 @@ function renderLibrary() {
             freeStudio.openSaved(f);
           } catch (error) {
             alert('تعذر فتح التصميم: ' + error.message);
+          }
+        }),
+    );
+  $('libraryItems')
+    .querySelectorAll('[data-free-copy]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          try {
+            freeStudio.openSaved({
+              ...freeSaved().find((f) => f.id === b.dataset.freeCopy),
+              id: null,
+            });
+          } catch (e) {
+            alert(e.message);
           }
         }),
     );
@@ -1900,7 +1950,15 @@ $('addToLibrary').onclick = () => {
 $('exportLibrary').onclick = () =>
   download(
     'furniture-custom-library.json',
-    JSON.stringify({ libraryVersion: 1, templates: customLibrary() }, null, 2),
+    JSON.stringify(
+      {
+        libraryVersion: 2,
+        templates: customLibrary(),
+        freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
+      },
+      null,
+      2,
+    ),
     'application/json',
   );
 $('importLibrary').onclick = () => $('libraryFile').click();
@@ -1910,8 +1968,16 @@ $('libraryFile').onchange = async (e) => {
   try {
     const incoming = decodeLibraryBackup(await file.text());
     const list = customLibrary();
-    for (const item of incoming)
-      list.push({ ...item, id: 'tpl' + Date.now() + Math.random().toString(36).slice(2, 8) });
+    const free = freeSaved();
+    for (const item of incoming) {
+      const id =
+        (item.kind === 'free' ? 'free' : 'tpl') +
+        Date.now() +
+        Math.random().toString(36).slice(2, 8);
+      if (item.kind === 'free') free.push({ ...item, id });
+      else list.push({ ...item, id });
+    }
+    if (incoming.some((i) => i.kind === 'free')) repository.writeCollection(storageKeys.free, free);
     writeLibrary(list);
     renderLibrary();
     alert('تم استيراد ' + incoming.length + ' قالب.');

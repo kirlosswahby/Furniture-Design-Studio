@@ -15,6 +15,10 @@ const check = (name, condition) => {
 async function downloaded(p, button) {
   const ev = p.waitForEvent('download');
   await p.locator(button).click();
+  if (button === '#freeSave') {
+    await p.locator('#freeSaveLibrary').check();
+    await p.locator('#freeSaveForm button[type=submit]').click();
+  }
   const stream = await (await ev).createReadStream();
   let parts = [];
   for await (const b of stream) parts.push(b);
@@ -132,7 +136,7 @@ try {
   const last = s.layout.boards.at(-1);
   check('shelf linked to selected space', last.bounds.right !== '$right');
   const backup = JSON.parse((await downloaded(p, '#freeSave')).toString());
-  check('new layout backup version', backup.freeDesignerVersion === 3);
+  check('new layout backup version', backup.freeDesignerVersion === 4);
   check(
     'backup retains source boards and part ID map',
     backup.item.state.layout.boards.length === s.layout.boards.length &&

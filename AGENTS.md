@@ -46,6 +46,10 @@ Manufacturing output is production-critical: errors can waste material or produc
 - Preserve units, orientation conventions, precision, and tolerances during behavior-preserving refactoring. Distinguish numerical comparison tolerance, display rounding, and actual manufacturing clearance; document intentional changes rather than mechanically forcing them to one value.
 - When a basic assembly rule is ambiguous or a proposed change alters manufacturing intent, explain the reason, alternatives, and impact on dimensions, geometry, cutting, and existing projects before implementation. Obtain the owner's decision unless the current request already clearly authorizes that specific change.
 
+### Agreed free-designer behavior from v1.3.0
+
+New free designs place shelves/dividers against the inner back surface (zero rear gap). Their front recess is measured from the cabinet body front and is independent of door/drawer settings. Existing saved geometry keeps its previous convention until an explicit assembly update. Shared fronts may span adjacent rectangular cell groups while retaining internal boards; batch cell editing keeps cells independent and changes only touched fields. Keep these two operations distinct.
+
 ## Engineering autonomy and decision boundaries
 
 Proceed within the requested scope with routine fixes, compatible refactoring, UI/UX improvements, meaningful validation, tests, performance work, and justified tooling or dependency changes. Check offline packaging and commercial-license suitability when introducing dependencies. Do not introduce a new framework or dependency without a concrete benefit.

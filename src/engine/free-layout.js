@@ -1,4 +1,4 @@
-import { cellParts } from './free-cell.js';
+import { cellParts, combinedSpace } from './free-cell.js';
 import { clone } from '../domain/numbers.js';
 import { deriveFreePanel } from './free-geometry.js';
 
@@ -65,7 +65,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2].includes(l.version) ||
+    ![1, 2, 3].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -92,7 +92,11 @@ export function validateLayout(state) {
       )
         throw Error('بيانات الخلية غير صالحة.');
       cellIds.add(c.id);
-      spaceIds.add(c.space);
+      for (const id of c.spaces || [c.space]) {
+        if (typeof id !== 'string' || spaceIds.has(id)) throw Error('خلية مكررة في التجهيزات.');
+        spaceIds.add(id);
+      }
+      if (c.spaces && c.mode !== 'door') throw Error('الواجهة المشتركة للضلف فقط.');
       if (c.mount !== undefined && !['inset', 'overlay'].includes(c.mount))
         throw Error('تركيب الواجهة غير صالح.');
       if (c.bottomMode !== undefined && !['inside', 'under'].includes(c.bottomMode))
@@ -127,6 +131,12 @@ export function validateLayout(state) {
     )
       throw Error('إعدادات الظهر غير صالحة.');
   }
+  for (const k of ['rearClearance', 'frontRecess'])
+    if (
+      state[k] !== undefined &&
+      (!Number.isFinite(state[k]) || state[k] < 0 || state[k] >= state.D)
+    )
+      throw Error('خلوص جسم غير صالح.');
   const ids = new Set();
   for (const b of l.boards) {
     if (
@@ -176,7 +186,7 @@ function rawGeometry(state) {
   const back = anchored.filter(
       (p) => kind(p) === 'back' || (p.role === 'vertical' && p.material === 'back'),
     ),
-    depth = back.length ? Math.min(...back.map((p) => p.z)) - 2 : state.D;
+    depth = back.length ? Math.min(...back.map((p) => p.z)) - (state.rearClearance ?? 2) : state.D;
   function edge(ref, side) {
     if (Number.isFinite(ref)) return ref;
     if (ref === '$left') return outer.x;
@@ -242,8 +252,20 @@ function rawGeometry(state) {
     }
     if (!axes.concat(sizes).every((k) => Number.isFinite(p[k])) || p.w <= 0 || p.h <= 0 || p.d <= 0)
       throw Error('المساحة لا تسمح باللوح: ' + p.name);
-    if (state.backConfig && ['shelf', 'divider'].includes(kind(b)))
+    if (
+      state.frontRecess !== undefined &&
+      !b.depthOverride &&
+      ['shelf', 'divider'].includes(kind(b))
+    ) {
+      p.z = state.frontRecess;
+      p.d = depth - p.z;
+    }
+    if (
+      (state.backConfig || state.rearClearance !== undefined) &&
+      ['shelf', 'divider'].includes(kind(b))
+    )
       p.d = Math.min(p.d, depth - p.z);
+    if (p.d <= 0) throw Error('الارتداد الأمامي لا يترك عمقًا صالحًا: ' + p.name);
     cache.set(boardId, p);
     visiting.delete(boardId);
     return p;
@@ -322,7 +344,9 @@ export function resolveFreeLayout(input) {
   s.panels = panels;
   if (s.layout.cells?.length) {
     s.panels.push(...cellParts(s, freeSpaces(s, true)));
-    for (const p of s.panels.filter((p) => ['shelf', 'divider'].includes(p.layoutKind))) {
+    for (const p of s.panels.filter(
+      (p) => s.frontRecess === undefined && ['shelf', 'divider'].includes(p.layoutKind),
+    )) {
       let start = p.z;
       for (const f of s.panels.filter(
         (f) => f.layoutKind === 'cell' && f.meta?.role === 'face' && f.z >= 0,
@@ -560,7 +584,10 @@ export function editFreeBoard(input, partId, patch) {
       board.fit = 'manual';
       board.autoThickness = false;
     }
-    if ('z' in patch || 'd' in patch) board.autoDepth = false;
+    if ('z' in patch || 'd' in patch) {
+      board.autoDepth = false;
+      board.depthOverride = true;
+    }
   }
   if ((board.role === 'horizontal' && 'h' in patch) || (board.role === 'side' && 'w' in patch))
     board.customThickness = true;
@@ -658,7 +685,7 @@ export function fitInteriorDepths(input) {
     geometry = rawGeometry(s),
     back = geometry.boards.filter((p) => kind(p) === 'back');
   if (!back.length) throw Error('لا يوجد ظهر لضبط العمق عليه.');
-  const limit = Math.min(...back.map((p) => p.z)) - 2;
+  const limit = Math.min(...back.map((p) => p.z)) - (s.rearClearance ?? 2);
   for (const b of s.layout.boards)
     if (['shelf', 'divider'].includes(kind(b))) {
       const p = geometry.boards.find((p) => p.id === b.id);
@@ -724,7 +751,7 @@ export function independentShelves(input) {
 }
 export function configureCell(input, space, settings) {
   const s = enableLayout(input);
-  s.layout.version = 2;
+  s.layout.version = Math.max(s.layout.version, 2);
   s.layout.cells ||= [];
   const i = s.layout.cells.findIndex((c) => c.space === space);
   if (settings.mode === 'open') {
@@ -743,7 +770,7 @@ export function configureCell(input, space, settings) {
 }
 export function configureBack(input, settings) {
   const s = enableLayout(input);
-  s.layout.version = 2;
+  s.layout.version = Math.max(s.layout.version, 2);
   s.backConfig = { mode: 'overlay', groove: 8, setback: 10, ...settings };
   if (
     !['overlay', 'groove', 'none'].includes(s.backConfig.mode) ||
@@ -773,4 +800,41 @@ export function isGrooveJoint(state, a, b) {
   if (!back || !['sideL', 'sideR', 'top', 'bottom'].includes(other.layoutKind)) return false;
   const expected = deriveFreePanel(state, { anchor: 'back' });
   return ['x', 'y', 'z', 'w', 'h', 'd'].every((k) => Math.abs(back[k] - expected[k]) <= EPS);
+}
+
+export function setAssemblyClearances(input, frontRecess = 0) {
+  const s = enableLayout(input);
+  s.layout.version = 3;
+  s.rearClearance = 0;
+  s.frontRecess = frontRecess;
+  for (const b of s.layout.boards) delete b.depthOverride;
+  return resolveFreeLayout(s);
+}
+export function configureSharedFront(input, ids, settings) {
+  const s = enableLayout(input);
+  combinedSpace(freeSpaces(s), ids, s);
+  if (
+    s.layout.cells?.some(
+      (c) => c.spaces?.some((id) => ids.includes(id)) && !c.spaces.every((id) => ids.includes(id)),
+    )
+  )
+    throw Error('فك الواجهة المشتركة الحالية أولاً.');
+  s.layout.version = 3;
+  s.layout.cells = (s.layout.cells || []).filter(
+    (c) => !(c.spaces || [c.space]).some((id) => ids.includes(id)),
+  );
+  s.layout.cells.push({
+    id: 'C' + (s.layout.nextCellId || 1),
+    space: ids[0],
+    spaces: [...ids],
+    ...settings,
+    mode: 'door',
+  });
+  s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
+  return resolveFreeLayout(s);
+}
+export function removeSharedFront(input, ids) {
+  const s = enableLayout(input);
+  s.layout.cells = (s.layout.cells || []).filter((c) => !c.spaces?.some((id) => ids.includes(id)));
+  return resolveFreeLayout(s);
 }
