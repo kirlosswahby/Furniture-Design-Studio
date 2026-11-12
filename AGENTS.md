@@ -52,6 +52,8 @@ New free designs place shelves/dividers against the inner back surface (zero rea
 
 For new free-cell settings from v1.4.0, distinguish per-edge perimeter clearance from the total gap between fronts. Split a shared external-front gap once at the supporting board centre; inset fronts in separate openings still reveal the intervening board plus each opening clearance. Hardware display meshes and routed groove display geometry must never become wooden cut-list parts or silently introduce drilling operations.
 
+From v1.5.0, an outer free-design front owns stable support-bound region references independent of leaf subdivisions. Adding nested shelves/dividers must preserve that front; do not restore blanket rejection of equipped-cell subdivision. Keep real collision checks. Saved thumbnails must be generated with isolated render state and must not alter the active camera or design.
+
 ## Engineering autonomy and decision boundaries
 
 Proceed within the requested scope with routine fixes, compatible refactoring, UI/UX improvements, meaningful validation, tests, performance work, and justified tooling or dependency changes. Check offline packaging and commercial-license suitability when introducing dependencies. Do not introduce a new framework or dependency without a concrete benefit.

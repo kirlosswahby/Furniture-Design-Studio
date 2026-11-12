@@ -4,9 +4,10 @@ export function cellParts(state, spaces) {
   const output = [];
   for (const c of state.layout?.cells || []) {
     if (c.mode === 'open') continue;
-    const cell = c.spaces
-      ? combinedSpace(spaces, c.spaces, state)
-      : spaces.find((x) => x.id === c.space);
+    const cell =
+      !c.region && c.spaces
+        ? combinedSpace(spaces, c.spaces, state)
+        : spaces.find((x) => x.id === c.space);
     if (!cell) throw Error('الخلية المجهزة تغيرت؛ اجعلها مفتوحة قبل تغيير تقسيمها.');
     const T = state.T,
       doc = createTemplateDesign('base1'),
@@ -180,9 +181,10 @@ export function frontBounds(state, spaces, cell, cfg) {
       let common = between;
       for (const c of state.layout?.cells || []) {
         if (c.id === cfg.id || c.mount === 'inset' || c.mode === 'open') continue;
-        const other = c.spaces
-          ? combinedSpace(spaces, c.spaces, state)
-          : spaces.find((s) => s.id === c.space);
+        const other =
+          !c.region && c.spaces
+            ? combinedSpace(spaces, c.spaces, state)
+            : spaces.find((s) => s.id === c.space);
         if (!other) continue;
         const overlap =
           axis === 'x'

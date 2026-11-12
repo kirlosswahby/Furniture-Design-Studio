@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.4.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.5.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.4.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.5.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -572,7 +572,7 @@
                 /></label>
               </div>
               <details>
-                <summary>إعدادات تصنيع إضافية</summary>
+                <summary>إعدادات تصنيع إضافية للأدراج</summary>
                 <div class="two">
                   <label
                     >سمك الواجهة (مم)<input
@@ -681,6 +681,27 @@
                 الغاطس: 2 مم من كل جهة افتراضيًا. بين ضلفتين في الفتحة: 2 مم إجماليًا. عند وجود لوح
                 فاصل بين فتحتين غاطستين، يظهر سمك اللوح بالإضافة إلى خلوص كل فتحة. الإكسسوارات للعرض
                 دون تخريم تلقائي.
+              </p>
+              <div class="two">
+                <label
+                  >عدد الأرفف الجديدة<input
+                    id="freeCellShelfCount"
+                    type="number"
+                    min="1"
+                    max="20"
+                    value="1" /></label
+                ><label
+                  >ارتداد أرفف الخلية من مقدمة الجسم (مم)<input
+                    id="freeCellShelfRecess"
+                    type="number"
+                    min="0"
+                    value="0"
+                /></label>
+              </div>
+              <button id="freeCellShelvesApply">إضافة الأرفف داخل الخلية</button>
+              <p class="muted">
+                الضلفة الخارجية تبقى عند تقسيم الداخل. الرفوف الغاطسة خلفها تحتاج ارتدادًا يمنع
+                التداخل الفعلي.
               </p>
               <button id="freeCellApply" class="primary">معاينة تجهيز الخلية</button>
             </div>
@@ -1355,7 +1376,7 @@
       </dialog>
     </main>
     <footer class="foot">
-      v1.4.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.5.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

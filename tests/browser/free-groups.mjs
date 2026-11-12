@@ -191,6 +191,18 @@ try {
     ),
     'cabinet named save optionally adds editable library template',
   );
+  check(
+    await p.evaluate(() => {
+      const u = JSON.parse(localStorage.getItem('furnitureStudioV06')).find(
+          (x) => x.name === 'وحدة من القالب',
+        ),
+        l = JSON.parse(localStorage.getItem('furnitureStudioCustomLibraryV1')).find(
+          (x) => x.name === 'وحدة من القالب',
+        );
+      return u.thumbnail.startsWith('data:image/png;base64,') && l.thumbnail === u.thumbnail;
+    }),
+    'cabinet saved and library copies retain captured image',
+  );
   check(errors.length === 0, 'cabinet/library transitions have no JS errors');
   await p.screenshot({ path: path.join(root, 'work/free-groups.png'), fullPage: true });
   console.log('PASS', count, 'group and unified save browser checks');

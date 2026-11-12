@@ -31,7 +31,12 @@ export function displayScene(state, derive, view = {}) {
       ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
         ? subtractBox(p, back)
         : [p];
-    mesh.push(...pieces.map((q) => ({ ...q, owner: p, wood: true })));
+    mesh.push({
+      ...p,
+      owner: p,
+      wood: true,
+      ...(pieces.length > 1 ? { geometry: unionSurface(pieces) } : {}),
+    });
     const add = (kind, x, y, z, w, h, d, color = '#aeb9c4', fixed = false) =>
       mesh.push({ ...p, x, y, z, w, h, d, color, owner: p, hardware: kind, fixed, wood: false });
     if (view.hardware === false) continue;
@@ -101,6 +106,14 @@ export function displayScene(state, derive, view = {}) {
 }
 
 export function meshGeometry(p) {
+  if (p.geometry) {
+    const g = p.geometry,
+      o = p.owner || p;
+    return {
+      ...g,
+      points: g.points.map((q) => [q[0] + p.x - o.x, q[1] + p.y - o.y, q[2] + p.z - o.z]),
+    };
+  }
   const { x, y, z, w, h, d } = p;
   if (['knob', 'hinge-cup'].includes(p.hardware)) {
     const n = 16,
@@ -139,4 +152,72 @@ export function meshGeometry(p) {
       [0, 1, 5, 4],
     ],
   };
+}
+/** Exterior tiles with coplanar internal seams removed, including unequal slab edges. */
+export function unionSurface(boxes) {
+  const planes = new Map(),
+    points = [],
+    faces = [],
+    edgeMasks = [],
+    faceSides = [],
+    facePlanes = [];
+  for (const b of boxes) {
+    const lo = [b.x, b.y, b.z],
+      hi = [b.x + b.w, b.y + b.h, b.z + b.d];
+    for (let axis = 0; axis < 3; axis++)
+      for (const sign of [-1, 1]) {
+        const value = sign < 0 ? lo[axis] : hi[axis],
+          key = axis + ':' + value,
+          u = (axis + 1) % 3,
+          v = (axis + 2) % 3;
+        const plane = planes.get(key) || { axis, value, rects: [] };
+        plane.rects.push({ u0: lo[u], u1: hi[u], v0: lo[v], v1: hi[v], sign });
+        planes.set(key, plane);
+      }
+  }
+  for (const { axis, value, rects } of planes.values()) {
+    const us = [...new Set(rects.flatMap((r) => [r.u0, r.u1]))].sort((a, b) => a - b),
+      vs = [...new Set(rects.flatMap((r) => [r.v0, r.v1]))].sort((a, b) => a - b),
+      tiles = new Map();
+    for (let i = 0; i < us.length - 1; i++)
+      for (let j = 0; j < vs.length - 1; j++) {
+        const u = (us[i] + us[i + 1]) / 2,
+          v = (vs[j] + vs[j + 1]) / 2,
+          sign = rects
+            .filter((r) => u > r.u0 && u < r.u1 && v > r.v0 && v < r.v1)
+            .reduce((n, r) => n + r.sign, 0);
+        if (sign) tiles.set(i + ',' + j, Math.sign(sign));
+      }
+    for (const [key, sign] of tiles) {
+      const [i, j] = key.split(',').map(Number);
+      let corners = [
+        [us[i], vs[j]],
+        [us[i + 1], vs[j]],
+        [us[i + 1], vs[j + 1]],
+        [us[i], vs[j + 1]],
+      ];
+      if (sign < 0) corners.reverse();
+      const ids = corners.map(([u, v]) => {
+        const p = [];
+        p[axis] = value;
+        p[(axis + 1) % 3] = u;
+        p[(axis + 2) % 3] = v;
+        points.push(p);
+        return points.length - 1;
+      });
+      const mask = corners.map(([u, v], k) => {
+        const [U, V] = corners[(k + 1) % 4];
+        const neighbor =
+          u === U ? [u === us[i] ? i - 1 : i + 1, j] : [i, v === vs[j] ? j - 1 : j + 1];
+        return tiles.get(neighbor.join(',')) !== sign;
+      });
+      faces.push(ids);
+      edgeMasks.push(mask);
+      faceSides.push(
+        axis === 2 ? (sign < 0 ? 0 : 1) : axis === 0 ? (sign < 0 ? 2 : 3) : sign < 0 ? 5 : 4,
+      );
+      facePlanes.push(axis + ':' + value + ':' + sign);
+    }
+  }
+  return { points, faces, edgeMasks, faceSides, facePlanes };
 }

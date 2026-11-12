@@ -86,16 +86,36 @@ export function createFreeRenderer(bindings) {
           cc = vs[2],
           aa = vs[0];
         if ((b.x - aa.x) * (cc.y - aa.y) - (b.y - aa.y) * (cc.x - aa.x) <= 0) continue;
-        polys.push({ vs, depth: vs.reduce((s, z) => s + z.depth, 0) / 4, id: p.id, idx, p });
+        polys.push({
+          vs,
+          depth: vs.reduce((s, z) => s + z.depth, 0) / 4,
+          id: p.id,
+          idx: mesh.faceSides?.[idx] ?? idx,
+          plane: mesh.facePlanes?.[idx],
+          p,
+          edgeMask: mesh.edgeMasks?.[idx],
+        });
       }
     }
     polys.sort((p, q) => q.depth - p.depth);
-    for (let f of polys) {
+    const groups = new Map();
+    for (const f of polys) {
+      const key = f.plane ? f.id + ':' + f.plane : Symbol();
+      const g = groups.get(key) || { ...f, tiles: [] };
+      g.tiles.push(f);
+      groups.set(key, g);
+    }
+    const surfaces = [...groups.values()]
+      .map((g) => ({ ...g, depth: g.tiles.reduce((n, f) => n + f.depth, 0) / g.tiles.length }))
+      .sort((a, b) => b.depth - a.depth);
+    for (let f of surfaces) {
       let vs = f.vs;
       freeCtx.beginPath();
-      freeCtx.moveTo(vs[0].x, vs[0].y);
-      for (let i = 1; i < vs.length; i++) freeCtx.lineTo(vs[i].x, vs[i].y);
-      freeCtx.closePath();
+      for (const t of f.tiles) {
+        freeCtx.moveTo(t.vs[0].x, t.vs[0].y);
+        for (let i = 1; i < t.vs.length; i++) freeCtx.lineTo(t.vs[i].x, t.vs[i].y);
+        freeCtx.closePath();
+      }
       freeCtx.fillStyle =
         f.p.color ||
         (invalidIds.includes(f.id)
@@ -118,8 +138,17 @@ export function createFreeRenderer(bindings) {
         f.id === freeSelected || (selectedSource && f.p.sourceId === selectedSource);
       freeCtx.strokeStyle = highlighted ? '#2563eb' : f.p.hardware ? '#526170' : '#826744';
       freeCtx.lineWidth = highlighted ? 3 : 1;
+      freeCtx.beginPath();
+      for (const t of f.tiles) {
+        const vs = t.vs;
+        for (let k = 0; k < vs.length; k++)
+          if (!t.edgeMask || t.edgeMask[k]) {
+            freeCtx.moveTo(vs[k].x, vs[k].y);
+            freeCtx.lineTo(vs[(k + 1) % vs.length].x, vs[(k + 1) % vs.length].y);
+          }
+      }
       freeCtx.stroke();
-      freeProjected.push(f);
+      freeProjected.push(...f.tiles);
     }
     if (showNames) {
       freeCtx.font = '11px Arial';

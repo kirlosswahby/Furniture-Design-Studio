@@ -65,7 +65,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2, 3, 4].includes(l.version) ||
+    ![1, 2, 3, 4, 5].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -95,6 +95,11 @@ export function validateLayout(state) {
       for (const id of c.spaces || [c.space]) {
         if (typeof id !== 'string' || spaceIds.has(id)) throw Error('خلية مكررة في التجهيزات.');
         spaceIds.add(id);
+      }
+      if (c.region) {
+        for (const key of ['left', 'right', 'bottom', 'top'])
+          if (typeof c.region[key] !== 'string' && !Number.isFinite(c.region[key]))
+            throw Error('حدود الواجهة الخارجية غير صالحة.');
       }
       if (c.spaces && c.mode !== 'door') throw Error('الواجهة المشتركة للضلف فقط.');
       if (c.mount !== undefined && !['inset', 'overlay', 'full-overlay'].includes(c.mount))
@@ -163,6 +168,11 @@ export function validateLayout(state) {
       axes.concat(sizes).some((k) => !Number.isFinite(b[k]))
     )
       throw Error('بيانات لوح مرتبط غير صالحة.');
+    if (
+      b.cellRecess !== undefined &&
+      (!Number.isFinite(b.cellRecess) || b.cellRecess < 0 || b.cellRecess >= state.D)
+    )
+      throw Error('ارتداد رف خلية غير صالح.');
     ids.add(b.id);
     if (b.bounds)
       for (const key of Object.keys(frame)) {
@@ -267,11 +277,11 @@ function rawGeometry(state) {
     if (!axes.concat(sizes).every((k) => Number.isFinite(p[k])) || p.w <= 0 || p.h <= 0 || p.d <= 0)
       throw Error('المساحة لا تسمح باللوح: ' + p.name);
     if (
-      state.frontRecess !== undefined &&
+      (b.cellRecess !== undefined || state.frontRecess !== undefined) &&
       !b.depthOverride &&
       ['shelf', 'divider'].includes(kind(b))
     ) {
-      p.z = state.frontRecess;
+      p.z = b.cellRecess ?? state.frontRecess;
       p.d = depth - p.z;
     }
     if (
@@ -357,9 +367,32 @@ export function resolveFreeLayout(input) {
     throw Error('أكواد القطع الناتجة متكررة.');
   s.panels = panels;
   if (s.layout.cells?.length) {
-    s.panels.push(...cellParts(s, freeSpaces(s, true)));
+    const areas = freeSpaces(s, true);
+    for (const c of s.layout.cells) {
+      if (!c.region) continue;
+      const x = geometry.edge(c.region.left, 'left'),
+        y = geometry.edge(c.region.bottom, 'bottom'),
+        X = geometry.edge(c.region.right, 'right'),
+        Y = geometry.edge(c.region.top, 'top');
+      if (X <= x || Y <= y) throw Error('حدود واجهة خارجية غير صالحة.');
+      const i = areas.findIndex((a) => a.id === c.space);
+      if (i >= 0) areas.splice(i, 1);
+      areas.push({
+        id: c.space,
+        number: c.regionLabel ?? (c.spaces ? 'مشتركة' : 'خارجية'),
+        x,
+        y,
+        w: X - x,
+        h: Y - y,
+        bounds: c.region,
+      });
+    }
+    s.panels.push(...cellParts(s, areas));
     for (const p of s.panels.filter(
-      (p) => s.frontRecess === undefined && ['shelf', 'divider'].includes(p.layoutKind),
+      (p) =>
+        s.frontRecess === undefined &&
+        p.cellRecess === undefined &&
+        ['shelf', 'divider'].includes(p.layoutKind),
     )) {
       let start = p.z;
       for (const f of s.panels.filter(
@@ -481,7 +514,9 @@ export function addSpaceBoards(input, spaceId, type, count = 1) {
   if (!['shelf', 'divider'].includes(type) || !Number.isInteger(count) || count < 1 || count > 20)
     throw Error('عدد القطع يجب أن يكون من 1 إلى 20.');
   const s = enableLayout(input),
-    spaces = freeSpaces(s),
+    spaces = freeSpaces(s).concat(
+      freeRegions(s).filter((r) => !freeSpaces(s).some((c) => c.id === r.id)),
+    ),
     space = spaceId
       ? spaces.find((c) => c.id === spaceId)
       : (() => {
@@ -489,6 +524,7 @@ export function addSpaceBoards(input, spaceId, type, count = 1) {
           return { x: r.x, y: r.y, w: r.endX - r.x, h: r.endY - r.y, bounds: { ...frame } };
         })();
   if (!space) throw Error('اختر فراغاً صالحاً أولاً.');
+  captureRegions(s, spaces);
   if (!spaceId) {
     const isShelf = type === 'shelf',
       axis = isShelf ? 'y' : 'x',
@@ -770,7 +806,7 @@ export function configureCell(input, space, settings) {
     settings.clearanceVersion === 2 ||
     ['handle', 'handleSize', 'handlePosition'].some((k) => k in settings)
   )
-    s.layout.version = 4;
+    s.layout.version = Math.max(s.layout.version, 4);
   s.layout.cells ||= [];
   const i = s.layout.cells.findIndex((c) => c.space === space);
   if (settings.mode === 'open') {
@@ -785,6 +821,7 @@ export function configureCell(input, space, settings) {
       s.layout.cells.push(c);
     } else s.layout.cells[i] = c;
   }
+  captureRegions(s, freeSpaces(input));
   return resolveFreeLayout(s);
 }
 export function configureBack(input, settings) {
@@ -850,10 +887,55 @@ export function configureSharedFront(input, ids, settings) {
     mode: 'door',
   });
   s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
+  captureRegions(s, freeSpaces(input));
   return resolveFreeLayout(s);
 }
 export function removeSharedFront(input, ids) {
   const s = enableLayout(input);
   s.layout.cells = (s.layout.cells || []).filter((c) => !c.spaces?.some((id) => ids.includes(id)));
   return resolveFreeLayout(s);
+}
+
+function captureRegions(s, spaces) {
+  for (const c of s.layout.cells || []) {
+    if (c.region) {
+      s.layout.version = Math.max(s.layout.version, 5);
+      continue;
+    }
+    const members = (c.spaces || [c.space]).map((id) => spaces.find((a) => a.id === id));
+    if (members.some((x) => !x)) continue;
+    const lo = (k) => members.reduce((a, b) => (a[k] < b[k] ? a : b)),
+      hi = (k, size) => members.reduce((a, b) => (a[k] + a[size] > b[k] + b[size] ? a : b));
+    c.regionLabel = members.map((c) => c.number).join('+');
+    c.region = {
+      left: lo('x').bounds.left,
+      right: hi('x', 'w').bounds.right,
+      bottom: lo('y').bounds.bottom,
+      top: hi('y', 'h').bounds.top,
+    };
+    s.layout.version = 5;
+  }
+}
+export function addCellShelves(input, space, count, recess) {
+  if (!Number.isFinite(recess) || recess < 0 || recess >= input.D)
+    throw Error('ارتداد الرف غير صالح.');
+  let s = addSpaceBoards(input, space, 'shelf', count);
+  const before = new Set((input.layout?.boards || input.panels).map((p) => p.id));
+  for (const b of s.layout.boards)
+    if (!before.has(b.id) && b.layoutKind === 'shelf') b.cellRecess = recess;
+  s.layout.version = 5;
+  return resolveFreeLayout(s);
+}
+
+export function freeRegions(input) {
+  const raw = rawGeometry(input);
+  return (input.layout?.cells || [])
+    .filter((c) => c.region)
+    .map((c) => {
+      const x = raw.edge(c.region.left, 'left'),
+        y = raw.edge(c.region.bottom, 'bottom'),
+        X = raw.edge(c.region.right, 'right'),
+        Y = raw.edge(c.region.top, 'top');
+      return { id: c.space, x, y, w: X - x, h: Y - y, bounds: c.region, number: 'واجهة خارجية' };
+    });
 }

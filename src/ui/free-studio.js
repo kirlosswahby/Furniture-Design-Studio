@@ -1,3 +1,4 @@
+import { captureThumbnail } from '../rendering/thumbnails.js';
 import { createFreeRenderer } from '../rendering/free-designer.js';
 import { escapeHtml } from '../rendering/html.js';
 import {
@@ -14,6 +15,7 @@ import {
   resolveFreeLayout,
   changeAssembly,
   freeSpaces,
+  freeRegions,
   logicalBoards,
   selectedBoard,
   editFreeBoard,
@@ -25,6 +27,7 @@ import {
   isGrooveJoint,
   independentShelves,
   configureCell,
+  addCellShelves,
   configureSharedFront,
   removeSharedFront,
   setAssemblyClearances,
@@ -201,7 +204,10 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           !isGrooveJoint(state, calc.parts[i], calc.parts[j])
         )
           invalidIds.push(calc.parts[i].id, calc.parts[j].id);
-    const spaces = freeSpaces(state);
+    const leafSpaces = freeSpaces(state),
+      spaces = leafSpaces.concat(
+        freeRegions(state).filter((r) => !leafSpaces.some((c) => c.id === r.id)),
+      );
     if (target && !spaces.some((c) => c.id === target)) target = null;
     targets = new Set([...targets].filter((id) => spaces.some((c) => c.id === id)));
     if (target && !targets.size) targets.add(target);
@@ -388,6 +394,19 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       el.onchange = () => dirtyFields.add(key);
     }
   }
+  $('freeCellShelvesApply').onclick = () =>
+    action(() => {
+      if (!target) throw Error('حدد خلية أولاً.');
+      let next = state;
+      for (const id of targets.size ? [...targets] : [target])
+        next = addCellShelves(
+          next,
+          id,
+          Number($('freeCellShelfCount').value),
+          Number($('freeCellShelfRecess').value),
+        );
+      propose(next, 'إضافة أرفف داخل الخلية مع الحفاظ على الواجهة الخارجية');
+    });
   $('freeCellApply').onclick = () =>
     action(() => {
       if (!target) throw Error('اختار خلية من المسقط أولاً.');
@@ -419,7 +438,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
       for (const id of ids) {
-        if (next.layout?.cells?.some((c) => c.spaces?.includes(id)))
+        if (next.layout?.cells?.some((c) => c.spaces?.includes(id) && c.space !== id))
           throw Error('فك الواجهة المشتركة أولاً لتعديل الخلايا بشكل مستقل.');
         const old = next.layout?.cells?.find((c) => c.space === id);
         const useNew =
@@ -867,6 +886,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
           inLibrary: $('freeSaveLibrary').checked,
           date: new Date().toISOString(),
           state: checked,
+          thumbnail: captureThumbnail(checked, 'free'),
         };
       const i = list.findIndex((x) => x.id === key);
       if (i >= 0) list[i] = item;
@@ -878,7 +898,7 @@ export function createFreeStudio({ element: $, show, repository, download }) {
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 5, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 6, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');

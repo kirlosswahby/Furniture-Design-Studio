@@ -894,3 +894,19 @@ th:has(.name-filter-panel) {
 #free .free-tool-group {
   max-width: 100%;
 }
+
+.design-thumbnail {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  background: #f3f5f7;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.thumbnail-empty {
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+  color: #7d93ab;
+}

@@ -1,3 +1,4 @@
+import { captureThumbnail, thumbnailMarkup } from '../rendering/thumbnails.js';
 import { createFreeStudio } from './free-studio.js';
 import { createTemplateDesign } from '../application/templates.js';
 import { projectSerial, unitSerial, orderSerial } from '../application/codes.js';
@@ -1595,7 +1596,13 @@ $('saveForm').addEventListener('submit', (e) => {
     id =
       (!$('saveAsCopy').checked && savedId) ||
       'u' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-    entry = { id, name, date: new Date().toISOString(), data: snapshot() };
+    entry = {
+      id,
+      name,
+      date: new Date().toISOString(),
+      data: snapshot(),
+      thumbnail: captureThumbnail(snapshot(), 'cabinet'),
+    };
   let ix = items.findIndex((x) => x.id === id);
   if (ix >= 0) items[ix] = entry;
   else items.unshift(entry);
@@ -1606,7 +1613,14 @@ $('saveForm').addEventListener('submit', (e) => {
     if ($('saveToLibrary').checked) {
       const list = customLibrary(),
         key = 'saved-' + id,
-        item = { id: key, name, category, created: new Date().toISOString(), data: entry.data };
+        item = {
+          id: key,
+          name,
+          category,
+          created: new Date().toISOString(),
+          data: entry.data,
+          thumbnail: entry.thumbnail,
+        };
       const i = list.findIndex((x) => x.id === key);
       if (i >= 0) list[i] = item;
       else list.unshift(item);
@@ -1655,7 +1669,7 @@ function renderSaved() {
     ? items
         .map(
           (x) =>
-            `<div class="saved-item"><h3>${escapeHtml(x.name)}</h3><p class="muted">${escapeHtml(tmpl(x.data.template)[2])} · ${escapeHtml(String(x.data.model.W))} × ${escapeHtml(String(x.data.model.H))} mm</p><div class="row"><button data-open="${escapeHtml(x.id)}" class="primary">فتح</button><button data-del="${escapeHtml(x.id)}">حذف</button></div></div>`,
+            `<div class="saved-item">${thumbnailMarkup(x.thumbnail)}<h3>${escapeHtml(x.name)}</h3><p class="muted">${escapeHtml(tmpl(x.data.template)[2])} · ${escapeHtml(String(x.data.model.W))} × ${escapeHtml(String(x.data.model.H))} mm</p><div class="row"><button data-open="${escapeHtml(x.id)}" class="primary">فتح</button><button data-del="${escapeHtml(x.id)}">حذف</button></div></div>`,
         )
         .join('')
     : '<p class="muted">لا توجد وحدات محفوظة في مساحة التخزين الخاصة بهذه الصفحة. لو حفظت من نسخة HTML مختلفة، اضغط «استيراد JSON» واختر الملف الذي نزل وقت الحفظ.</p>';
@@ -1665,7 +1679,7 @@ function renderSaved() {
     freeSaved()
       .map(
         (f) =>
-          `<div class="saved-item"><div class="chip">تصميم حر محفوظ</div><h3>${escapeHtml(f.name)}</h3><button class="primary" data-saved-free="${escapeHtml(f.id)}">فتح واستكمال التعديل</button></div>`,
+          `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">تصميم حر محفوظ</div><h3>${escapeHtml(f.name)}</h3><button class="primary" data-saved-free="${escapeHtml(f.id)}">فتح واستكمال التعديل</button></div>`,
       )
       .join(''),
   );
@@ -1780,8 +1794,8 @@ function libraryThumb(id, custom) {
   }
   return `<div class="unit-thumb" aria-hidden="true"><svg viewBox="0 0 180 125" preserveAspectRatio="xMidYMid meet">${art}</svg></div>`;
 }
-function libraryCard(name, subtitle, category, id, custom) {
-  return `<div class="saved-item">${libraryThumb(id, custom)}<div class="chip">${escapeHtml(category)}</div><h3 style="margin-top:10px">${escapeHtml(name)}</h3><p class="muted">${escapeHtml(subtitle)}</p><div class="row"><button class="primary" data-use-template="${escapeHtml(id)}" data-custom="${custom ? '1' : '0'}">استخدام في تصميم جديد</button>${custom ? `<button data-copy-template="${escapeHtml(id)}">نسخ</button><button data-rename-template="${escapeHtml(id)}">تسمية</button><button data-delete-template="${escapeHtml(id)}">حذف القالب</button>` : ''}</div></div>`;
+function libraryCard(name, subtitle, category, id, custom, thumbnail) {
+  return `<div class="saved-item">${thumbnail ? thumbnailMarkup(thumbnail) : libraryThumb(id, custom)}<div class="chip">${escapeHtml(category)}</div><h3 style="margin-top:10px">${escapeHtml(name)}</h3><p class="muted">${escapeHtml(subtitle)}</p><div class="row"><button class="primary" data-use-template="${escapeHtml(id)}" data-custom="${custom ? '1' : '0'}">استخدام في تصميم جديد</button>${custom ? `<button data-copy-template="${escapeHtml(id)}">نسخ</button><button data-rename-template="${escapeHtml(id)}">تسمية</button><button data-delete-template="${escapeHtml(id)}">حذف القالب</button>` : ''}</div></div>`;
 }
 function renderLibrary() {
   let filter = $('libraryCategory').value,
@@ -1809,12 +1823,13 @@ function renderLibrary() {
       (cats[item.category] || 'قوالبي الخاصة') + ' · قالب مخصص',
       item.id,
       true,
+      item.thumbnail,
     );
   }
   if (filter === 'all' || filter === 'free')
     for (let f of freeSaved().filter((f) => f.inLibrary !== false)) {
       if (search && !f.name.toLowerCase().includes(search)) continue;
-      html += `<div class="saved-item"><div class="chip">تصميماتي الحرة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الحر</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
+      html += `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">تصميماتي الحرة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الحر</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
     }
   $('libraryItems').innerHTML = html || '<p class="muted">لا توجد قوالب في هذا التصنيف بعد.</p>';
   $('libraryItems')
@@ -1932,6 +1947,7 @@ $('addToLibrary').onclick = () => {
       category,
       created: new Date().toISOString(),
       data: snapshot(),
+      thumbnail: captureThumbnail(snapshot(), 'cabinet'),
     };
   list.unshift(item);
   try {
