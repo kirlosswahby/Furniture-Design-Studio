@@ -93,7 +93,11 @@ try {
     'snapshot does not change active camera/open/ghost/selection',
   );
   await p.locator('#freeSavedBtn').click();
-  await p.locator('#savedItems img.design-thumbnail').first().waitFor();
+  await p.locator('#savedItems img.design-thumbnail').first().scrollIntoViewIfNeeded();
+  await p
+    .locator('#savedItems img.design-thumbnail')
+    .first()
+    .evaluate((image) => image.decode());
   check(
     await p
       .locator('#savedItems img.design-thumbnail')
