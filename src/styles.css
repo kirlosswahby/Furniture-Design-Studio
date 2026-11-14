@@ -943,3 +943,7 @@ th:has(.name-filter-panel) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+[hidden] {
+  display: none !important;
+}

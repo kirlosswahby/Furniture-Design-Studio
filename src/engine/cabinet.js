@@ -237,9 +237,11 @@ export function createCalculationContext(input) {
     if (m.hasBack === 'yes' && m.back === 'groove') {
       if (m.groove <= 0 || m.groove >= m.T || m.setback + m.B >= m.D - 10)
         throw Error('عمق مجرى الظهر أو ارتداده أو السمك غير صالح.');
-      if (!m.hasTop || m.openTop || !m.hasBottom || !m.hasLeft || !m.hasRight)
-        throw Error('الظهر داخل مجرى يحتاج رأساً وقاعدة وجانبين كاملين، بدون رأس شرائح.');
+      if (!m.hasTop || !m.hasBottom || !m.hasLeft || !m.hasRight)
+        throw Error('الظهر داخل مجرى يحتاج قاعدة وجانبين ورأسًا أو شرائح ربط مناسبة.');
     }
+    if (m.back === 'groove' && m.hasBack === 'yes' && m.openTop && m.setback + m.B >= m.rail)
+      throw Error('عرض الشريحة الخلفية لا يكفي لاحتواء مجرى الظهر.');
     if (m.shelfRecess >= m.D - 45) throw Error('ارتداد الأرفف أكبر من العمق المتاح.');
     if (!Number.isInteger(+m.backSections) || m.backSections < 1 || m.backSections > 4)
       throw Error('عدد أجزاء الظهر 1 إلى 4.');

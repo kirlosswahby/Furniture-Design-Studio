@@ -1,3 +1,4 @@
+import { receivesBackGroove } from './free-geometry.js';
 import { validateDesignData } from '../domain/design.js';
 import { calculateFreeDesign, validateFreeData } from './free-designer.js';
 import { collectProjectUnitCuts } from './cabinet.js';
@@ -57,8 +58,7 @@ export function collectWorkspaceCuts(project, unit) {
               ]
             : []),
           ...(Object.values(p.edges || {}).some(Boolean) ? ['لصق شريط الحواف حسب المخطط'] : []),
-          ...(s.backConfig?.mode === 'groove' &&
-          ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
+          ...(receivesBackGroove(s, p)
             ? [`مجرى ظهر بعرض ${s.B} وعمق ${s.backConfig.groove} مم`]
             : []),
         ]),

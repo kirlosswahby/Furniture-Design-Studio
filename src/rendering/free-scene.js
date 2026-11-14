@@ -32,7 +32,7 @@ export function displayScene(state, derive, view = {}) {
       (state.backConfig?.mode === 'groove' ||
         state.sourceDocument?.model.back === 'groove' ||
         state.bodyConfig?.back === 'groove') &&
-      ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
+      ['sideL', 'sideR', 'top', 'bottom', 'rail'].includes(p.layoutKind)
         ? backs.reduce((parts, b) => parts.flatMap((q) => subtractBox(q, b)), [p])
         : [p];
     mesh.push({

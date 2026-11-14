@@ -34,3 +34,21 @@ export function deriveFreePanel(state, p) {
   }
   return q;
 }
+
+/** Only members physically intersecting the grooved back receive machining instructions. */
+export function receivesBackGroove(state, p) {
+  return (
+    state.backConfig?.mode === 'groove' &&
+    ['sideL', 'sideR', 'top', 'bottom', 'rail'].includes(p.layoutKind) &&
+    state.panels.some(
+      (b) =>
+        b.layoutKind === 'back' &&
+        ['x', 'y', 'z'].every(
+          (a, i) =>
+            Math.min(p[a] + p[['w', 'h', 'd'][i]], b[a] + b[['w', 'h', 'd'][i]]) -
+              Math.max(p[a], b[a]) >
+            0.01,
+        ),
+    )
+  );
+}

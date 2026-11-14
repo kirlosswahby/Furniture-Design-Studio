@@ -2,6 +2,7 @@ import { prepareGenerated, isGeneratedJoint, frameKinds } from './generated-cabi
 import { validatePartSettings } from '../domain/part-settings.js';
 import { createTemplateDesign } from '../domain/template-design.js';
 import { cellParts, combinedSpace } from './free-cell.js';
+import { automaticEdges } from './free-edges.js';
 import { clone } from '../domain/numbers.js';
 import { deriveFreePanel } from './free-geometry.js';
 
@@ -68,7 +69,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2, 3, 4, 5, 6].includes(l.version) ||
+    ![1, 2, 3, 4, 5, 6, 7].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -209,7 +210,12 @@ function rawGeometry(state, prepared = false) {
     x: sides.left ? sides.left.x + sides.left.w : 0,
     endX: sides.right ? sides.right.x : state.W,
     y: sides.bottom ? sides.bottom.y + sides.bottom.h : 0,
-    endY: sides.top ? sides.top.y : state.H,
+    endY: sides.top
+      ? sides.top.y
+      : Math.min(
+          state.H,
+          ...anchored.filter((p) => kind(p) === 'rail' && p.y >= state.H / 2).map((p) => p.y),
+        ),
   };
   const back = anchored.filter(
       (p) => kind(p) === 'back' || (p.role === 'vertical' && p.material === 'back'),
@@ -250,7 +256,12 @@ function rawGeometry(state, prepared = false) {
           edge(b.bounds.bottom, 'bottom') +
           (p.role === 'side' && isInternal(b.bounds.bottom) ? gap : 0),
         endY =
-          edge(b.bounds.top, 'top') - (p.role === 'side' && isInternal(b.bounds.top) ? gap : 0);
+          edge(b.bounds.top, 'top') -
+          (p.role === 'side' &&
+          (isInternal(b.bounds.top) ||
+            (b.bounds.top === '$top' && !sides.top && anchored.some((q) => kind(q) === 'rail')))
+            ? gap
+            : 0);
       const t = b.autoThickness ? state.T : p.role === 'horizontal' ? p.h : p.w;
       const length = p.role === 'horizontal' ? endY - y : endX - x;
       let offset =
@@ -274,7 +285,7 @@ function rawGeometry(state, prepared = false) {
       }
       p.fit = 'manual';
     }
-    if (b.autoDepth && !b.templatePart) {
+    if (b.autoDepth && b.binding !== 'fixed' && !b.templatePart) {
       p.z = b.frontRecess || 0;
       p.d = depth - p.z;
     }
@@ -282,6 +293,7 @@ function rawGeometry(state, prepared = false) {
       throw Error('المساحة لا تسمح باللوح: ' + p.name);
     if (
       !b.templatePart &&
+      b.binding !== 'fixed' &&
       (b.cellRecess !== undefined || state.frontRecess !== undefined) &&
       !b.depthOverride &&
       ['shelf', 'divider'].includes(kind(b))
@@ -291,6 +303,7 @@ function rawGeometry(state, prepared = false) {
     }
     if (
       !b.templatePart &&
+      b.binding !== 'fixed' &&
       (state.backConfig || state.rearClearance !== undefined) &&
       ['shelf', 'divider'].includes(kind(b))
     )
@@ -308,6 +321,7 @@ export function logicalBoards(state) {
 export function resolveFreeLayout(input) {
   const s = prepareGenerated(input);
   if (!s.layout) return s;
+  if (s.autoEdgeVersion === 1) s.layout.version = Math.max(7, s.layout.version);
   validateLayout(s);
   const geometry = rawGeometry(s, true),
     vertical = s.layout.policy === 'divider-continuous',
@@ -419,7 +433,11 @@ export function resolveFreeLayout(input) {
       if (p.d <= 0) throw Error('الواجهة لا تترك عمقاً كافياً للأجزاء الداخلية.');
     }
   }
-  for (const p of s.panels) Object.assign(p, s.partSettings?.[p.id] || {});
+  if (s.autoEdgeVersion === 1) for (const p of s.panels) p.edges = automaticEdges(s, p);
+  for (const p of s.panels) {
+    const settings = s.partSettings?.[p.id] || {};
+    Object.assign(p, { ...settings, edges: { ...p.edges, ...settings.edges } });
+  }
   return s;
 }
 export function freeSpaces(input, resolved = false) {
@@ -596,6 +614,7 @@ export function addSpaceBoards(input, spaceId, type, count = 1) {
       fit: 'manual',
       anchor: null,
       layoutKind: type,
+      binding: 'linked',
       autoThickness: true,
       autoDepth: true,
       bounds: { ...space.bounds },
@@ -687,7 +706,13 @@ export function editFreeBoard(input, partId, patch) {
     board.materialName = null;
     if (board.templatePart) board.userSettings.materialName = null;
   }
-  if ('edges' in patch) board.edges = { ...patch.edges };
+  if ('edges' in patch) {
+    board.edges = { ...patch.edges };
+    if (s.autoEdgeVersion === 1) {
+      s.partSettings ??= {};
+      s.partSettings[partId] = { ...s.partSettings[partId], edges: { ...patch.edges } };
+    }
+  }
   return resolveFreeLayout(s);
 }
 export function removeFreeBoard(input, partId) {
@@ -847,6 +872,34 @@ export function configureCell(input, space, settings) {
   )
     s.layout.version = Math.max(s.layout.version, 4);
   s.layout.cells ||= [];
+  const area = freeSpaces(s)
+    .concat(freeRegions(s))
+    .find((c) => c.id === space);
+  if (!area) throw Error('اختر خلية صالحة.');
+  const sourceFaces = s.panels.filter(
+    (p) =>
+      p.templatePart &&
+      p.meta?.role === 'face' &&
+      Math.min(p.x + p.w, area.x + area.w) - Math.max(p.x, area.x) > 0.1 &&
+      Math.min(p.y + p.h, area.y + area.h) - Math.max(p.y, area.y) > 0.1,
+  );
+  for (const face of sourceFaces) {
+    if (
+      face.x < area.x - s.T - 0.1 ||
+      face.x + face.w > area.x + area.w + s.T + 0.1 ||
+      face.y < area.y - s.T - 0.1 ||
+      face.y + face.h > area.y + area.h + s.T + 0.1
+    )
+      throw Error('الواجهة تغطي أكثر من خلية؛ اختر المساحة خلف الواجهة كاملة أولاً.');
+    s.generatedDeleted = [
+      ...new Set([
+        ...(s.generatedDeleted || []),
+        ...s.panels
+          .filter((p) => p.id === face.id || p.motionGroup === face.motionGroup)
+          .map((p) => p.id),
+      ]),
+    ];
+  }
   const i = s.layout.cells.findIndex((c) => c.space === space);
   if (settings.mode === 'open') {
     if (i >= 0) s.layout.cells.splice(i, 1);
@@ -855,12 +908,13 @@ export function configureCell(input, space, settings) {
       ...(i >= 0 ? s.layout.cells[i] : { id: 'C' + (s.layout.nextCellId || 1), space }),
       ...settings,
     };
+    if (c.mode !== 'door') delete c.spaces;
     if (i < 0) {
       s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
       s.layout.cells.push(c);
     } else s.layout.cells[i] = c;
   }
-  captureRegions(s, freeSpaces(input));
+  captureRegions(s, freeSpaces(input).concat(freeRegions(input)));
   return resolveFreeLayout(s);
 }
 export function configureBack(input, settings) {
@@ -975,7 +1029,7 @@ export function addCellShelves(input, space, count, recess) {
 
 export function freeRegions(input) {
   const raw = rawGeometry(input);
-  return (input.layout?.cells || [])
+  const regions = (input.layout?.cells || [])
     .filter((c) => c.region)
     .map((c) => {
       const x = raw.edge(c.region.left, 'left'),
@@ -984,6 +1038,44 @@ export function freeRegions(input) {
         Y = raw.edge(c.region.top, 'top');
       return { id: c.space, x, y, w: X - x, h: Y - y, bounds: c.region, number: 'واجهة خارجية' };
     });
+  const groups = new Map();
+  for (const p of input.panels.filter((p) => p.templatePart && p.meta?.role === 'face')) {
+    const key = p.meta.bay ?? p.id;
+    const list = groups.get(key) || [];
+    list.push(p);
+    groups.set(key, list);
+  }
+  const leaves = freeSpaces(input);
+  for (const [key, faces] of groups) {
+    const members = leaves.filter((c) =>
+      faces.some(
+        (p) =>
+          Math.min(c.x + c.w, p.x + p.w) - Math.max(c.x, p.x) > 0.1 &&
+          Math.min(c.y + c.h, p.y + p.h) - Math.max(c.y, p.y) > 0.1,
+      ),
+    );
+    if (!members.length) continue;
+    const left = members.reduce((a, b) => (a.x < b.x ? a : b)),
+      right = members.reduce((a, b) => (a.x + a.w > b.x + b.w ? a : b)),
+      bottom = members.reduce((a, b) => (a.y < b.y ? a : b)),
+      top = members.reduce((a, b) => (a.y + a.h > b.y + b.h ? a : b));
+    regions.push({
+      id: 'SOURCE_' + key,
+      number: 'خلف واجهة القالب ' + key,
+      sourceFaces: faces.map((p) => p.id),
+      x: left.x,
+      y: bottom.y,
+      w: right.x + right.w - left.x,
+      h: top.y + top.h - bottom.y,
+      bounds: {
+        left: left.bounds.left,
+        right: right.bounds.right,
+        bottom: bottom.bounds.bottom,
+        top: top.bounds.top,
+      },
+    });
+  }
+  return regions;
 }
 
 export function fromCabinetDocument(document, name = 'وحدة من قالب') {
@@ -1036,7 +1128,11 @@ export function setPartSettings(input, id, patch) {
   if (!s.panels.some((p) => p.id === id)) throw Error('القطعة غير موجودة.');
   s.partSettings ??= {};
   validatePartSettings(patch);
-  s.partSettings[id] = { ...s.partSettings[id], ...clone(patch) };
+  s.partSettings[id] = {
+    ...s.partSettings[id],
+    ...clone(patch),
+    ...(patch.edges ? { edges: { ...s.partSettings[id]?.edges, ...patch.edges } } : {}),
+  };
   s.layout.version = 6;
   return resolveFreeLayout(s);
 }

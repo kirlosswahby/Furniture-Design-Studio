@@ -262,7 +262,7 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === 7 &&
+    saved.freeDesignerVersion === 8 &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',

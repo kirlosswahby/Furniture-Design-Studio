@@ -43,7 +43,10 @@ export function mountWorkspaceTools({
     act(() => {
       const t = templates.find((t) => t[1] === $('workspaceCatalog').value);
       preview(
-        fromCabinetDocument(createTemplateDesign(t[1]), t[2]),
+        resolveFreeLayout({
+          ...fromCabinetDocument(createTemplateDesign(t[1]), t[2]),
+          autoEdgeVersion: 1,
+        }),
         'تحميل القالب المرتبط بمحركه الأصلي',
       );
     });

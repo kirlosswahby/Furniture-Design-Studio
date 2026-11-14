@@ -1897,7 +1897,7 @@ function renderLibrary() {
             }
           } else {
             const id = b.dataset.useTemplate;
-            freeStudio.openTemplate(createTemplateDesign(id), tmpl(id)[2]);
+            freeStudio.openTemplate(createTemplateDesign(id), tmpl(id)[2], null, true);
           }
         }),
     );

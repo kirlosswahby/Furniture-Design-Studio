@@ -1,3 +1,5 @@
+import { receivesBackGroove } from '../engine/free-geometry.js';
+import { mountContextControls } from './context-controls.js';
 import { captureThumbnail } from '../rendering/thumbnails.js';
 import { mountWorkspaceTools } from './workspace-tools.js';
 import { drawSideSection } from '../rendering/free-sections.js';
@@ -12,6 +14,7 @@ import {
 } from '../engine/free-designer.js';
 import {
   newFreeDesign,
+  setPartSettings,
   fromCabinetDocument,
   configureBody,
   createFreeCabinet,
@@ -53,7 +56,7 @@ export function createFreeStudio({
   onProject,
   onSaveProject,
 }) {
-  let state = setAssemblyClearances(newFreeDesign(), 0),
+  let state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0),
     selected = null,
     target = null,
     targets = new Set(),
@@ -122,6 +125,11 @@ export function createFreeStudio({
       `قبل: ${info.before} قطع · بعد: ${info.after} قطع تصنيع · ${info.splitSources} ألواح مقسّمة. الخلوص عند كل جهة من القاطع: ${next.layout?.gap || 0} مم.`;
     $('freePlanRows').innerHTML =
       info.changed
+        .concat(
+          state.panels
+            .filter((p) => !next.panels.some((q) => q.id === p.id))
+            .map((p) => ({ ...p, name: 'سيُحذف: ' + p.name })),
+        )
         .map(
           (p) =>
             `<tr><td>${escapeHtml(p.id)}</td><td>${escapeHtml(p.name)}</td><td dir="ltr">${[p.w, p.h, p.d].map(freeRound).join(' × ')}</td></tr>`,
@@ -347,6 +355,7 @@ export function createFreeStudio({
     $('freeStatus').className = 'notice';
     drawFront(state, $('freeFrontPlan'), target);
     tools.render();
+    contextControls.render();
     drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
       selected = id;
       render();
@@ -373,8 +382,24 @@ export function createFreeStudio({
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
-    const configs = selectedIds.map((id) =>
-      state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)),
+    const configs = selectedIds.map(
+      (id) =>
+        state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)) ||
+        (() => {
+          const r = freeRegions(state).find((r) => r.id === id);
+          const face = state.panels.find((p) => r?.sourceFaces?.includes(p.id));
+          const m = state.sourceDocument?.model;
+          return face
+            ? {
+                mode: face.meta.drawer !== undefined ? 'drawer' : 'door',
+                mount: m?.mount === 'overlay' ? 'full-overlay' : 'inset',
+                doors: Math.min(2, r.sourceFaces.length),
+                drawers: r.sourceFaces.length,
+                gap: m?.G,
+                thickness: m?.FT,
+              }
+            : null;
+        })(),
     );
     $('freeSelectionInfo').textContent =
       `${selectedIds.length} خلايا محددة؛ التعديل يخص الحقول التي تغيّرها فقط. الواجهة المشتركة إجراء منفصل.`;
@@ -415,7 +440,10 @@ export function createFreeStudio({
       }
       el.value = mixed ? (el.tagName === 'SELECT' ? '__mixed__' : '') : (values[0] ?? def);
       el.placeholder = mixed ? 'متعددة' : el.placeholder;
-      el.onchange = () => dirtyFields.add(key);
+      el.onchange = () => {
+        dirtyFields.add(key);
+        contextControls.visibility();
+      };
     }
   }
   $('freeCellShelvesApply').onclick = () =>
@@ -464,13 +492,28 @@ export function createFreeStudio({
       for (const id of ids) {
         if (next.layout?.cells?.some((c) => c.spaces?.includes(id) && c.space !== id))
           throw Error('فك الواجهة المشتركة أولاً لتعديل الخلايا بشكل مستقل.');
-        const old = next.layout?.cells?.find((c) => c.space === id);
+        const region = freeRegions(next).find((r) => r.id === id);
+        const sourceFace = next.panels.find((p) => region?.sourceFaces?.includes(p.id));
+        const m = next.sourceDocument?.model;
+        const old =
+          next.layout?.cells?.find((c) => c.space === id) ||
+          (sourceFace
+            ? {
+                mode: sourceFace.meta.drawer !== undefined ? 'drawer' : 'door',
+                mount: m.mount === 'overlay' ? 'full-overlay' : 'inset',
+                gap: m.G,
+                thickness: m.FT,
+                doors: Math.min(2, region.sourceFaces.length),
+                drawers: region.sourceFaces.length,
+              }
+            : null);
         const useNew =
           old?.clearanceVersion === 2 ||
           !old ||
           ['mount', 'gap', 'betweenGap', 'mode'].some((k) => dirtyFields.has(k));
         next = configureCell(next, id, {
           mode: old?.mode || 'open',
+          ...(sourceFace ? old : {}),
           ...patch,
           ...(useNew
             ? {
@@ -480,7 +523,7 @@ export function createFreeStudio({
             : {}),
         });
       }
-      propose(next, 'تطبيق الإعدادات على الخلايا المحددة');
+      propose(next, 'استبدال تجهيز الخلية: راجع القطع المحذوفة والمضافة قبل الاعتماد');
     });
   $('freeShared').onclick = () =>
     action(() =>
@@ -619,7 +662,7 @@ export function createFreeStudio({
       propose(next, 'معاينة التكوين الجاهز');
     });
   function readSettings() {
-    const values = { name: $('freeName').value.trim() || 'تصميم حر' };
+    const values = { name: $('freeName').value.trim() || 'تصميم حر', autoEdgeVersion: 1 };
     for (const k of ['W', 'H', 'D', 'T', 'B', 'E']) values[k] = Number($('free' + k).value);
     return values;
   }
@@ -635,7 +678,7 @@ export function createFreeStudio({
       if (calculateFreeDesign(next).issues.length)
         throw Error(calculateFreeDesign(next).issues.join(' | '));
       history.clear();
-      state = next;
+      state = resolveFreeLayout({ ...next, autoEdgeVersion: 1 });
       selected = null;
       target = null;
       targets.clear();
@@ -646,7 +689,7 @@ export function createFreeStudio({
   $('freeBlank').onclick = () => {
     if (state.panels.length && !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً.')) return;
     history.clear();
-    state = setAssemblyClearances(newFreeDesign(), 0);
+    state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
     selected = null;
     target = null;
     targets.clear();
@@ -924,7 +967,7 @@ export function createFreeStudio({
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 7, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 8, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
@@ -988,8 +1031,7 @@ export function createFreeStudio({
           Number(!!e.top) + Number(!!e.bottom),
           Number(!!e.left) + Number(!!e.right),
           p.sourceId || p.id,
-          state.backConfig?.mode === 'groove' &&
-          ['sideL', 'sideR', 'top', 'bottom'].includes(p.layoutKind)
+          receivesBackGroove(state, p)
             ? `مجرى ظهر: عرض ${state.B} مم؛ عمق ${state.backConfig.groove} مم؛ الحافة الخلفية للمجرى تبعد ${state.backConfig.setback} مم عن مؤخرة الجسم`
             : '',
           p.excludeFromCut ? 'لا' : 'نعم',
@@ -1013,6 +1055,30 @@ export function createFreeStudio({
       exportingAll = false;
     }
   }
+  const contextControls = mountContextControls({
+    element: $,
+    read: snapshot,
+    selected: () => selected,
+    target: () => target,
+    selectSpace(id) {
+      target = id;
+      targets = new Set([id]);
+      render();
+    },
+    autoEdges() {
+      action(() =>
+        propose(
+          resolveFreeLayout({ ...state, autoEdgeVersion: 1 }),
+          'اقتراح الحواف المكشوفة مع حفظ اختياراتك اليدوية',
+        ),
+      );
+    },
+    setEdges(edges) {
+      action(() =>
+        propose(setPartSettings(state, selected, { edges }), 'مراجعة شريط الحواف', false),
+      );
+    },
+  });
   const tools = mountWorkspaceTools({
     element: $,
     repository,
@@ -1049,7 +1115,7 @@ export function createFreeStudio({
     add,
     startNew() {
       if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
-      state = setAssemblyClearances(newFreeDesign(), 0);
+      state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
       editingId = null;
       projectLink = null;
       selected = null;
@@ -1059,8 +1125,10 @@ export function createFreeStudio({
       show('free');
       render(true);
     },
-    openTemplate(document, name, identity = null) {
-      state = fromCabinetDocument(document, name);
+    openTemplate(document, name, identity = null, fresh = false) {
+      state = fresh
+        ? resolveFreeLayout({ ...fromCabinetDocument(document, name), autoEdgeVersion: 1 })
+        : fromCabinetDocument(document, name);
       editingId = null;
       projectLink = identity;
       selected = null;

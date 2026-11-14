@@ -87,7 +87,7 @@ try {
     'perimeter edit preserves independent untouched internal gap',
   );
   await p.locator('#freeViewUndo').click();
-  await p.locator('summary').filter({ hasText: 'إعدادات الظهر' }).click();
+  await p.locator('#freeBackMode').evaluate((e) => (e.closest('details').open = true));
   await p.locator('#freeBackMode').selectOption('groove');
   await p.locator('#freeBackApply').click();
   await apply();
@@ -112,7 +112,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 7 && backup.item.state.layout.version === 5,
+    backup.freeDesignerVersion === 8 && backup.item.state.layout.version === 7,
     'new clearance contract versioned',
   );
   await p.locator('#freeImportFile').setInputFiles({

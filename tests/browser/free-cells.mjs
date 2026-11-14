@@ -117,7 +117,7 @@ try {
     check(id + ' preserves manufacturing state', JSON.stringify(await read()) === before);
     await p.locator('#' + id).click();
   }
-  await p.locator('summary').filter({ hasText: 'إعدادات الظهر' }).click();
+  await p.locator('#freeBackMode').evaluate((e) => (e.closest('details').open = true));
   await p.locator('#freeBackMode').selectOption('groove');
   await p.locator('#freeBackGroove').fill('8');
   await p.locator('#freeBackSetback').fill('10');
@@ -138,8 +138,8 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === 7 &&
-      backup.item.state.layout.version === 5 &&
+    backup.freeDesignerVersion === 8 &&
+      backup.item.state.layout.version === 7 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',
   );
