@@ -39,7 +39,7 @@ try {
   await p
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-  await p.locator('#freeBtn').click();
+  await p.locator('#newBtn').click();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const confirm = async () => {
@@ -155,7 +155,7 @@ try {
   assert.deepEqual(await read(), backup.item.state);
   check('JSON exact round trip', true);
   await p.reload();
-  await p.locator('#freeBtn').click();
+  await p.locator('#newBtn').click();
   check('no unhandled JavaScript errors', errors.length === 0);
   await p.locator('#freeImportFile').setInputFiles({
     name: 'cells.json',

@@ -1,3 +1,6 @@
+import { cellConfigurations } from '../engine/cell-configuration.js';
+import { workspaceDraft } from '../storage/workspace-draft.js';
+import { mountDesignExperience } from './design-experience.js';
 import { workspaceOperations } from '../engine/workspace.js';
 import { editPieceDepth, redistributeShelves, equipLeaf } from '../engine/interior-workflow.js';
 import { mountWorkspaceSections } from './workspace-sections.js';
@@ -61,6 +64,7 @@ export function createFreeStudio({
 }) {
   let state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0),
     selected = null,
+    pieceIds = new Set(),
     target = null,
     targets = new Set(),
     dirtyFields = new Set(),
@@ -93,6 +97,7 @@ export function createFreeStudio({
         view,
         freeCamera: camera,
         freeSelected: selected,
+        selectedIds: [...pieceIds],
         invalidIds,
         showNames,
         selectedSource: source()?.id,
@@ -288,8 +293,12 @@ export function createFreeStudio({
       .querySelectorAll('[data-free-part]')
       .forEach(
         (el) =>
-          (el.onclick = () => {
-            selected = el.dataset.freePart;
+          (el.onclick = (event) => {
+            const id = el.dataset.freePart;
+            if (event.ctrlKey || event.metaKey) {
+              pieceIds.has(id) ? pieceIds.delete(id) : pieceIds.add(id);
+            } else pieceIds = new Set([id]);
+            selected = id;
             const p = state.panels.find((p) => p.id === selected);
             if (p?.cellSpace) {
               target = p.cellSpace;
@@ -367,6 +376,8 @@ export function createFreeStudio({
     tools.render();
     contextControls.render();
     sections?.render();
+    experience?.render();
+    persistDraft();
     drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
       selected = id;
       render();
@@ -394,25 +405,7 @@ export function createFreeStudio({
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
-    const configs = selectedIds.map(
-      (id) =>
-        state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)) ||
-        (() => {
-          const r = freeRegions(state).find((r) => r.id === id);
-          const face = state.panels.find((p) => r?.sourceFaces?.includes(p.id));
-          const m = state.sourceDocument?.model;
-          return face
-            ? {
-                mode: face.meta.drawer !== undefined ? 'drawer' : 'door',
-                mount: m?.mount === 'overlay' ? 'full-overlay' : 'inset',
-                doors: Math.min(2, r.sourceFaces.length),
-                drawers: r.sourceFaces.length,
-                gap: m?.G,
-                thickness: m?.FT,
-              }
-            : null;
-        })(),
-    );
+    const configs = selectedIds.flatMap((id) => cellConfigurations(state, id));
     $('freeSelectionInfo').textContent =
       `${selectedIds.length} خلايا محددة؛ التعديل يخص الحقول التي تغيّرها فقط. الواجهة المشتركة إجراء منفصل.`;
     for (const [id, key, def] of [
@@ -505,25 +498,16 @@ export function createFreeStudio({
         const region = freeRegions(next).find((r) => r.id === id);
         const sourceFace = next.panels.find((p) => region?.sourceFaces?.includes(p.id));
         const m = next.sourceDocument?.model;
-        const old =
-          next.layout?.cells?.find((c) => c.space === id) ||
-          (sourceFace
-            ? {
-                mode: sourceFace.meta.drawer !== undefined ? 'drawer' : 'door',
-                mount: m.mount === 'overlay' ? 'full-overlay' : 'inset',
-                gap: m.G,
-                thickness: m.FT,
-                doors: Math.min(2, region.sourceFaces.length),
-                drawers: region.sourceFaces.length,
-              }
-            : null);
+        const old = cellConfigurations(next, id)[0];
         const useNew =
           old?.clearanceVersion === 2 ||
           !old ||
           ['mount', 'gap', 'betweenGap', 'mode'].some((k) => dirtyFields.has(k));
-        next = equipLeaf(next, id, {
+        const effective = cellConfigurations(next, id)[0];
+        const destination = !dirtyFields.has('mode') ? effective?.ownerId || id : id;
+        next = equipLeaf(next, destination, {
           mode: old?.mode || 'open',
-          ...(sourceFace ? old : {}),
+          ...(sourceFace || effective?.ownerId?.startsWith('SOURCE_') ? old : {}),
           ...patch,
           ...(useNew
             ? {
@@ -688,6 +672,7 @@ export function createFreeStudio({
       if (calculateFreeDesign(next).issues.length)
         throw Error(calculateFreeDesign(next).issues.join(' | '));
       history.clear();
+      pieceIds.clear();
       state = resolveFreeLayout({ ...next, autoEdgeVersion: 1 });
       selected = null;
       target = null;
@@ -699,6 +684,7 @@ export function createFreeStudio({
   $('freeBlank').onclick = () => {
     if (state.panels.length && !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً.')) return;
     history.clear();
+    pieceIds.clear();
     state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
     selected = null;
     target = null;
@@ -913,7 +899,11 @@ export function createFreeStudio({
           if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
         }
         if (hit) {
-          selected = projected[i].id;
+          const id = projected[i].id;
+          if (e.ctrlKey || e.metaKey) {
+            pieceIds.has(id) ? pieceIds.delete(id) : pieceIds.add(id);
+          } else pieceIds = new Set([id]);
+          selected = id;
           const p = state.panels.find((p) => p.id === selected);
           if (p?.cellSpace) {
             target = p.cellSpace;
@@ -944,6 +934,8 @@ export function createFreeStudio({
     $('freeSaveName').value = state.name;
     const old = repository.readCollection(storageKeys.free).find((x) => x.id === editingId);
     $('freeSaveLibrary').checked = old?.inLibrary ?? false;
+    $('freeSaveCategory').value = old?.category || state.sourceDocument?.category || 'custom';
+    $('freeSaveCategory').closest('label').hidden = !$('freeSaveLibrary').checked;
     $('freeSaveCopy').checked = false;
     $('freeSaveError').textContent = '';
     $('freeSaveDialog').showModal();
@@ -966,6 +958,7 @@ export function createFreeStudio({
           id: key,
           name,
           inLibrary: $('freeSaveLibrary').checked,
+          category: $('freeSaveCategory').value,
           date: new Date().toISOString(),
           state: checked,
           thumbnail: captureThumbnail(checked, 'free'),
@@ -983,6 +976,7 @@ export function createFreeStudio({
         JSON.stringify({ freeDesignerVersion: 9, item }, null, 2),
         'application/json',
       );
+      window.dispatchEvent(new Event('fds-unit-saved'));
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
     });
   };
@@ -1000,6 +994,7 @@ export function createFreeStudio({
       target = null;
       targets.clear();
       history.clear();
+      pieceIds.clear();
       render(true);
     } catch (err) {
       alert('فشل الاستيراد: ' + err.message);
@@ -1068,7 +1063,46 @@ export function createFreeStudio({
       exportingAll = false;
     }
   }
-  let sections;
+  let sections, experience;
+  const draft = workspaceDraft(repository);
+  function persistDraft() {
+    try {
+      draft.write({
+        state: snapshot(),
+        editingId,
+        projectLink,
+        camera,
+        view: {
+          ...view,
+          hiddenIds: [...(view.hiddenIds || [])],
+          openedIds: [...(view.openedIds || [])],
+        },
+      });
+      if ($('draftStatus')) $('draftStatus').textContent = 'المسودة محفوظة تلقائيًا';
+      return true;
+    } catch (e) {
+      if ($('draftStatus')) $('draftStatus').textContent = 'تعذر حفظ المسودة: ' + e.message;
+      return false;
+    }
+  }
+  try {
+    const d = draft.read();
+    if (d) {
+      state = d.state;
+      editingId = d.editingId || null;
+      projectLink = d.projectLink || null;
+      if (d.camera) Object.assign(camera, d.camera);
+      if (d.view)
+        Object.assign(view, d.view, {
+          hiddenIds: new Set(d.view.hiddenIds || []),
+          openedIds: new Set(d.view.openedIds || []),
+        });
+    }
+  } catch (e) {
+    alert('تعذر استعادة المسودة: ' + e.message);
+  }
+  window.addEventListener('pagehide', persistDraft);
+
   const contextControls = mountContextControls({
     element: $,
     read: snapshot,
@@ -1131,6 +1165,30 @@ export function createFreeStudio({
         ),
       ),
   });
+  experience = mountDesignExperience({
+    element: $,
+    repository,
+    read: snapshot,
+    selected: () => selected,
+    ids: () => [...pieceIds].filter((id) => state.panels.some((p) => p.id === id)),
+    propose,
+    view,
+    redraw: () => {
+      projected = renderer.draw();
+      persistDraft();
+    },
+  });
+  window.addEventListener('fds-confirm-new', () => {
+    state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
+    editingId = null;
+    projectLink = null;
+    selected = null;
+    pieceIds.clear();
+    target = null;
+    targets.clear();
+    history.clear();
+    render(true);
+  });
   $('freeBtn').onclick = () => {
     show('free');
     render(true);
@@ -1138,6 +1196,11 @@ export function createFreeStudio({
   return {
     render,
     add,
+    resume() {
+      show('free');
+      render(true);
+    },
+    flushDraft: persistDraft,
     startNew() {
       if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
       state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
@@ -1147,6 +1210,7 @@ export function createFreeStudio({
       target = null;
       targets.clear();
       history.clear();
+      pieceIds.clear();
       show('free');
       render(true);
     },
@@ -1160,6 +1224,7 @@ export function createFreeStudio({
       target = null;
       targets.clear();
       history.clear();
+      pieceIds.clear();
       show('free');
       render(true);
     },
@@ -1178,6 +1243,7 @@ export function createFreeStudio({
       target = null;
       targets.clear();
       history.clear();
+      pieceIds.clear();
       show('free');
       render(true);
     },

@@ -59,6 +59,7 @@ const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
 let cabinetRenderer;
 let activeWorkspace = 'cabinet';
+let saveWorkspaceDraft = () => true;
 
 let openedIds = new Set(),
   showAccessories = true,
@@ -89,6 +90,8 @@ let model = clone(defaults),
 const storageKey = 'furnitureStudioV06';
 
 function show(s) {
+  if (s !== 'free' && activeWorkspace === 'free' && !saveWorkspaceDraft())
+    alert('تعذر حفظ المسودة تلقائيًا؛ صدّر JSON قبل إغلاق الصفحة.');
   if (s === 'free') activeWorkspace = 'free';
   if (s === 'editor') activeWorkspace = 'cabinet';
   ['home', 'saved', 'library', 'projects', 'factory', 'editor', 'free'].forEach(
@@ -210,7 +213,7 @@ function organizeSettings() {
 organizeSettings();
 $('projectsBtn').onclick = () => show('projects');
 $('factoryBtn').onclick = () => show('factory');
-$('newBtn').onclick = () => freeStudio.startNew();
+$('newBtn').onclick = () => freeStudio.resume();
 $('savedBtn').onclick = () => show('saved');
 $('libraryBtn').onclick = () => show('library');
 function templateChoices() {
@@ -1834,11 +1837,14 @@ function renderLibrary() {
       item.thumbnail,
     );
   }
-  if (filter === 'all' || filter === 'free')
-    for (let f of freeSaved().filter((f) => f.inLibrary !== false)) {
-      if (search && !f.name.toLowerCase().includes(search)) continue;
-      html += `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">تصميماتي الحرة والمُوحّدة</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الموحّد</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
-    }
+  for (let f of freeSaved().filter(
+    (f) =>
+      f.inLibrary !== false &&
+      (filter === 'all' || filter === 'free' || (f.category || 'custom') === filter),
+  )) {
+    if (search && !f.name.toLowerCase().includes(search)) continue;
+    html += `<div class="saved-item">${thumbnailMarkup(f.thumbnail)}<div class="chip">${escapeHtml(cats[f.category] || 'وحدات خاصة')} · تصميماتي</div><h3 style="margin-top:12px">${escapeHtml(f.name)}</h3><p class="muted">${f.state.W} × ${f.state.H} × ${f.state.D} مم · ${f.state.panels.length} قطع</p><div class="row"><button class="primary" data-free-open="${escapeHtml(f.id)}">فتح في المصمم الموحّد</button><button data-free-copy="${escapeHtml(f.id)}">استخدام نسخة جديدة</button><button data-free-delete="${escapeHtml(f.id)}">حذف</button></div></div>`;
+  }
   $('libraryItems').innerHTML = html || '<p class="muted">لا توجد قوالب في هذا التصنيف بعد.</p>';
   $('libraryItems')
     .querySelectorAll('[data-free-open]')
@@ -3241,6 +3247,7 @@ const freeStudio = createFreeStudio({
     if (p) addCurrentToProject(p.id);
   },
 });
+saveWorkspaceDraft = freeStudio.flushDraft;
 function freeRender() {
   freeStudio.render();
 }

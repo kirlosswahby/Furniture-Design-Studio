@@ -10,6 +10,7 @@ export function createFreeRenderer(bindings) {
       freeState,
       freeCamera,
       freeSelected,
+      selectedIds = [],
       invalidIds = [],
       showNames = false,
       selectedSource = null,
@@ -148,7 +149,9 @@ export function createFreeRenderer(bindings) {
       freeCtx.fill();
       freeCtx.restore();
       const highlighted =
-        f.id === freeSelected || (selectedSource && f.p.sourceId === selectedSource);
+        selectedIds.includes(f.id) ||
+        f.id === freeSelected ||
+        (selectedSource && f.p.sourceId === selectedSource);
       freeCtx.strokeStyle = highlighted ? '#2563eb' : f.p.hardware ? '#526170' : '#826744';
       freeCtx.lineWidth = highlighted ? 3 : 1;
       freeCtx.beginPath();

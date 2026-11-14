@@ -993,3 +993,30 @@ th:has(.name-filter-panel) {
     align-self: start;
   }
 }
+body.design-fullscreen {
+  overflow: hidden;
+}
+body.design-fullscreen #workspace3DCard {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  margin: 0;
+  border-radius: 0;
+  background: #f8fafc;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+body.design-fullscreen #workspace3DCard #freeCanvas {
+  height: calc(100vh - 230px);
+  min-height: 180px;
+  flex: 1;
+}
+#pieceEdgeDialog {
+  max-width: 95vw;
+}
+#contextEdges g:focus,
+#pieceEdgeLarge g:focus {
+  outline: none;
+  filter: drop-shadow(0 0 2px #2563eb);
+}

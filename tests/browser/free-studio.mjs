@@ -40,7 +40,7 @@ try {
   await p
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-  await p.locator('#freeBtn').click();
+  await p.locator('#newBtn').click();
   await p.locator('#freeIndependent').uncheck();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState),
@@ -287,7 +287,7 @@ try {
   check('no unhandled JavaScript errors', errors.length === 0);
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await mobile.goto(server.url + '/work/test.html');
-  await mobile.locator('#freeBtn').click();
+  await mobile.locator('#newBtn').click();
   check(
     'mobile page has no horizontal overflow',
     await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
