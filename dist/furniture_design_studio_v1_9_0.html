@@ -6286,17 +6286,17 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     dialog.id = "pieceEdgeDialog", dialog.innerHTML = '<h2>شريط حواف القطعة</h2><svg id="pieceEdgeLarge" style="width:min(750px,85vw)"></svg><p id="pieceEdgeName"></p><button id="pieceEdgeApply">اعتماد</button><button id="pieceEdgeCancel">إلغاء</button>', document.body.append(dialog), zoom.onclick = () => {
       let state = read(), p = state.panels.find((p2) => p2.id === selected());
       if (!p) return;
-      let edges = { ...p.edges }, draw = () => drawPiece(
+      let edges = { ...p.edges }, changed = /* @__PURE__ */ new Set(), draw = () => drawPiece(
         $2("pieceEdgeLarge"),
         p,
         edges,
         (key2) => {
-          edges[key2] = !edges[key2], $2("pieceEdgeName").textContent = $2("pieceEdgeLarge").querySelector(`[data-edge="${key2}"]`).getAttribute("aria-label"), draw();
+          edges[key2] = !edges[key2], edges[key2] === p.edges[key2] ? changed.delete(key2) : changed.add(key2), $2("pieceEdgeName").textContent = $2("pieceEdgeLarge").querySelector(`[data-edge="${key2}"]`).getAttribute("aria-label"), draw();
         },
         state.E
       );
       draw(), $2("pieceEdgeApply").onclick = () => {
-        setEdges(edges), dialog.close();
+        changed.size && setEdges(Object.fromEntries([...changed].map((key2) => [key2, edges[key2]]))), dialog.close();
       }, $2("pieceEdgeCancel").onclick = () => dialog.close(), dialog.showModal();
     };
     let refresh = document.createElement("button");

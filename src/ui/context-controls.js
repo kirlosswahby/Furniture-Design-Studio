@@ -44,6 +44,7 @@ export function mountContextControls({
       p = state.panels.find((p) => p.id === selected());
     if (!p) return;
     let edges = { ...p.edges };
+    const changed = new Set();
     const draw = () =>
       drawPiece(
         $('pieceEdgeLarge'),
@@ -51,6 +52,8 @@ export function mountContextControls({
         edges,
         (key) => {
           edges[key] = !edges[key];
+          if (edges[key] === p.edges[key]) changed.delete(key);
+          else changed.add(key);
           $('pieceEdgeName').textContent = $('pieceEdgeLarge')
             .querySelector(`[data-edge="${key}"]`)
             .getAttribute('aria-label');
@@ -60,7 +63,7 @@ export function mountContextControls({
       );
     draw();
     $('pieceEdgeApply').onclick = () => {
-      setEdges(edges);
+      if (changed.size) setEdges(Object.fromEntries([...changed].map((key) => [key, edges[key]])));
       dialog.close();
     };
     $('pieceEdgeCancel').onclick = () => dialog.close();

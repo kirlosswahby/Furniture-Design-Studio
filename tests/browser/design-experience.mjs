@@ -76,7 +76,8 @@ try {
   await p.locator('#pieceEdgeApply').click();
   check(
     (await read()).panels.find((p) => p.id === shelves[0].id).edges.right !==
-      before.panels.find((p) => p.id === shelves[0].id).edges.right,
+      before.panels.find((p) => p.id === shelves[0].id).edges.right &&
+      Object.keys((await read()).partSettings[shelves[0].id].edges).length === 1,
     'edge modal applies only on approval',
   );
   const geometry = await read();
