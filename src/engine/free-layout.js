@@ -69,7 +69,7 @@ export function validateLayout(state) {
   const l = state.layout;
   if (!l) return;
   if (
-    ![1, 2, 3, 4, 5, 6, 7].includes(l.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||
     !Number.isFinite(l.gap) ||
     l.gap < 0 ||
@@ -177,6 +177,8 @@ export function validateLayout(state) {
       (!Number.isFinite(b.cellRecess) || b.cellRecess < 0 || b.cellRecess >= state.D)
     )
       throw Error('ارتداد رف خلية غير صالح.');
+    if (b.rearDepth !== undefined && (!Number.isFinite(b.rearDepth) || b.rearDepth <= 0))
+      throw Error('عمق قطعة غير صالح.');
     ids.add(b.id);
     if (b.bounds)
       for (const key of Object.keys(frame)) {
@@ -309,6 +311,11 @@ function rawGeometry(state, prepared = false) {
     )
       p.d = Math.min(p.d, depth - p.z);
     if (p.d <= 0) throw Error('الارتداد الأمامي لا يترك عمقًا صالحًا: ' + p.name);
+    if (b.rearDepth !== undefined) {
+      p.d = b.rearDepth;
+      p.z = depth - p.d;
+      if (p.z < 0) throw Error('عمق القطعة أكبر من المتاح.');
+    }
     cache.set(boardId, p);
     visiting.delete(boardId);
     return p;
@@ -322,6 +329,7 @@ export function resolveFreeLayout(input) {
   const s = prepareGenerated(input);
   if (!s.layout) return s;
   if (s.autoEdgeVersion === 1) s.layout.version = Math.max(7, s.layout.version);
+  if (s.interiorVersion === 1) s.layout.version = Math.max(8, s.layout.version);
   validateLayout(s);
   const geometry = rawGeometry(s, true),
     vertical = s.layout.policy === 'divider-continuous',
@@ -433,6 +441,23 @@ export function resolveFreeLayout(input) {
       if (p.d <= 0) throw Error('الواجهة لا تترك عمقاً كافياً للأجزاء الداخلية.');
     }
   }
+  if (s.interiorVersion === 1)
+    for (const p of s.panels.filter(
+      (p) =>
+        !p.templatePart && p.binding !== 'fixed' && ['shelf', 'divider'].includes(p.layoutKind),
+    )) {
+      const rear = p.z + p.d;
+      const faces = s.panels.filter(
+        (f) =>
+          f.meta?.role === 'face' &&
+          f.z >= 0 &&
+          Math.min(p.x + p.w, f.x + f.w) - Math.max(p.x, f.x) > 0.01 &&
+          Math.min(p.y + p.h, f.y + f.h) - Math.max(p.y, f.y) > 0.01,
+      );
+      p.z = Math.max(p.z, ...faces.map((f) => f.z + f.d + 2));
+      p.d = rear - p.z;
+      if (p.d <= 0) throw Error('لا يوجد عمق كافٍ خلف الواجهة.');
+    }
   if (s.autoEdgeVersion === 1) for (const p of s.panels) p.edges = automaticEdges(s, p);
   for (const p of s.panels) {
     const settings = s.partSettings?.[p.id] || {};

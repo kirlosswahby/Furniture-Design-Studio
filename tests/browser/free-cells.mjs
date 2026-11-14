@@ -36,6 +36,9 @@ try {
     d.accept();
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeBtn').click();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
@@ -138,8 +141,8 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === 8 &&
-      backup.item.state.layout.version === 7 &&
+    backup.freeDesignerVersion === 9 &&
+      backup.item.state.layout.version === 8 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',
   );

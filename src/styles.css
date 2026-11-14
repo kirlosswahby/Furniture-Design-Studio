@@ -947,3 +947,49 @@ th:has(.name-filter-panel) {
 [hidden] {
   display: none !important;
 }
+
+#workspaceDetailedCuts {
+  grid-column: 1/-1;
+  width: 100%;
+  min-width: 0;
+}
+#workspaceDetailedCuts .table-scroll {
+  max-height: none;
+}
+#free details[data-section] > summary {
+  cursor: pointer;
+  padding: 8px;
+}
+#free details[data-section] > summary h2 {
+  display: inline;
+  font-size: 14px;
+}
+#free .rightcol {
+  display: block;
+}
+#freeCuts tr {
+  cursor: pointer;
+}
+#freeCuts tr.selected {
+  background: #dbeafe;
+}
+@media (min-width: 1260px) {
+  #free .grid > .leftcol,
+  #free .grid > .rightcol,
+  #free .grid > .centercol {
+    position: static;
+    max-height: calc(100vh - 45px);
+    overflow: auto;
+    align-self: start;
+  }
+}
+@media (max-width: 1259px) {
+  #free .grid > .leftcol,
+  #free .grid > .rightcol,
+  #free .grid > .centercol {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    align-self: start;
+  }
+}

@@ -1,3 +1,6 @@
+import { workspaceOperations } from '../engine/workspace.js';
+import { editPieceDepth, redistributeShelves, equipLeaf } from '../engine/interior-workflow.js';
+import { mountWorkspaceSections } from './workspace-sections.js';
 import { receivesBackGroove } from '../engine/free-geometry.js';
 import { mountContextControls } from './context-controls.js';
 import { captureThumbnail } from '../rendering/thumbnails.js';
@@ -300,7 +303,14 @@ export function createFreeStudio({
       .map((p) => {
         const d = context.freeDimensions(p),
           c = context.freeCut(p);
-        return `<tr class="${invalidIds.includes(p.id) ? 'free-collision' : ''}"><td>${escapeHtml(p.id)} · ${escapeHtml(p.name)}${p.excludeFromCut ? ' · مستبعد من القص' : ''}</td><td dir="ltr">${d.map(freeRound).join(' × ')}</td><td dir="ltr">${c[0]} × ${c[1]}</td><td>${escapeHtml(p.materialName || (p.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق'))}</td></tr>`;
+        return `<tr data-cut-part="${escapeHtml(p.id)}" class="${invalidIds.includes(p.id) ? 'free-collision' : ''}"><td>${escapeHtml(p.id)} · ${escapeHtml(p.name)}${p.excludeFromCut ? ' · مستبعد من القص' : ''}</td><td dir="ltr">${d.map(freeRound).join(' × ')}</td><td dir="ltr">${c.join(' × ')}</td><td>${escapeHtml(p.materialName || (p.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق'))}</td><td>${escapeHtml(p.grain)}</td><td>${Object.entries(
+          p.edges,
+        )
+          .filter(([, v]) => v)
+          .map(([k]) => ({ top: 'طول 1', bottom: 'طول 2', left: 'عرض 1', right: 'عرض 2' })[k])
+          .join(
+            ' · ',
+          )}</td><td>${p.excludeFromCut ? 'مستبعد' : 'نعم'}</td><td>${escapeHtml(workspaceOperations(state, p).join(' · '))}</td></tr>`;
       })
       .join('');
     const board = source(),
@@ -356,6 +366,7 @@ export function createFreeStudio({
     drawFront(state, $('freeFrontPlan'), target);
     tools.render();
     contextControls.render();
+    sections?.render();
     drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
       selected = id;
       render();
@@ -364,8 +375,9 @@ export function createFreeStudio({
   }
   function add(type, count = 1) {
     action(() => {
+      const base = { ...state, interiorVersion: 1, rearClearance: state.rearClearance ?? 0 };
       const next = ['shelf', 'divider'].includes(type)
-        ? addSpaceBoards(state, target, type, count)
+        ? addSpaceBoards(base, target, type, count)
         : appendFreePanel(state, type);
       propose(
         next,
@@ -452,7 +464,7 @@ export function createFreeStudio({
       let next = state;
       for (const id of targets.size ? [...targets] : [target])
         next = addCellShelves(
-          next,
+          { ...next, interiorVersion: 1, rearClearance: next.rearClearance ?? 0 },
           id,
           Number($('freeCellShelfCount').value),
           Number($('freeCellShelfRecess').value),
@@ -485,13 +497,11 @@ export function createFreeStudio({
         bottomMode: $('freeCellBottomMode').value,
         bottomRise: Number($('freeCellBottomRise').value),
       };
-      let next = state;
+      let next = { ...state, interiorVersion: 1 };
       const ids = targets.size ? [...targets] : [target];
       if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
       for (const id of ids) {
-        if (next.layout?.cells?.some((c) => c.spaces?.includes(id) && c.space !== id))
-          throw Error('فك الواجهة المشتركة أولاً لتعديل الخلايا بشكل مستقل.');
         const region = freeRegions(next).find((r) => r.id === id);
         const sourceFace = next.panels.find((p) => region?.sourceFaces?.includes(p.id));
         const m = next.sourceDocument?.model;
@@ -511,7 +521,7 @@ export function createFreeStudio({
           old?.clearanceVersion === 2 ||
           !old ||
           ['mount', 'gap', 'betweenGap', 'mode'].some((k) => dirtyFields.has(k));
-        next = configureCell(next, id, {
+        next = equipLeaf(next, id, {
           mode: old?.mode || 'open',
           ...(sourceFace ? old : {}),
           ...patch,
@@ -731,11 +741,14 @@ export function createFreeStudio({
         const value = ['name', 'role', 'fit', 'material', 'grain'].includes(key)
           ? e.target.value
           : Number(e.target.value);
-        const next = editFreeBoard(
-          $('freeIndependent').checked ? independentShelves(state) : state,
-          selected,
-          { [key]: value },
-        );
+        const next =
+          key === 'd' && ['shelf', 'divider'].includes(source()?.layoutKind)
+            ? editPieceDepth(state, selected, value)
+            : editFreeBoard(
+                $('freeIndependent').checked ? independentShelves(state) : state,
+                selected,
+                { [key]: value },
+              );
         propose(
           next,
           'تعديل اللوح وتحديث القطع المرتبطة',
@@ -967,7 +980,7 @@ export function createFreeStudio({
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 8, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: 9, item }, null, 2),
         'application/json',
       );
       alert('تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.');
@@ -1055,6 +1068,7 @@ export function createFreeStudio({
       exportingAll = false;
     }
   }
+  let sections;
   const contextControls = mountContextControls({
     element: $,
     read: snapshot,
@@ -1104,6 +1118,17 @@ export function createFreeStudio({
           );
           propose(resolveFreeLayout(s), 'تطبيق إعدادات القالب على نفس الوحدة');
         }),
+      ),
+  });
+  sections = mountWorkspaceSections({
+    element: $,
+    selected: () => selected,
+    redistribute: () =>
+      action(() =>
+        propose(
+          redistributeShelves(state, target, Number($('freeCellShelfCount').value)),
+          'إعادة توزيع الأرفف: راجع المقاسات والواجهات',
+        ),
       ),
   });
   $('freeBtn').onclick = () => {

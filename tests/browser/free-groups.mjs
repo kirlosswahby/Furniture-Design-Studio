@@ -24,6 +24,9 @@ try {
     d.accept();
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeBtn').click();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);

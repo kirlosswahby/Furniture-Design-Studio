@@ -33,6 +33,8 @@ export function validateFreeData(state) {
     throw Error('الأبعاد الأساسية للتصميم غير صالحة.');
   if (state.autoEdgeVersion !== undefined && state.autoEdgeVersion !== 1)
     throw Error('إصدار اقتراح الشريط غير مدعوم.');
+  if (state.interiorVersion !== undefined && state.interiorVersion !== 1)
+    throw Error('إصدار تقسيمات داخلية غير مدعوم.');
   const ids = new Set();
   for (const p of state.panels) {
     if (

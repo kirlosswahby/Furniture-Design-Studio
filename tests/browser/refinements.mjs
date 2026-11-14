@@ -20,6 +20,9 @@ try {
     d.accept();
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#newBtn').click();
   const apply = async () => {
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview ' + alerts.at(-1));

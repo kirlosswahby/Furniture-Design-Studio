@@ -37,6 +37,9 @@ try {
     d.accept(d.type() === 'prompt' ? d.defaultValue() : undefined);
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeBtn').click();
   await p.locator('#freeIndependent').uncheck();
   await p.locator('#freeCabinet').click();
@@ -136,7 +139,7 @@ try {
   const last = s.layout.boards.at(-1);
   check('shelf linked to selected space', last.bounds.right !== '$right');
   const backup = JSON.parse((await downloaded(p, '#freeSave')).toString());
-  check('new layout backup version', backup.freeDesignerVersion === 8);
+  check('new layout backup version', backup.freeDesignerVersion === 9);
   check(
     'backup retains source boards and part ID map',
     backup.item.state.layout.boards.length === s.layout.boards.length &&

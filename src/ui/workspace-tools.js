@@ -209,10 +209,10 @@ export function mountWorkspaceTools({
         ? 'قالب مرتبط: ألواحه وتجهيزاته تتبع إعدادات القالب التفصيلية. الخلايا والتقسيمات الحرة هنا لإضافاتك الجديدة؛ راجع أي تداخل قبل التصنيع.'
         : 'ألواح حرة: اختر ارتباط اللوح بالخلية أو تثبيت مقاسه.';
       $('workspaceFinish').value = s.finish || 'wood';
+      const board = s.layout?.boards.find((b) => b.id === (p?.sourceId || p?.id)) || p;
       $('workspaceBinding').value =
-        p?.binding === 'fixed' || (!p?.bounds && !p?.anchor && !p?.templatePart)
-          ? 'fixed'
-          : 'linked';
+        board?.binding ||
+        (board?.bounds || board?.anchor || board?.templatePart ? 'linked' : 'fixed');
       const material =
         p?.materialName || (p?.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق');
       if (![...$('workspaceMaterial').options].some((o) => o.value === material))

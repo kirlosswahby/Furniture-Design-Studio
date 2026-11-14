@@ -44,25 +44,26 @@ export function collectWorkspaceCuts(project, unit) {
       grain: p.grain,
       edgeMm: s.E,
       edges: p.edges,
-      operations: [
-        ...new Set([
-          ...(p.sourceOperations || []).filter(
-            (op) =>
-              op !== 'لصق شريط الحواف حسب المخطط' || Object.values(p.edges || {}).some(Boolean),
-          ),
-          ...(p.layoutKind === 'shelf'
-            ? [
-                (p.shelfType || p.meta?.shelfType) === 'fixed'
-                  ? 'رف ثابت — مراجعة وصلات التثبيت'
-                  : 'رف متحرك — مراجعة حوامل الأرفف',
-              ]
-            : []),
-          ...(Object.values(p.edges || {}).some(Boolean) ? ['لصق شريط الحواف حسب المخطط'] : []),
-          ...(receivesBackGroove(s, p)
-            ? [`مجرى ظهر بعرض ${s.B} وعمق ${s.backConfig.groove} مم`]
-            : []),
-        ]),
-      ],
+      operations: workspaceOperations(s, p),
     };
   });
+}
+
+export function workspaceOperations(s, p) {
+  return [
+    ...new Set([
+      ...(p.sourceOperations || []).filter(
+        (op) => op !== 'لصق شريط الحواف حسب المخطط' || Object.values(p.edges || {}).some(Boolean),
+      ),
+      ...(p.layoutKind === 'shelf'
+        ? [
+            (p.shelfType || p.meta?.shelfType) === 'fixed'
+              ? 'رف ثابت — مراجعة وصلات التثبيت'
+              : 'رف متحرك — مراجعة حوامل الأرفف',
+          ]
+        : []),
+      ...(Object.values(p.edges || {}).some(Boolean) ? ['لصق شريط الحواف حسب المخطط'] : []),
+      ...(receivesBackGroove(s, p) ? [`مجرى ظهر بعرض ${s.B} وعمق ${s.backConfig.groove} مم`] : []),
+    ]),
+  ];
 }

@@ -1,11 +1,11 @@
 {
   "name": "furniture-design-studio",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Offline single-file furniture design studio with isolated manufacturing engine",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test:unit": "node --test tests/unit/*.test.js",
-    "test:browser": "node tests/browser/run.mjs && node tests/browser/free-studio.mjs && node tests/browser/free-cells.mjs && node tests/browser/free-groups.mjs && node tests/browser/free-hardware.mjs && node tests/browser/free-nested.mjs && node tests/browser/unified-workspace.mjs && node tests/browser/refinements.mjs",
+    "test:browser": "node tests/browser/run.mjs && node tests/browser/free-studio.mjs && node tests/browser/free-cells.mjs && node tests/browser/free-groups.mjs && node tests/browser/free-hardware.mjs && node tests/browser/free-nested.mjs && node tests/browser/unified-workspace.mjs && node tests/browser/refinements.mjs && node tests/browser/interior-workflow.mjs",
     "test": "npm run test:unit && npm run test:browser",
     "check:build": "node scripts/check-build.mjs",
     "format": "prettier --write src scripts tests --ignore-path .prettierignore",

@@ -46,6 +46,9 @@ try {
     return readFile(await d.path(), 'utf8');
   };
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#newBtn').click();
   check(await p.locator('#free').isVisible(), 'new design uses unified workspace');
   check((await p.locator('#workspaceCatalog option').count()) === 58, 'all 58 templates available');
@@ -262,7 +265,7 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === 8 &&
+    saved.freeDesignerVersion === 9 &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',

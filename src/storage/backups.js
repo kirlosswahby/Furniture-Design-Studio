@@ -5,7 +5,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 2, free: 8 });
+export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 2, free: 9 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -57,7 +57,7 @@ export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8].includes(data.freeDesignerVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.freeDesignerVersion)
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
   return validateFreeData(data.item?.state || data.state);

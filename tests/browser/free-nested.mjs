@@ -23,6 +23,9 @@ try {
     d.accept();
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeBtn').click();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
@@ -84,7 +87,7 @@ try {
   for await (const c of stream) chunks.push(c);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 8 && backup.item.state.layout.version === 7,
+    backup.freeDesignerVersion === 9 && backup.item.state.layout.version === 8,
     'region backup versioned',
   );
   check(backup.item.thumbnail.startsWith('data:image/png;base64,'), 'saved front thumbnail PNG');
@@ -128,7 +131,10 @@ try {
     if (await p.locator('#' + id).evaluate((e) => e.classList.contains('active')))
       await p.locator('#' + id).click();
   await p.locator('#freeFront').click();
-  const details = p.locator('details').filter({ has: p.locator('#freeBackMode') });
+  const details = p
+    .locator('details')
+    .filter({ has: p.locator('#freeBackMode') })
+    .last();
   if (!(await details.evaluate((e) => e.open))) await details.locator('summary').click();
   await p.locator('#freeBackMode').selectOption('groove');
   await p.locator('#freeBackApply').click();

@@ -31,6 +31,9 @@ try {
     d.accept();
   });
   await p.goto(server.url + '/work/test.html');
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeBtn').click();
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
@@ -112,7 +115,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 8 && backup.item.state.layout.version === 7,
+    backup.freeDesignerVersion === 9 && backup.item.state.layout.version === 8,
     'new clearance contract versioned',
   );
   await p.locator('#freeImportFile').setInputFiles({
