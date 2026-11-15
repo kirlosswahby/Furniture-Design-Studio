@@ -136,3 +136,12 @@ assert.equal(
   'd70bca847970fe8b7186dc8ca55eb7652a3c4c63',
   'v1.9.0 benchmark engine must remain immutable',
 );
+
+const ref1100 = await readFile(new URL('../furniture_design_studio_v1_10_0.html', import.meta.url));
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${ref1100.length}\0`), ref1100]))
+    .digest('hex'),
+  '143c09a00855eb09c9d899ad2ee3ad23dda23ee0',
+  'v1.10.0 historical release changed',
+);

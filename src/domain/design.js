@@ -1,3 +1,4 @@
+import { validateAppearance } from './appearance.js';
 import { clone } from './numbers.js';
 import { defaults, templates } from './templates.js';
 export function newCell(mode = 'door', shelves = 0, drawers = 3) {
@@ -58,6 +59,7 @@ export function validateDesignData(data) {
     throw Error('بيانات الوحدة غير مكتملة أو نوع القالب غير معروف.');
   const d = clone(data),
     m = { ...clone(defaults), ...d.model };
+  if (m.appearance !== undefined) validateAppearance(m.appearance);
   for (const k of Object.keys(defaults))
     if (typeof defaults[k] === 'number' && (typeof m[k] !== 'number' || !Number.isFinite(m[k])))
       throw Error('قيمة غير صالحة في الوحدة: ' + k);

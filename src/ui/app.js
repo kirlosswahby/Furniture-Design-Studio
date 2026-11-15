@@ -1,3 +1,4 @@
+import { appearanceForFinish } from '../domain/appearance.js';
 import { createNestingJob } from '../platform/nesting-job.js';
 import { mountNestingControls } from './nesting-controls.js';
 import { comparePlans, planMetrics } from '../engine/nesting.js';
@@ -379,6 +380,7 @@ for (let k of Object.keys(defaults)) {
     remember();
     try {
       model[k] = v;
+      if (k === 'finish' && model.appearance) model.appearance = appearanceForFinish(v);
       if (k === 'bays') {
         const n = Math.max(1, Math.min(8, v || 1));
         bayModes = Array.from({ length: n }, (_, i) => bayModes[i] || 'door');
@@ -1469,6 +1471,7 @@ cabinetRenderer = createCabinetRenderer({
   element: $,
   selectPart,
   state: () => ({
+    partConfig,
     model,
     parts,
     selectedId,

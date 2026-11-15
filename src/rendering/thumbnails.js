@@ -29,6 +29,7 @@ export function captureThumbnail(data, kind) {
         element: () => ({}),
         state: () => ({
           model: data.model,
+          partConfig: data.partConfig || {},
           parts: calc.parts,
           template: data.template,
           rotation: { yaw: 0, pitch: 0, zoom: 1 },

@@ -1,3 +1,4 @@
+import { validateAppearance } from '../domain/appearance.js';
 import { isGeneratedJoint, isCanonicalGenerated, prepareGenerated } from './generated-cabinet.js';
 import { dims } from './parts.js';
 import { validatePartSettings } from '../domain/part-settings.js';
@@ -35,6 +36,7 @@ export function validateFreeData(state) {
     throw Error('إصدار اقتراح الشريط غير مدعوم.');
   if (state.interiorVersion !== undefined && state.interiorVersion !== 1)
     throw Error('إصدار تقسيمات داخلية غير مدعوم.');
+  if (state.appearance !== undefined) validateAppearance(state.appearance);
   const ids = new Set();
   for (const p of state.panels) {
     if (

@@ -1,3 +1,5 @@
+import { appearanceOf } from '../domain/appearance.js';
+import { withAppearance } from '../application/appearance.js';
 import { cellConfigurations } from '../engine/cell-configuration.js';
 import { workspaceDraft } from '../storage/workspace-draft.js';
 import { mountDesignExperience } from './design-experience.js';
@@ -656,7 +658,12 @@ export function createFreeStudio({
       propose(next, 'معاينة التكوين الجاهز');
     });
   function readSettings() {
-    const values = { name: $('freeName').value.trim() || 'تصميم حر', autoEdgeVersion: 1 };
+    const values = {
+      name: $('freeName').value.trim() || 'تصميم حر',
+      autoEdgeVersion: 1,
+      finish: state.finish,
+      ...(state.appearance ? { appearance: structuredClone(state.appearance) } : {}),
+    };
     for (const k of ['W', 'H', 'D', 'T', 'B', 'E']) values[k] = Number($('free' + k).value);
     return values;
   }
@@ -1137,6 +1144,16 @@ export function createFreeStudio({
     redraw: () => {
       projected = renderer.draw();
     },
+    onAppearance: (appearance, finish) =>
+      action(() => {
+        if (
+          state.appearance &&
+          JSON.stringify(appearanceOf(state)) === JSON.stringify(appearance) &&
+          (finish === undefined || finish === state.finish)
+        )
+          return;
+        apply(withAppearance(state, appearance, finish));
+      }),
     projectIdentity: () => projectLink,
     onProject,
     onSaveProject,
@@ -1146,6 +1163,8 @@ export function createFreeStudio({
           let s = snapshot();
           s.sourceDocument = next;
           s.finish = next.model.finish;
+          if (next.model.appearance) s.appearance = structuredClone(next.model.appearance);
+          else delete s.appearance;
           Object.assign(
             s,
             Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, next.model[k]])),

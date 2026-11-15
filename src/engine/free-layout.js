@@ -1115,6 +1115,7 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
     B: m.B,
     E: m.E,
     sourceDocument: clone(document),
+    ...(m.appearance ? { appearance: clone(m.appearance) } : {}),
     layout: { version: 6, policy: 'divider-continuous', gap: 0, boards: [], partIds: {} },
   });
 }

@@ -141,7 +141,7 @@ try {
   await p.locator('#nestingControls details').evaluate((e) => (e.open = true));
   await p.locator('#nestingControls').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await p.screenshot({
-    path: fileURLToPath(new URL('../../docs/nesting-v1.10.0.jpg', import.meta.url)),
+    path: fileURLToPath(new URL('../../work/nesting-current.jpg', import.meta.url)),
     fullPage: false,
     quality: 70,
   });
@@ -152,7 +152,7 @@ try {
     release = await prod.newPage(),
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_10_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_11_0.html');
   await prod.setOffline(true);
   await flow(release);
   await release.locator('#optimizeSheets').click();
@@ -171,7 +171,7 @@ try {
   const file = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_10_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_11_0.html', import.meta.url).href,
     );
     await flow(file);
     await file.locator('#optimizeSheets').click();

@@ -1,3 +1,5 @@
+import { mountAppearanceControls } from './appearance-controls.js';
+import { appearanceForFinish, validateAppearance } from '../domain/appearance.js';
 import { templates, cats } from '../domain/templates.js';
 import { createTemplateDesign } from '../domain/template-design.js';
 import {
@@ -21,6 +23,7 @@ export function mountWorkspaceTools({
   onProject,
   onSaveProject,
   projectIdentity,
+  onAppearance,
 }) {
   const act = (fn) => {
     try {
@@ -107,11 +110,11 @@ export function mountWorkspaceTools({
         false,
       );
     });
+  const appearanceControls = mountAppearanceControls({ element: $, read, onChange: onAppearance });
   $('workspaceFinish').onchange = () =>
     act(() => {
-      const s = read();
-      s.finish = $('workspaceFinish').value;
-      preview(s, 'لون عرض الوحدة', false);
+      const finish = $('workspaceFinish').value;
+      onAppearance(appearanceForFinish(finish), finish);
     });
   for (const [id, key] of [['workspaceDims', 'dimensions']])
     $(id).onclick = () => {
@@ -155,6 +158,7 @@ export function mountWorkspaceTools({
           E: s.E,
           frontRecess: s.frontRecess ?? 0,
           finish: s.finish || 'wood',
+          ...(s.appearance ? { appearance: s.appearance } : {}),
           bodyConfig:
             s.bodyConfig ||
             (s.sourceDocument
@@ -175,6 +179,12 @@ export function mountWorkspaceTools({
       if (!d) throw Error('لا توجد إعدادات افتراضية للمصمم الموحّد.');
       let s = read();
       Object.assign(s, { T: d.T, B: d.B, E: d.E, frontRecess: d.frontRecess, finish: d.finish });
+      if (d.appearance) s.appearance = validateAppearance(d.appearance);
+      else delete s.appearance;
+      if (s.sourceDocument) {
+        if (s.appearance) s.sourceDocument.model.appearance = structuredClone(s.appearance);
+        else delete s.sourceDocument.model.appearance;
+      }
       if (d.bodyConfig) s = configureBody(s, d.bodyConfig);
       preview(resolveFreeLayout(s), 'تطبيق إعداداتك الافتراضية');
     });
@@ -208,7 +218,7 @@ export function mountWorkspaceTools({
       $('workspaceOrigin').textContent = s.sourceDocument
         ? 'قالب مرتبط: ألواحه وتجهيزاته تتبع إعدادات القالب التفصيلية. الخلايا والتقسيمات الحرة هنا لإضافاتك الجديدة؛ راجع أي تداخل قبل التصنيع.'
         : 'ألواح حرة: اختر ارتباط اللوح بالخلية أو تثبيت مقاسه.';
-      $('workspaceFinish').value = s.finish || 'wood';
+      appearanceControls.render();
       const board = s.layout?.boards.find((b) => b.id === (p?.sourceId || p?.id)) || p;
       $('workspaceBinding').value =
         board?.binding ||

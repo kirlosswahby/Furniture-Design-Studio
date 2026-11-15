@@ -1,3 +1,5 @@
+import { appearanceOf, finishById } from '../domain/appearance.js';
+import { paintMaterial, visualGroup } from './material-surface.js';
 import { displayScene, meshGeometry } from './free-scene.js';
 export function createFreeRenderer(bindings) {
   const freeCanvas = bindings.canvas,
@@ -26,6 +28,7 @@ export function createFreeRenderer(bindings) {
     freeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     freeCtx.clearRect(0, 0, rect.width, rect.height);
     freeProjected = [];
+    const appearance = appearanceOf(freeState);
     const a = freeState,
       cw = rect.width,
       ch = rect.height,
@@ -100,6 +103,7 @@ export function createFreeRenderer(bindings) {
         if ((b.x - aa.x) * (cc.y - aa.y) - (b.y - aa.y) * (cc.x - aa.x) <= 0) continue;
         polys.push({
           vs,
+          local: ids.map((i) => mesh.points[i].map((n, k) => n - [p.x, p.y, p.z][k])),
           depth: vs.reduce((s, z) => s + z.depth, 0) / 4,
           id: p.id,
           idx: mesh.faceSides?.[idx] ?? idx,
@@ -146,14 +150,34 @@ export function createFreeRenderer(bindings) {
       freeCtx.save();
       if (view.ghost && ['sideL', 'sideR', 'top', 'bottom', 'back'].includes(f.p.layoutKind))
         freeCtx.globalAlpha = 0.18;
-      freeCtx.fill();
+      const all = f.tiles.flatMap((t) => t.vs);
+      paintMaterial(freeCtx, {
+        appearance,
+        part: f.p,
+        index: f.idx,
+        local: f.local,
+        screen: vs,
+        invalid: invalidIds.includes(f.id),
+        bounds: {
+          x: Math.min(...all.map((v) => v.x)),
+          y: Math.min(...all.map((v) => v.y)),
+          X: Math.max(...all.map((v) => v.x)),
+          Y: Math.max(...all.map((v) => v.y)),
+        },
+      }) || freeCtx.fill();
       freeCtx.restore();
       const highlighted =
         selectedIds.includes(f.id) ||
         f.id === freeSelected ||
         (selectedSource && f.p.sourceId === selectedSource);
-      freeCtx.strokeStyle = highlighted ? '#2563eb' : f.p.hardware ? '#526170' : '#826744';
-      freeCtx.lineWidth = highlighted ? 3 : 1;
+      freeCtx.strokeStyle = highlighted
+        ? '#2563eb'
+        : f.p.hardware
+          ? '#526170'
+          : finishById(appearance[visualGroup(f.p)]).kind === 'solid'
+            ? '#8a8c89'
+            : '#846a4c';
+      freeCtx.lineWidth = highlighted ? 3 : 0.8;
       freeCtx.beginPath();
       for (const t of f.tiles) {
         const vs = t.vs;

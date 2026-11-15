@@ -1,3 +1,4 @@
+import { paintMaterial } from './material-surface.js';
 import { escapeHtml } from './html.js';
 import { round } from '../domain/numbers.js';
 export function createCabinetRenderer(bindings) {
@@ -40,6 +41,7 @@ export function createCabinetRenderer(bindings) {
       dimensions,
       ghostBody,
       selectedId,
+      partConfig = {},
     } = bindings.state();
     let rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
@@ -152,7 +154,7 @@ export function createCabinetRenderer(bindings) {
         w = p.w,
         h = p.h,
         d = p.d;
-      let v = [
+      const local = [
         [x, y, z],
         [x + w, y, z],
         [x + w, y + h, z],
@@ -161,7 +163,8 @@ export function createCabinetRenderer(bindings) {
         [x + w, y, z + d],
         [x + w, y + h, z + d],
         [x, y + h, z + d],
-      ].map((q) => proj(...movedVertex(p, ...q)));
+      ];
+      const v = local.map((q) => proj(...movedVertex(p, ...q)));
       for (let [idx, ids] of [
         [0, [0, 3, 2, 1]],
         [1, [4, 5, 6, 7]],
@@ -176,7 +179,13 @@ export function createCabinetRenderer(bindings) {
           c = vv[2],
           cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
         if (cross <= 0) continue;
-        faces.push({ points: vv, depth: vv.reduce((s, v) => s + v.depth, 0) / 4, p, index: idx });
+        faces.push({
+          points: vv,
+          local: ids.map((i) => local[i].map((n, k) => n - [x, y, z][k])),
+          depth: vv.reduce((s, v) => s + v.depth, 0) / 4,
+          p,
+          index: idx,
+        });
       }
     }
     faces.sort((a, b) => b.depth - a.depth);
@@ -201,7 +210,17 @@ export function createCabinetRenderer(bindings) {
                 ? '#65758a'
                 : pal[index === 4 ? 0 : index === 2 || index === 3 ? 1 : 2];
       ctx.fillStyle = col;
-      ctx.fill();
+      if (
+        !model.appearance ||
+        !paintMaterial(ctx, {
+          appearance: model.appearance,
+          part: { ...p, grain: partConfig[p.id]?.grain || 'L' },
+          index,
+          local: f.local,
+          screen: points,
+        })
+      )
+        ctx.fill();
       ctx.strokeStyle = p.id === selectedId ? '#2563eb' : '#846b4d';
       ctx.lineWidth = p.id === selectedId ? 3 : 1;
       ctx.stroke();

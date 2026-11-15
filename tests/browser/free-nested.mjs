@@ -139,6 +139,9 @@ try {
   await p.locator('#freeBackMode').selectOption('groove');
   await p.locator('#freeBackApply').click();
   await apply();
+  // Grain intentionally varies across neighbouring pixels; use a solid finish to test coplanar shading.
+  await p.locator('#appearanceOpen').click();
+  await p.locator('#workspaceFinish').selectOption('white');
   const samples = await p.locator('#freeCanvas').evaluate((c) => {
     const r = c.getBoundingClientRect(),
       dpr = c.width / r.width,
