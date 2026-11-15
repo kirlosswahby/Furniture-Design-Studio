@@ -5,7 +5,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 2, free: 9 });
+export const backupVersions = Object.freeze({ unit: 8, library: 2, project: 3, free: 9 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -68,7 +68,7 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (![1, 2].includes(data.projectVersion) || !Array.isArray(data.projects))
+  if (![1, 2, 3].includes(data.projectVersion) || !Array.isArray(data.projects))
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
   const imported = [];
   for (const p of data.projects) {
@@ -95,6 +95,12 @@ export function decodeProjectBackup(
         part.code = old.replace(/^P\d+-/, newCode + '-');
         mapping.set(old, part.code);
       }
+      for (const sheet of order.layouts || [])
+        for (const node of sheet.tree?.nodes || [])
+          if (node.partCode) {
+            if (!mapping.has(node.partCode)) throw Error('شجرة تشير إلى قطعة غير موجودة.');
+            node.partCode = mapping.get(node.partCode);
+          }
       for (const sheet of order.layouts || [])
         for (const place of sheet.placements || []) {
           if (!mapping.has(place.code)) throw Error('مخطط قص يشير إلى قطعة غير موجودة.');

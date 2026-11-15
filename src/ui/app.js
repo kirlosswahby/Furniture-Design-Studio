@@ -1,3 +1,6 @@
+import { createNestingJob } from '../platform/nesting-job.js';
+import { mountNestingControls } from './nesting-controls.js';
+import { comparePlans, planMetrics } from '../engine/nesting.js';
 import { createTemplateDialog } from './template-dialog.js';
 import {
   isFreeDocument,
@@ -39,6 +42,7 @@ import {
   validateSheetPlan,
   makeGuillotineCandidate,
   nestOrder,
+  replayCuts,
 } from '../engine/nesting.js';
 import { createCabinetRenderer, hit } from '../rendering/cabinet.js';
 
@@ -2186,6 +2190,8 @@ $('loadDefaults').onclick = () => {
   }
 };
 // === Project and manufacturing workspace (v1.0.0) ===
+const nestingControls = mountNestingControls($),
+  nestingJob = createNestingJob();
 const projectStorageKey = 'furnitureStudioProjectsV1';
 let currentProjectId = null,
   currentProjectUnitId = null,
@@ -2416,9 +2422,16 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-          ? 2
-          : 1,
+        projectVersion: projectsStore().some((p) =>
+          (p.orders || []).some(
+            (o) =>
+              o.settings?.engineVersion === 2 || o.layouts?.some((sh) => sh.schemaVersion === 2),
+          ),
+        )
+          ? 3
+          : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+            ? 2
+            : 1,
         projects: projectsStore(),
       },
       null,
@@ -2593,6 +2606,7 @@ function displayOrder() {
       ? ` <strong style="color:#b42318">⚠️ تم تعديل/حذف ${stale.map((u) => u.code).join(', ')} بعد إصدار هذا الأمر؛ خطته محفوظة كما كانت.</strong>`
       : '');
   $('nestMode').value = o.settings.mode || 'workshop';
+  nestingControls.load(o.settings);
   $('sheetL').value = o.settings.sheetL;
   $('sheetW').value = o.settings.sheetW;
   $('sheetKerf').value = o.settings.kerf;
@@ -2913,6 +2927,8 @@ function saveOrderSettings() {
     trim,
     grainLock: $('sheetGrainLock').checked,
     mode: $('nestMode').value,
+    engineVersion: 2,
+    ...nestingControls.read(),
   };
 }
 // Guillotine layout: every used rectangle is separated by complete straight cuts.
@@ -2932,38 +2948,100 @@ function saveOrderSettings() {
     }
   }),
 );
+$('nestingControls').addEventListener('change', () => {
+  if (activeOrder()?.layouts?.length)
+    $('factorySummary').textContent =
+      '⚠️ إعدادات البحث أو المخزون تغيّرت؛ أعد التوزيع لتحديث الخطة.';
+});
 $('optimizeSheets').onclick = () => {
-  let o = activeOrder();
+  const o = activeOrder();
   if (!o) return;
+  let settings;
   try {
-    let settings = saveOrderSettings(),
-      layouts = nestOrder(o.parts, settings),
-      audit = validateSheetPlan(layouts, o.parts, settings),
-      a = projectsStore(),
-      p = a.find((x) => x.id === $('factoryProject').value),
-      stored = p.orders.find((x) => x.id === o.id);
-    stored.settings = settings;
-    stored.layouts = layouts;
-    stored.layoutSummary = {
-      parts: o.parts.filter((x) => x.cut).length,
-      sheets: layouts.length,
-      area: layouts.reduce((sum, l) => sum + l.placements.reduce((z, x) => z + x.L * x.W, 0), 0),
-      totalArea: layouts.reduce((sum, l) => sum + l.L * l.W, 0),
-    };
-    persistProjects(a);
-    latestLayout = layouts;
-    drawSheetPlans(stored);
-    $('nestAudit').hidden = false;
-    $('nestAudit').textContent =
-      '✓ فحص هندسة توزيع الألواح: ' +
-      audit.pieces +
-      ' قطعة بدون تداخل، اتجاه الثمرة صحيح، والخامات والسماكات متطابقة. عدد مراحل الفصل المستقيمة: ' +
-      audit.cuts +
-      '. يُرجى مراجعة ترتيب القص مع الورشة قبل التشغيل.';
+    settings = saveOrderSettings();
   } catch (e) {
-    alert('لم يمكن توزيع القطع: ' + e.message);
+    return alert(e.message);
   }
+  const parts = structuredClone(o.parts),
+    pid = $('factoryProject').value,
+    oid = o.id,
+    fingerprint = JSON.stringify(parts);
+  nestingControls.busy(true);
+  $('nestProgress').textContent = 'بدء البحث في Worker…';
+  const valid = () => {
+    try {
+      return (
+        activeOrder()?.id === oid &&
+        $('factoryProject').value === pid &&
+        JSON.stringify(activeOrder().parts) === fingerprint &&
+        JSON.stringify(saveOrderSettings()) === JSON.stringify(settings)
+      );
+    } catch {
+      return false;
+    }
+  };
+  const fail = (message) => {
+    nestingControls.busy(false);
+    $('nestProgress').textContent = message;
+  };
+  const commit = (layouts, stopped, stats = {}) => {
+    nestingControls.busy(false);
+    if (!layouts) return fail('توقف البحث قبل إيجاد حل؛ الخطة السابقة محفوظة.');
+    if (!valid()) return fail('تغيّرت بيانات الأمر؛ لم تُستبدل الخطة.');
+    try {
+      const audit = validateSheetPlan(layouts, parts, settings),
+        a = projectsStore(),
+        p = a.find((p) => p.id === pid),
+        stored = p?.orders.find((o) => o.id === oid);
+      if (!stored) return;
+      if (
+        JSON.stringify(stored.settings) === JSON.stringify(settings) &&
+        stored.layouts?.length &&
+        comparePlans(
+          layouts,
+          stored.layouts.map((sh) => ({ ...sh, free: replayCuts(sh, settings) })),
+          settings,
+        ) > 0
+      )
+        return fail('احتفظنا بالخطة السابقة الأفضل.');
+      stored.settings = settings;
+      stored.layouts = layouts;
+      const m = planMetrics(layouts, settings);
+      stored.layoutSummary = {
+        parts: audit.pieces,
+        sheets: m.sheets,
+        area: m.piecesArea,
+        totalArea: m.area,
+        reusableArea: m.reusableArea,
+        cuts: m.cuts,
+      };
+      persistProjects(a);
+      latestLayout = layouts;
+      drawSheetPlans(stored);
+      $('nestAudit').hidden = false;
+      $('nestAudit').textContent =
+        `✓ ${audit.pieces} قطعة؛ فحص الحدود والعروق والمخزون وإعادة تنفيذ ${audit.cuts} قصات Guillotine صحيح.`;
+      $('nestProgress').textContent =
+        (stopped ? 'توقف البحث؛ ' : '') +
+        `أفضل حل تم العثور عليه: ${m.sheets} ألواح · استغلال ${(m.utilization * 100).toFixed(1)}% · بواقي قابلة للاستخدام ${(m.reusableArea / 1e6).toFixed(3)} م²`;
+    } catch (e) {
+      fail(e.message);
+    }
+  };
+  nestingJob.start(parts, settings, {
+    stillCurrent: valid,
+    incumbent: o.layouts,
+    progress: (data) => {
+      if (data.layouts) validateSheetPlan(data.layouts, parts, settings);
+      $('nestProgress').textContent =
+        `أفضل حل حالي: ${data.metrics.sheets} ألواح · ${data.attempts} حلول صحيحة فُحصت · ${data.evacuations} محاولات إخلاء`;
+    },
+    done: commit,
+    error: fail,
+  });
 };
+$('nestCancel').onclick = () => nestingJob.stop(true);
+
 function manufacturingPieceMarks(part, placement, scale) {
   if (!part) return '';
   const x = placement.x * scale,
@@ -3014,7 +3092,11 @@ function drawSheetPlans(o) {
   }
   let area = sheets.reduce((v, s) => v + s.placements.reduce((z, x) => z + x.L * x.W, 0), 0),
     total = sheets.reduce((v, s) => v + s.L * s.W, 0);
-  sum.textContent = `${sheets.length} ألواح · ${sheets.reduce((z, s) => z + s.placements.length, 0)} قطعة موزعة · استغلال مساحي ${((area / total) * 100 || 0).toFixed(1)}% (يشمل هوامش وأماكن غير مستخدمة ضمن نسبة الفاقد) · الوضع: ${o.settings?.mode === 'economy' ? 'أقل هالك' : 'قص عملي للورشة'} · القصات المستقيمة: ${sheets.reduce((z, s) => z + (s.cuts || []).length, 0)} · راجع خطوات القص بالورشة.`;
+  sum.textContent = `${sheets.length} ألواح · ${sheets.reduce((z, s) => z + s.placements.length, 0)} قطعة موزعة · استغلال مساحي ${((area / total) * 100 || 0).toFixed(1)}% (يشمل هوامش وأماكن غير مستخدمة ضمن نسبة الفاقد) · الوضع: ${o.settings?.mode === 'economy' ? 'تفضيل بواقي أقل تجزئة عند التعادل' : 'تفضيل عدد القصات عند التعادل'} · القصات المستقيمة: ${sheets.reduce((z, s) => z + (s.cuts || []).length, 0)} · راجع خطوات القص بالورشة.`;
+  if (o.settings?.engineVersion === 2) {
+    const m = planMetrics(sheets, o.settings);
+    sum.textContent += ` · بواقي كلا ضلعيها ≥ ${o.settings.offcutMin || 100} مم: ${(m.reusableArea / 1e6).toFixed(3)} م² · معيار المقاسات المتعددة: ${{ area: 'المساحة ثم العدد', count: 'العدد ثم المساحة', cost: 'التكلفة ثم المساحة' }[o.settings.objective] || 'المساحة ثم العدد'}`;
+  }
   const partByCode = new Map(o.parts.map((p) => [p.code, p]));
   $('sheetVisuals').innerHTML = sheets
     .map((sh) => {
@@ -3022,7 +3104,7 @@ function drawSheetPlans(o) {
         scale = Math.min(maxWidth / sh.L, 430 / sh.W),
         sw = sh.L * scale,
         shh = sh.W * scale;
-      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${sh.T} مم · ${sh.L} × ${sh.W} مم</h3><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${p.L} × ${p.W}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}<text x="${((p.x + p.L / 2) * scale).toFixed(2)}" y="${((p.y + p.W / 2) * scale).toFixed(2)}" font-size="${Math.max(6, Math.min(11, ((p.L * scale) / Math.max(6, p.code.length)) * 1.5))}" text-anchor="middle" fill="#422b16">${escapeHtml(p.code)}</text>`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${round(c.at)} مم — من (${round(c.x)}، ${round(c.y)}) — طول التمريرة ${round(c.length)} مم</li>`).join('')}</ol></details>` : ''}</div>`;
+      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${sh.T} مم · ${sh.L} × ${sh.W} مم</h3><p>مقاس المخزون: ${escapeHtml(sh.stockId || 'standard')} · عروق اللوح: ${sh.grain === 'W' ? 'باتجاه W ↓' : sh.grain === 'free' ? 'بدون عروق' : 'باتجاه L →'}${sh.cost != null ? ` · تكلفة اللوح: ${sh.cost}` : ''}</p><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${p.L} × ${p.W}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}<text x="${((p.x + p.L / 2) * scale).toFixed(2)}" y="${((p.y + p.W / 2) * scale).toFixed(2)}" font-size="${Math.max(6, Math.min(11, ((p.L * scale) / Math.max(6, p.code.length)) * 1.5))}" text-anchor="middle" fill="#422b16">${escapeHtml(p.code)}</text>`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. ابدأ بتشذيب ${o.settings.trim} مم من كل حد؛ القصات أدناه تبدأ من المساحة الداخلية بعد التشذيب. سلاح القطع ${o.settings.kerf} مم. قد يخرج السلاح عن الحد الخارجي عند إزالة شريحة أضيق منه. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${round(c.at)} مم — من (${round(c.x)}، ${round(c.y)}) — طول التمريرة ${round(c.length)} مم</li>`).join('')}</ol></details>` : ''}</div>`;
     })
     .join('');
 }

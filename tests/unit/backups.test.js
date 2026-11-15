@@ -84,3 +84,42 @@ test('project import updates all references, validates the old plan, and is atom
   assert.throws(() => decodeProjectBackup(JSON.stringify(malformed), existing));
   assert.deepEqual(existing, [project]);
 });
+test('version 3 stock and guillotine tree survive project reindexing', () => {
+  const data = createTemplateDesign('base2'),
+    unit = { id: 'u', code: 'U01', name: 'Unit', revision: 1, data },
+    project = { id: 'p', code: 'P001', name: 'Stock project', units: [unit], orders: [] };
+  const parts = collectProjectUnitCuts(project, unit),
+    settings = {
+      sheetL: 2440,
+      sheetW: 1220,
+      trim: 10,
+      kerf: 3,
+      engineVersion: 2,
+      quality: 'fast',
+      objective: 'cost',
+      stock: [{ id: 'A', L: 2440, W: 1220, quantity: 20, cost: 10, grain: 'W' }],
+    };
+  project.orders = [
+    {
+      id: 'o',
+      code: 'M001',
+      units: [{ id: 'u', code: 'U01' }],
+      parts,
+      settings,
+      layouts: nestOrder(parts, settings),
+    },
+  ];
+  const text = JSON.stringify({ projectVersion: 3, projects: [project] });
+  const [copy] = decodeProjectBackup(text, [project]);
+  assert.deepEqual(copy.orders[0].settings, settings);
+  assert.ok(copy.orders[0].layouts.some((s) => s.tree));
+  for (const sh of copy.orders[0].layouts)
+    for (const n of sh.tree?.nodes || []) if (n.partCode) assert.ok(n.partCode.startsWith('P002-'));
+  validateSheetPlan(copy.orders[0].layouts, copy.orders[0].parts, settings);
+  const broken = JSON.parse(text);
+  broken.projects[0].orders[0].layouts[0].cuts = [];
+  assert.throws(() => decodeProjectBackup(JSON.stringify(broken)));
+  assert.throws(() =>
+    decodeProjectBackup(JSON.stringify({ ...JSON.parse(text), projectVersion: 4 })),
+  );
+});

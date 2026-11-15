@@ -191,6 +191,8 @@ try {
   await p.locator('[data-screen=factory]:visible').first().click();
   await p.locator('#createOrder').click();
   await p.locator('#optimizeSheets').click();
+  await p.waitForFunction(() => !document.getElementById('optimizeSheets').disabled);
+  await p.locator('#nestAudit').waitFor({ state: 'visible' });
   a = await projects();
   const oldOrder = a[0].orders[0];
   check(
@@ -244,7 +246,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 2, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 3, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',

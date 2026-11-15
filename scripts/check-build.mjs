@@ -117,3 +117,22 @@ assert.equal(
   'db11b11d202f52c7818ccfa7710b76f8d83d38b5',
   'v1.8.0 historical release changed',
 );
+
+const ref190 = await readFile(new URL('../furniture_design_studio_v1_9_0.html', import.meta.url));
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${ref190.length}\0`), ref190]))
+    .digest('hex'),
+  '9050efd1d60c09bb16218844169782049b32d834',
+  'v1.9.0 historical release changed',
+);
+assert.ok(first.includes('new Worker('), 'release must embed the nesting Worker');
+
+const oldNesting = await readFile(new URL('../tests/fixtures/nesting-v1.9.0.mjs', import.meta.url));
+assert.equal(
+  createHash('sha1')
+    .update(Buffer.concat([Buffer.from(`blob ${oldNesting.length}\0`), oldNesting]))
+    .digest('hex'),
+  'd70bca847970fe8b7186dc8ca55eb7652a3c4c63',
+  'v1.9.0 benchmark engine must remain immutable',
+);
