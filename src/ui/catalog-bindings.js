@@ -14,7 +14,7 @@ export function mountCatalogBindings({ element: $, store, read, applyMaterials, 
   $('workspaceBodyApply').closest('.card').append(card);
   const labels = {
     body: 'الجسم والأرفف وصندوق الدرج',
-    front: 'الضلف ووشوش الأدراج',
+    front: 'الضلف ووشوش الأدراج والوزرة',
     back: 'ظهر الوحدة',
     bottom: 'قاع الدرج',
   };
@@ -91,6 +91,8 @@ export function mountCatalogBindings({ element: $, store, read, applyMaterials, 
     }
   }
   function renderPiece(p) {
+    piece.disabled = !p;
+    $('workspaceMaterialApply').disabled = !p;
     const c = store.read();
     const set = read().materialSet,
       group = materialGroup(p || {}),
@@ -119,7 +121,11 @@ export function mountCatalogBindings({ element: $, store, read, applyMaterials, 
       }
     for (const name of read().materialSet ? [] : legacy)
       piece.add(new Option(name + ' — خامة قديمة', name));
-    const own = read().partSettings?.[p?.id]?.legRef || read().partSettings?.[p?.id]?.woodRef;
+    const own =
+      read().partSettings?.[p?.id]?.legRef ||
+      read().partSettings?.[p?.id]?.woodRef ||
+      p?.legRef ||
+      (!p?.woodInherited ? p?.woodRef : null);
     if (own) {
       if (
         !options.has(own.code) ||
@@ -137,7 +143,7 @@ export function mountCatalogBindings({ element: $, store, read, applyMaterials, 
   }
   $('applyAssemblyMaterials').onclick = () => {
     try {
-      const set = { ...read().materialSet, version: 1 },
+      const set = { ...read().materialSet, version: 2 },
         acc = { version: 1 };
       for (const k of Object.keys(labels))
         set[k] = JSON.parse($('materialGroup_' + k).selectedOptions[0].dataset.ref);

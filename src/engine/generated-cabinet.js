@@ -3,6 +3,17 @@ import { createTemplateDesign } from '../domain/template-design.js';
 import { validateDesignData } from '../domain/design.js';
 import { clone } from '../domain/numbers.js';
 export const frameKinds = ['sideL', 'sideR', 'top', 'bottom', 'back', 'rail', 'plinth', 'leg'];
+function applyPlinthOverrides(d, state, prefix) {
+  if (d.model.materialSet?.version !== 2) return d;
+  for (const id of ['plinthFront', 'plinthRear']) {
+    const setting = state.partSettings?.[prefix + id];
+    if (setting?.woodRef) {
+      d.partConfig ??= {};
+      d.partConfig[id] = { ...d.partConfig[id], woodRef: clone(setting.woodRef) };
+    }
+  }
+  return d;
+}
 export function generatedDocument(state) {
   if (state.sourceDocument) {
     const d = validateDesignData(state.sourceDocument);
@@ -10,7 +21,7 @@ export function generatedDocument(state) {
       d.model,
       Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, state[k]])),
     );
-    return d;
+    return applyPlinthOverrides(d, state, 'TP_');
   }
   if (state.bodyConfig) {
     const d = createTemplateDesign('base1');
@@ -24,7 +35,7 @@ export function generatedDocument(state) {
     d.bayModes = ['open'];
     d.bayShelves = [0];
     Object.assign(d.bayTiers[0][0].columns[0], { mode: 'open', shelves: 0 });
-    return d;
+    return applyPlinthOverrides(d, state, 'BD_');
   }
   return null;
 }

@@ -115,7 +115,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 10 && backup.item.state.layout.version === 8,
+    backup.freeDesignerVersion === 11 && backup.item.state.layout.version === 8,
     'new clearance contract versioned',
   );
   await p.locator('#freeImportFile').setInputFiles({

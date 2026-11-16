@@ -121,6 +121,28 @@ export function mountWorkspaceTools({
       ),
     openCatalog,
   });
+  $('workspaceMaterial').onchange = () => {
+    try {
+      if (!selected()) throw Error('اختر قطعة أولًا.');
+      let next = read();
+      const ids = selectedIds().length ? selectedIds() : [selected()],
+        ref = catalogControls.selectedWood();
+      for (const id of ids)
+        next = catalogControls.isCatalogChoice()
+          ? ref?.kind === 'leg'
+            ? selectPieceAccessory(next, id, ref)
+            : selectPieceWood(next, id, ref)
+          : setPartSettings(next, id, {
+              woodRef: null,
+              materialName: $('workspaceMaterial').value,
+            });
+      if (JSON.stringify(next) !== JSON.stringify(read()))
+        preview(next, 'تحديث خامة القطعة', false);
+    } catch (e) {
+      alert(e.message);
+      catalogControls.renderPiece(read().panels.find((p) => p.id === selected()));
+    }
+  };
   $('workspaceMaterialApply').onclick = () =>
     act(() => {
       if (!selected()) throw Error('اختر قطعة أولاً.');

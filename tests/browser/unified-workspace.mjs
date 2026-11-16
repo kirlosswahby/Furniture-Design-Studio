@@ -290,7 +290,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 4, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 5, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',
@@ -311,7 +311,7 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === 10 &&
+    saved.freeDesignerVersion === 11 &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',

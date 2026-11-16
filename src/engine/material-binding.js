@@ -8,6 +8,8 @@ import {
   validateWood,
   validateAccessory,
   woodFor,
+  isPlinth,
+  upgradeMaterialDefaults,
 } from '../domain/material-catalog.js';
 import { resolveFreeLayout } from './free-layout.js';
 import { calculateFreeDesign } from './free-designer.js';
@@ -16,7 +18,8 @@ import { edgeAxes } from './free-edges.js';
 export function bindCabinetMaterials(input, set, accessories) {
   const d = clone(input);
   for (const cfg of Object.values(d.partConfig || {})) if (!cfg.woodRef) delete cfg.material;
-  d.model.materialSet = validateMaterialSet(set);
+  set = validateMaterialSet({ ...set, version: 2 });
+  d.model.materialSet = set;
   d.model.appearance = {
     version: 1,
     body: set.body.finishId,
@@ -45,7 +48,8 @@ function updateBoardThickness(b, T) {
 export function bindFreeMaterials(input, set, accessories) {
   const s = clone(input);
   for (const cfg of Object.values(s.partSettings || {})) if (!cfg.woodRef) delete cfg.materialName;
-  s.materialSet = validateMaterialSet(set);
+  set = validateMaterialSet({ ...set, version: 2 });
+  s.materialSet = set;
   s.appearance = {
     version: 1,
     body: set.body.finishId,
@@ -72,7 +76,7 @@ export function bindFreeMaterials(input, set, accessories) {
       bottomT: set.bottom.T,
     });
   for (const b of s.layout?.boards || s.panels) {
-    if (b.woodRef) continue;
+    if (b.woodRef && !b.woodInherited) continue;
     const ref = woodFor(s, b);
     if (ref) updateBoardThickness(b, ref.T);
   }
@@ -85,11 +89,25 @@ export function bindFreeMaterials(input, set, accessories) {
   return next;
 }
 export function defaultBindFree(input, catalog) {
-  if (input.materialSet) return input;
+  if (input.materialSet)
+    return input.materialSet.version === 2
+      ? input
+      : bindFreeMaterials(
+          input,
+          upgradeMaterialDefaults(input.materialSet, catalog),
+          input.accessorySet,
+        );
   return bindFreeMaterials(input, defaultMaterialSet(catalog), defaultAccessorySet(catalog));
 }
 export function defaultBindCabinet(input, catalog) {
-  if (input.model.materialSet) return input;
+  if (input.model.materialSet)
+    return input.model.materialSet.version === 2
+      ? input
+      : bindCabinetMaterials(
+          input,
+          upgradeMaterialDefaults(input.model.materialSet, catalog),
+          input.model.accessorySet,
+        );
   return bindCabinetMaterials(input, defaultMaterialSet(catalog), defaultAccessorySet(catalog));
 }
 export function selectPieceWood(input, id, wood) {
@@ -100,7 +118,10 @@ export function selectPieceWood(input, id, wood) {
     validateWood(wood);
     const c = calculateFreeDesign(s),
       i = c.parts.findIndex((p) => p.id === id);
-    if (Math.abs(c.cuts[i].final[2] - wood.T) > 0.01)
+    if (
+      !(isPlinth(p) && s.materialSet?.version === 2 && p.binding !== 'fixed') &&
+      Math.abs(c.cuts[i].final[2] - wood.T) > 0.01
+    )
       throw Error(
         'سمك الخامة ' +
           wood.T +
@@ -127,7 +148,13 @@ export function selectPieceWood(input, id, wood) {
   }
   if (wood) settings.woodRef = clone(wood);
   else delete settings.woodRef;
-  return resolveFreeLayout(s);
+  const next = resolveFreeLayout(s);
+  if (isPlinth(p) && Math.abs(p.d - next.panels.find((q) => q.id === id).d) > 0.01) {
+    const checked = calculateFreeDesign(next);
+    if (checked.issues.length || checked.collisions.length)
+      throw Error([...checked.issues, ...checked.collisions].join(' | '));
+  }
+  return next;
 }
 
 export function selectPieceAccessory(input, id, ref) {

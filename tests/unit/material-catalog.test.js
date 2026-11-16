@@ -123,7 +123,14 @@ for (const t of templates)
     for (let i = 0; i < r.parts.length; i++) {
       const p = r.parts[i],
         thin = p.meta?.orient === 'drawerBottom' || p.layoutKind === 'back';
-      assert.equal(p.woodRef.code, thin ? 'MAT-0002' : 'MAT-0001');
+      assert.equal(
+        p.woodRef.code,
+        thin
+          ? 'MAT-0005'
+          : p.meta?.role === 'face' || p.meta?.role === 'plinth'
+            ? 'MAT-0001'
+            : 'MAT-0004',
+      );
       assert.equal(r.cuts[i].final[2], p.woodRef.T);
     }
   });
@@ -143,7 +150,16 @@ test('desk rear rail is independently measured as W-2T by rail height by T, not 
 });
 test('white body, brown fronts and 8 mm brown bottom/back use exactly three stock identities', () => {
   const s = state(),
-    next = bindFreeMaterials(s, { ...s.materialSet, body: catalog.woods[3] }, s.accessorySet),
+    next = bindFreeMaterials(
+      s,
+      {
+        ...s.materialSet,
+        body: catalog.woods[3],
+        back: catalog.woods[1],
+        bottom: catalog.woods[1],
+      },
+      s.accessorySet,
+    ),
     rs = rows(next),
     plan = nestOrder(rs, settings(rs));
   assert.deepEqual(
@@ -169,7 +185,7 @@ test('per-piece wood is physical, controls 3D metadata and persists without chan
   assert.throws(() => selectPieceWood(s, p.id, catalog.woods[1]), /سمك/);
   assert.equal(
     selectPieceWood(next, p.id, null).panels.find((p) => p.id === q.id).woodRef.code,
-    'MAT-0001',
+    'MAT-0004',
   );
 });
 test('changing body SKU thickness recalculates side, shelves and drawer construction together', () => {
@@ -198,7 +214,11 @@ test('same SKU with renamed labels and prices packs together, different decor ne
   const all = [...rs, ...second],
     plan = nestOrder(all, settings(all));
   validateSheetPlan(plan, all, settings(all));
-  assert.equal(new Set(plan.filter((s) => s.T === 18).map((s) => s.stockGroup)).size, 1);
+  assert.equal(
+    new Set(plan.filter((s) => s.T === 18 && s.materialId === 'MAT-0001').map((s) => s.stockGroup))
+      .size,
+    1,
+  );
   const bad = structuredClone(all);
   bad[0].woodRef.T = 8;
   assert.throws(() => validateOrderCuts(bad));
@@ -249,7 +269,7 @@ test('new material envelopes preserve snapshots; older envelopes remain readable
   };
   const [copy] = decodeProjectBackup(JSON.stringify({ projectVersion: 4, projects: [p] }), [p]);
   assert.deepEqual(copy.units[0].data.state.materialSet, s.materialSet);
-  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 5, projects: [p] })));
+  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 6, projects: [p] })));
 });
 
 test('50 mm cabinet feet stay physical: real timber or ready hardware, never HPL 18', () => {
@@ -338,7 +358,9 @@ test('catalogue material cannot use an unidentified or grain-free sheet for grai
 test('valid grained stock remains usable when a cheaper invalid grain-free alternative exists', () => {
   const rs = rows(state()),
     opt = settings(rs),
-    bad = opt.stock.map((s) => ({ ...s, id: 'bad-' + s.id, grain: 'free', cost: 0 }));
+    bad = opt.stock
+      .filter((s) => s.grain !== 'free')
+      .map((s) => ({ ...s, id: 'bad-' + s.id, grain: 'free', cost: 0 }));
   const options = { ...opt, stock: [...bad, ...opt.stock] },
     plan = nestOrder(rs, options);
   validateSheetPlan(plan, rs, options);

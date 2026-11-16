@@ -1019,7 +1019,14 @@ export function createFreeStudio({
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: state.materialSet ? 10 : 9, item }, null, 2),
+        JSON.stringify(
+          {
+            freeDesignerVersion: state.materialSet?.version === 2 ? 11 : state.materialSet ? 10 : 9,
+            item,
+          },
+          null,
+          2,
+        ),
         'application/json',
       );
       window.dispatchEvent(new Event('fds-unit-saved'));
@@ -1135,7 +1142,7 @@ export function createFreeStudio({
     const d = draft.read();
     if (d) {
       state = d.state;
-      if (!state.materialSet)
+      if (!state.materialSet || state.materialSet.version === 1)
         try {
           state = defaultBindFree(state, catalogStore.read());
         } catch (e) {
@@ -1314,7 +1321,7 @@ export function createFreeStudio({
     },
     openSaved(item, identity = null) {
       state = validateFreeData(item.state);
-      if (!state.materialSet)
+      if (!state.materialSet || state.materialSet.version === 1)
         try {
           state = defaultBindFree(state, catalogStore.read());
         } catch (e) {

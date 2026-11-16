@@ -147,7 +147,10 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   else list.push(item);
   return validateCatalog(c);
 }
+export const isPlinth = (p) =>
+  p?.layoutKind === 'plinth' || p?.kind === 'plinth' || p?.meta?.role === 'plinth';
 export function materialGroup(p) {
+  if (isPlinth(p)) return 'front';
   if (p.meta?.orient === 'drawerBottom') return 'bottom';
   if (
     p.layoutKind === 'back' ||
@@ -162,7 +165,7 @@ export function materialGroup(p) {
   return 'body';
 }
 export function validateMaterialSet(set) {
-  if (!set || set.version !== 1) throw Error('ربط الخامات غير مدعوم.');
+  if (!set || ![1, 2].includes(set.version)) throw Error('ربط الخامات غير مدعوم.');
   for (const k of ['body', 'front', 'back', 'bottom']) validateWood(set[k]);
   if (set.drawers) validateWood(set.drawers);
   return clone(set);
@@ -181,11 +184,11 @@ export function defaultMaterialSet(c = initialCatalog()) {
       c.woods.find((w) => w.code === code) || initialCatalog().woods.find((w) => w.code === code),
     );
   return {
-    version: 1,
-    body: get('MAT-0001'),
+    version: 2,
+    body: get('MAT-0004'),
     front: get('MAT-0001'),
-    back: get('MAT-0002'),
-    bottom: get('MAT-0002'),
+    back: get('MAT-0005'),
+    bottom: get('MAT-0005'),
   };
 }
 export function defaultAccessorySet(c = initialCatalog()) {
@@ -206,10 +209,11 @@ export function woodFor(state, p) {
   if (p.legRef) return null;
   if (p.meta?.role === 'leg' && !p.woodRef) return null;
   if (p.woodRef === null) return null;
+  const group = isPlinth(p) && state.materialSet?.version !== 2 ? 'body' : materialGroup(p);
   return (
     (p.woodRef && !p.woodInherited ? p.woodRef : null) ||
-    state.materialSet?.[materialGroup(p)] ||
-    (materialGroup(p) === 'drawers' ? state.materialSet?.body : null) ||
+    state.materialSet?.[group] ||
+    (group === 'drawers' ? state.materialSet?.body : null) ||
     null
   );
 }
@@ -283,4 +287,20 @@ export function validateAccessoryRows(rows) {
       throw Error('كميات أو أسعار الإكسسوارات غير متطابقة.');
   }
   return rows;
+}
+
+export function upgradeMaterialDefaults(input, catalog = initialCatalog()) {
+  const set = validateMaterialSet(input);
+  if (set.version === 2) return set;
+  const seeds = initialCatalog(),
+    current = defaultMaterialSet(catalog);
+  for (const k of ['body', 'back', 'bottom', 'drawers']) {
+    const old = seeds.woods.find(
+      (w) => w.code === (['back', 'bottom'].includes(k) ? 'MAT-0002' : 'MAT-0001'),
+    );
+    if (set[k] && stockIdentity(set[k]) === stockIdentity(old))
+      set[k] = clone(current[k] || current.body);
+  }
+  set.version = 2;
+  return set;
 }

@@ -768,7 +768,7 @@ export function createCalculationContext(input) {
         m.baseRecess,
         x1 - x0,
         bY,
-        T,
+        plinthThickness('plinthFront'),
         'plinth',
         0,
         0,
@@ -779,10 +779,10 @@ export function createCalculationContext(input) {
         'وزرة خلفية بين الجوانب',
         x0,
         0,
-        D - T,
+        D - plinthThickness('plinthRear'),
         x1 - x0,
         bY,
-        T,
+        plinthThickness('plinthRear'),
         'plinth',
         0,
         0,
@@ -797,7 +797,7 @@ export function createCalculationContext(input) {
         m.baseRecess,
         W,
         m.baseHeight,
-        T,
+        plinthThickness('plinthFront'),
         'plinth',
         0,
         0,
@@ -808,10 +808,10 @@ export function createCalculationContext(input) {
         'وزرة خلفية منفصلة',
         0,
         -m.baseHeight,
-        D - T,
+        D - plinthThickness('plinthRear'),
         W,
         m.baseHeight,
-        T,
+        plinthThickness('plinthRear'),
         'plinth',
         0,
         0,
@@ -1393,6 +1393,21 @@ export function createCalculationContext(input) {
         }
       }
     }
+    const plinths = parts.filter((p) => p.meta?.role === 'plinth');
+    for (let i = 0; i < plinths.length; i++)
+      for (let j = i + 1; j < plinths.length; j++) {
+        const a = plinths[i],
+          b = plinths[j];
+        if (
+          ['x', 'y', 'z'].every(
+            (axis, k) =>
+              Math.min(a[axis] + a[['w', 'h', 'd'][k]], b[axis] + b[['w', 'h', 'd'][k]]) -
+                Math.max(a[axis], b[axis]) >
+              0.01,
+          )
+        )
+          throw Error('سماكات الوزرة تتداخل داخل عمق الجسم.');
+      }
     for (const p of parts) {
       const ds = dims(p),
         cs = cutDims(p);
@@ -1423,6 +1438,11 @@ export function createCalculationContext(input) {
     }
   }
 
+  function plinthThickness(id) {
+    return model.materialSet?.version === 2
+      ? (partConfig[id]?.woodRef?.T ?? model.materialSet.front.T)
+      : model.T;
+  }
   function partWood(p) {
     const cfg = partConfig[p.id] || {};
     if (cfg.legRef) return null;
@@ -1479,6 +1499,21 @@ export function createCalculationContext(input) {
   }
   function verifyCuts() {
     checkPanels();
+    const plinths = parts.filter((p) => p.meta?.role === 'plinth');
+    for (let i = 0; i < plinths.length; i++)
+      for (let j = i + 1; j < plinths.length; j++) {
+        const a = plinths[i],
+          b = plinths[j];
+        if (
+          ['x', 'y', 'z'].every(
+            (axis, k) =>
+              Math.min(a[axis] + a[['w', 'h', 'd'][k]], b[axis] + b[['w', 'h', 'd'][k]]) -
+                Math.max(a[axis], b[axis]) >
+              0.01,
+          )
+        )
+          throw Error('سماكات الوزرة تتداخل داخل عمق الجسم.');
+      }
     for (const p of parts) {
       const ds = dims(p),
         cs = cutDims(p),

@@ -35,12 +35,12 @@ try {
   );
   await p
     .locator('#materials')
-    .screenshot({ path: path.join(root, 'docs/catalog-woods-v1.12.0.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/catalog-woods-v1.13.0.jpg'), quality: 80 });
   await p.locator('#catalogAccessoryTab').click();
   check((await p.locator('#catalogRows tr').count()) === 4, 'four requested accessory types');
   await p
     .locator('#materials')
-    .screenshot({ path: path.join(root, 'docs/catalog-accessories-v1.12.0.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/catalog-accessories-v1.13.0.jpg'), quality: 80 });
   async function price(code, value) {
     await p.locator('[data-catalog-edit="' + code + '"]').click();
     await p.locator('#catalogPrice').fill(String(value));
@@ -119,16 +119,17 @@ try {
     before = await read(),
     numeric = calculateFreeDesign(before).cuts;
   check(
-    before.materialSet.body.code === 'MAT-0001' &&
-      before.materialSet.back.code === 'MAT-0002' &&
+    before.materialSet.body.code === 'MAT-0004' &&
+      before.materialSet.back.code === 'MAT-0005' &&
       before.materialSet.bottom.T === 8,
-    'all templates begin with the requested brown 18/8 allocation',
+    'templates begin with white body/back and brown fronts',
   );
   check(
     (await p.locator('#freeT').evaluate((e) => e.readOnly)) &&
       (await p.locator('#freeB').evaluate((e) => e.readOnly)),
     'thickness follows the selected materials',
   );
+  await p.locator('#materialGroup_back').selectOption('MAT-0002');
   await p.locator('#materialGroup_body').selectOption('MAT-0004');
   await p.locator('#materialGroup_bottom').selectOption('MAT-0005');
   await p.locator('#accessoryGroup_slide').selectOption('ACC-0005');

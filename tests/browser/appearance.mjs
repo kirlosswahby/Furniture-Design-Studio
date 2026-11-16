@@ -231,7 +231,7 @@ try {
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
   release.on('dialog', (d) => d.accept());
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_12_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_13_0.html');
   await offline.setOffline(true);
   await load(release);
   await release.locator('#appearanceFront').click();
@@ -246,7 +246,7 @@ try {
   local.on('dialog', (d) => d.accept());
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_12_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_13_0.html', import.meta.url).href,
     );
     await load(local);
     await local.locator('#appearanceFront').click();

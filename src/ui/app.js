@@ -1670,7 +1670,21 @@ $('saveForm').addEventListener('submit', (e) => {
     $('designName').textContent = '✓ ' + name;
     download(
       'furniture-' + name.replace(/[\\/:*?"<>|]/g, '-') + '.json',
-      JSON.stringify({ version: entry.data.model.materialSet ? 9 : 8, items: [entry] }, null, 2),
+      JSON.stringify(
+        {
+          version:
+            entry.data.model.materialSet?.version === 2
+              ? 10
+              : entry.data.model.materialSet?.version === 2
+                ? 10
+                : model.materialSet
+                  ? 9
+                  : 8,
+          items: [entry],
+        },
+        null,
+        2,
+      ),
       'application/json',
     );
     alert(
@@ -1996,7 +2010,11 @@ $('addToLibrary').onclick = () => {
     download(
       'furniture-template-' + item.id + '.json',
       JSON.stringify(
-        { libraryVersion: item.data.model.materialSet ? 3 : 1, templates: [item] },
+        {
+          libraryVersion:
+            item.data.model.materialSet?.version === 2 ? 4 : item.data.model.materialSet ? 3 : 1,
+          templates: [item],
+        },
         null,
         2,
       ),
@@ -2012,7 +2030,7 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: 3,
+        libraryVersion: 4,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2079,7 +2097,14 @@ $('importInput').onchange = async (e) => {
 $('jsonBtn').onclick = () =>
   download(
     'furniture-design.json',
-    JSON.stringify({ version: model.materialSet ? 9 : 8, data: snapshot() }, null, 2),
+    JSON.stringify(
+      {
+        version: model.materialSet?.version === 2 ? 10 : model.materialSet ? 9 : 8,
+        data: snapshot(),
+      },
+      null,
+      2,
+    ),
     'application/json',
   );
 $('runChecksBtn').onclick = () => {
@@ -2456,7 +2481,7 @@ $('projectExport').onclick = () =>
               isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
             ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
         )
-          ? 4
+          ? 5
           : projectsStore().some((p) =>
                 (p.orders || []).some(
                   (o) =>
