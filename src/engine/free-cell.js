@@ -14,14 +14,14 @@ export function cellParts(state, spaces) {
       cfg = {
         mount: 'inset',
         gap: 2,
-        thickness: T,
+        thickness: state.materialSet?.front.T ?? T,
         drawers: 2,
         slide: 12.5,
         rear: 30,
         topOffset: 30,
         bottomOffset: 30,
-        drawerT: 18,
-        bottomT: 8,
+        drawerT: (state.materialSet?.drawers || state.materialSet?.body)?.T ?? 18,
+        bottomT: state.materialSet?.bottom.T ?? 8,
         bottomMode: 'inside',
         bottomRise: 10,
         depth: 0,
@@ -31,6 +31,7 @@ export function cellParts(state, spaces) {
       };
     const back = state.panels.find((p) => p.layoutKind === 'back'),
       D = back ? back.z : state.D;
+    if (state.materialSet) doc.model.materialSet = structuredClone(state.materialSet);
     Object.assign(doc.model, {
       W: cell.w + 2 * T,
       H: cell.h + 2 * T,

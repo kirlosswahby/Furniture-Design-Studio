@@ -1,6 +1,8 @@
-const keys = ['materialName', 'grain', 'edges', 'excludeFromCut', 'shelfType'];
+import { validateWood, validateAccessory } from './material-catalog.js';
+const keys = ['materialName', 'grain', 'edges', 'excludeFromCut', 'shelfType', 'woodRef', 'legRef'];
 /** Only manufacturing metadata may override resolved parts; geometry remains in the layout. */
 export function validatePartSettings(p) {
+  if (p?.legRef && p?.woodRef) throw Error('القطعة لا تجمع خشبًا وإكسسوارًا جاهزًا.');
   if (
     !p ||
     typeof p !== 'object' ||
@@ -13,6 +15,11 @@ export function validatePartSettings(p) {
     (typeof p.materialName !== 'string' || !p.materialName.trim() || p.materialName.length > 120)
   )
     throw Error('اسم خامة غير صالح.');
+  if (p.legRef !== undefined && p.legRef !== null) {
+    validateAccessory(p.legRef);
+    if (p.legRef.kind !== 'leg') throw Error('هذه القطعة تقبل رجلًا جاهزة فقط.');
+  }
+  if (p.woodRef !== undefined && p.woodRef !== null) validateWood(p.woodRef);
   if (p.grain !== undefined && !['L', 'W', 'free'].includes(p.grain))
     throw Error('اتجاه عروق غير صالح.');
   if (p.excludeFromCut !== undefined && typeof p.excludeFromCut !== 'boolean')

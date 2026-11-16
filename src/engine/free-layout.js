@@ -1,3 +1,10 @@
+import {
+  decorateWood,
+  validateMaterialSet,
+  validateAccessory,
+  validateWood,
+  validateAccessorySet,
+} from '../domain/material-catalog.js';
 import { prepareGenerated, isGeneratedJoint, frameKinds } from './generated-cabinet.js';
 import { validatePartSettings } from '../domain/part-settings.js';
 import { createTemplateDesign } from '../domain/template-design.js';
@@ -179,6 +186,12 @@ export function validateLayout(state) {
       throw Error('ارتداد رف خلية غير صالح.');
     if (b.rearDepth !== undefined && (!Number.isFinite(b.rearDepth) || b.rearDepth <= 0))
       throw Error('عمق قطعة غير صالح.');
+    if (b.woodRef) validateWood(b.woodRef);
+    if (b.legRef) {
+      validateAccessory(b.legRef);
+      if (b.legRef.kind !== 'leg' || b.meta?.role !== 'leg')
+        throw Error('إكسسوار لا يطابق نوع القطعة.');
+    }
     ids.add(b.id);
     if (b.bounds)
       for (const key of Object.keys(frame)) {
@@ -462,6 +475,9 @@ export function resolveFreeLayout(input) {
   for (const p of s.panels) {
     const settings = s.partSettings?.[p.id] || {};
     Object.assign(p, { ...settings, edges: { ...p.edges, ...settings.edges } });
+    if (p.legRef && p.meta?.role !== 'leg') throw Error('لا يجوز تحويل لوح إلى رجل جاهزة.');
+    if (Object.hasOwn(settings, 'woodRef')) p.woodInherited = false;
+    Object.assign(p, decorateWood(s, p));
   }
   return s;
 }
@@ -1115,6 +1131,8 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
     B: m.B,
     E: m.E,
     sourceDocument: clone(document),
+    ...(m.materialSet ? { materialSet: clone(m.materialSet) } : {}),
+    ...(m.accessorySet ? { accessorySet: clone(m.accessorySet) } : {}),
     ...(m.appearance ? { appearance: clone(m.appearance) } : {}),
     layout: { version: 6, policy: 'divider-continuous', gap: 0, boards: [], partIds: {} },
   });

@@ -88,6 +88,13 @@ export function appearanceForFinish(finish = 'wood') {
   return { version: 1, body: id, front: id, grainScale: 1 };
 }
 export function appearanceOf(state) {
+  if (state.materialSet)
+    return {
+      version: 1,
+      body: state.materialSet.body.finishId,
+      front: state.materialSet.front.finishId,
+      grainScale: state.appearance?.grainScale ?? 1,
+    };
   return state.appearance
     ? validateAppearance(state.appearance)
     : appearanceForFinish(state.finish);

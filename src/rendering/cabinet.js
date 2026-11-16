@@ -1,3 +1,5 @@
+import { hingeCount } from '../engine/accessories.js';
+import { woodFor } from '../domain/material-catalog.js';
 import { paintMaterial } from './material-surface.js';
 import { escapeHtml } from './html.js';
 import { round } from '../domain/numbers.js';
@@ -76,7 +78,7 @@ export function createCabinetRenderer(bindings) {
     if (showAccessories) {
       for (let face of parts.filter((q) => q.kind === 'face')) {
         if (face.meta.drawer === undefined) {
-          let count = face.h > 1000 ? 3 : 2,
+          let count = hingeCount(face.h),
             side = face.meta.hinge === 'right' ? face.x + face.w - 14 : face.x + 5;
           for (let i = 0; i < count; i++) {
             let yy =
@@ -211,10 +213,18 @@ export function createCabinetRenderer(bindings) {
                 : pal[index === 4 ? 0 : index === 2 || index === 3 ? 1 : 2];
       ctx.fillStyle = col;
       if (
-        !model.appearance ||
+        (!model.appearance && !model.materialSet) ||
         !paintMaterial(ctx, {
-          appearance: model.appearance,
-          part: { ...p, grain: partConfig[p.id]?.grain || 'L' },
+          appearance: model.appearance || {
+            body: 'oak-natural',
+            front: 'oak-natural',
+            grainScale: 1,
+          },
+          part: {
+            ...p,
+            woodRef: woodFor(model, { ...p, woodRef: partConfig[p.id]?.woodRef }),
+            grain: partConfig[p.id]?.grain || 'L',
+          },
           index,
           local: f.local,
           screen: points,

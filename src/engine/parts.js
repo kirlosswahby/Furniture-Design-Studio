@@ -1,6 +1,7 @@
 export function dims(p) {
   const r = p.meta.role,
     axis = p.meta.orient;
+  if (axis === 'verticalRail') return [p.w, p.h, p.d];
   if (r === 'side' || r === 'divider') return [p.h, p.d, p.w];
   if (r === 'bottom' || r === 'top' || r === 'shelf' || r === 'rail') return [p.w, p.d, p.h];
   if (r === 'back' || r === 'face') return [p.h, p.w, p.d];

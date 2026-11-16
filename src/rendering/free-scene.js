@@ -1,3 +1,4 @@
+import { effectiveHardware, hingeCount, handleLength } from '../engine/accessories.js';
 /** Display geometry only: accessories and groove removal never enter cuts or saved panels. */
 export function subtractBox(p, cut) {
   const x = Math.max(p.x, cut.x),
@@ -38,21 +39,22 @@ export function displayScene(state, derive, view = {}) {
     mesh.push({
       ...p,
       owner: p,
-      wood: true,
+      wood: !p.legRef,
+      ...(p.legRef ? { color: p.legRef.color } : {}),
       ...(pieces.length > 1 ? { geometry: unionSurface(pieces) } : {}),
     });
     const add = (kind, x, y, z, w, h, d, color = '#aeb9c4', fixed = false) =>
       mesh.push({ ...p, x, y, z, w, h, d, color, owner: p, hardware: kind, fixed, wood: false });
     if (view.hardware === false) continue;
     if (isFace) {
-      const hw = p.meta?.hardware || {},
+      const hw = effectiveHardware(state, p),
         drawer = p.meta?.drawer !== undefined,
         hinge = p.meta?.hinge || 'right',
         style = hw.handle || 'bar';
       if (style !== 'none') {
         const vertical = !drawer,
           available = (vertical ? p.h : p.w) - 20,
-          length = Math.min(hw.handleSize || 96, Math.max(16, available)),
+          length = handleLength(p, hw),
           cx =
             drawer || hw.handlePosition === 'center'
               ? p.x + p.w / 2
@@ -67,24 +69,24 @@ export function displayScene(state, derive, view = {}) {
           style === 'bar' && vertical
             ? Math.max(p.y + length / 2 + 8, Math.min(rawCy, p.y + p.h - length / 2 - 8))
             : rawCy;
-        if (style === 'knob') add('knob', cx - 7, cy - 7, p.z - 22, 14, 14, 22, '#384653');
+        if (style === 'knob') add('knob', cx - 7, cy - 7, p.z - 22, 14, 14, 22, hw.handleColor);
         else if (vertical) {
-          add('handle', cx - 4, cy - length / 2, p.z - 28, 8, length, 8, '#384653');
+          add('handle', cx - 4, cy - length / 2, p.z - 28, 8, length, 8, hw.handleColor);
           for (const sy of [-1, 1])
             add('handle', cx - 4, cy + (sy * length) / 2 - 4, p.z - 20, 8, 8, 20, '#556675');
         } else {
-          add('handle', cx - length / 2, cy - 4, p.z - 28, length, 8, 8, '#384653');
+          add('handle', cx - length / 2, cy - 4, p.z - 28, length, 8, 8, hw.handleColor);
           for (const sx of [-1, 1])
             add('handle', cx + (sx * length) / 2 - 4, cy - 4, p.z - 20, 8, 8, 20, '#556675');
         }
       }
       if (!drawer && view.hinges !== false) {
-        const count = p.h > 1000 ? 3 : 2,
+        const count = hingeCount(p.h),
           offset = Math.min(90, p.h / 4);
         for (let i = 0; i < count; i++) {
           const yy = p.y + offset + ((p.h - 2 * offset) * i) / (count - 1),
             xx = hinge === 'left' ? p.x + 8 : p.x + p.w - 36;
-          add('hinge', xx, yy - 16, p.z + p.d, 28, 32, 6);
+          add('hinge', xx, yy - 16, p.z + p.d, 28, 32, 6, hw.hingeColor);
           add('hinge-cup', xx - 3, yy - 17, p.z + p.d + 6, 34, 34, 3, '#d1dae3');
           add(
             'hinge',
@@ -102,8 +104,10 @@ export function displayScene(state, derive, view = {}) {
     if (p.meta?.orient === 'drawerSide' && view.slides !== false) {
       const xx = p.id.endsWith('SideL') ? p.x - 4 : p.x + p.w,
         yy = p.y + p.h * 0.35;
-      add('slide-fixed', xx, yy, p.z, 4, 20, p.d, '#8393a2', true);
-      add('slide-moving', xx - 1, yy + 5, p.z, 6, 10, p.d, '#dbe3eb');
+      const hw = effectiveHardware(state, p),
+        len = hw.slideLength ?? p.d;
+      add('slide-fixed', xx, yy, p.z, 4, 20, len, hw.slideColor, true);
+      add('slide-moving', xx - 1, yy + 5, p.z, 6, 10, len, '#dbe3eb');
     }
   }
   return mesh;

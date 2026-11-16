@@ -1,3 +1,4 @@
+import { woodFor, woodOrderFields } from '../domain/material-catalog.js';
 import { receivesBackGroove } from './free-geometry.js';
 import { validateDesignData } from '../domain/design.js';
 import { calculateFreeDesign, validateFreeData } from './free-designer.js';
@@ -34,12 +35,14 @@ export function collectWorkspaceCuts(project, unit) {
       unitRevision: unit.revision || 1,
       name: p.name,
       kind: p.sourceKind || p.meta?.role || p.layoutKind || p.role,
-      cut: !p.excludeFromCut,
+      cut: !p.excludeFromCut && !p.legRef,
+      ...(p.legRef ? { accessoryCode: p.legRef.code } : {}),
       L: c.cut[0],
       W: c.cut[1],
       T: c.cut[2],
       finalL: c.final[0],
       finalW: c.final[1],
+      ...woodOrderFields(woodFor(s, p)),
       material: p.materialName || (p.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق'),
       grain: p.grain,
       edgeMm: s.E,

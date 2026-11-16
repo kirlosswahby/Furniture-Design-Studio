@@ -174,7 +174,7 @@ export function createFreeRenderer(bindings) {
         ? '#2563eb'
         : f.p.hardware
           ? '#526170'
-          : finishById(appearance[visualGroup(f.p)]).kind === 'solid'
+          : finishById(f.p.woodRef?.finishId || appearance[visualGroup(f.p)]).kind === 'solid'
             ? '#8a8c89'
             : '#846a4c';
       freeCtx.lineWidth = highlighted ? 3 : 0.8;

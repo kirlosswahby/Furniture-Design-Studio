@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
+import { appearanceOf } from '../../src/domain/appearance.js';
 import { calculateFreeDesign } from '../../src/engine/free-designer.js';
 await buildHtml();
 await buildHtml({ test: true });
@@ -12,6 +13,12 @@ const check = (v, m) => {
   assert.ok(v, m);
   count++;
 };
+const geom = (ps) =>
+  ps.map((p) =>
+    Object.fromEntries(
+      ['id', 'x', 'y', 'z', 'w', 'h', 'd', 'grain', 'edges'].map((k) => [k, p[k]]),
+    ),
+  );
 const bitmap = (p) => p.locator('#freeCanvas').evaluate((c) => c.toDataURL());
 async function load(p) {
   await p.locator('#newBtn').click();
@@ -43,49 +50,46 @@ try {
   const read = () => p.evaluate(() => __fdsTest.read().freeState),
     before = await read(),
     original = calculateFreeDesign(before);
-  check(
-    (await p.locator('[data-finish]').count()) === 12,
-    'twelve labelled wood and solid swatches',
-  );
+  check((await p.locator('[data-wood]').count()) === 5, 'five actual catalog wood swatches');
   await p.locator('#freeIndependent').check();
   await p.locator('#appearanceBody').click();
-  await p.locator('[data-finish=solid-white]').click();
+  await p.locator('[data-wood=MAT-0004]').click();
   await p.locator('#appearanceFront').click();
-  await p.locator('[data-finish=walnut]').click();
+  await p.locator('[data-wood=MAT-0001]').click();
   let s = await read();
   check(
-    s.appearance.body === 'solid-white' && s.appearance.front === 'walnut',
+    appearanceOf(s).body === 'solid-white' && appearanceOf(s).front === 'walnut',
     'independent body and front palette',
   );
-  assert.deepEqual(calculateFreeDesign(s).parts, original.parts);
+  assert.deepEqual(geom(calculateFreeDesign(s).parts), geom(original.parts));
   assert.deepEqual(calculateFreeDesign(s).cuts, original.cuts);
   count += 2;
   check(
-    JSON.stringify(s.layout) === JSON.stringify(before.layout),
+    JSON.stringify(geom(s.layout.boards)) === JSON.stringify(geom(before.layout.boards)),
     'visual editing bypasses independent-shelf topology commands',
   );
   await p.locator('#freeIndependent').uncheck();
   const image = await bitmap(p);
-  await p.locator('[data-finish=solid-white]').click();
+  await p.locator('[data-wood=MAT-0004]').click();
   check((await bitmap(p)) !== image, 'real canvas changes between wood grain and solid fronts');
   await p.locator('#freeViewUndo').click();
   check(
-    (await read()).appearance.front === 'walnut',
+    appearanceOf(await read()).front === 'walnut',
     'one undo restores the selected visual finish',
   );
   await p.locator('#appearanceScale').fill('150');
   await p.locator('#appearanceScale').dispatchEvent('change');
-  check((await read()).appearance.grainScale === 1.5, 'grain scale applied');
+  check(appearanceOf(await read()).grainScale === 1.5, 'grain scale applied');
   await p.locator('#freeViewUndo').click();
-  check((await read()).appearance.grainScale === 1, 'scale undo without geometry edits');
+  check(appearanceOf(await read()).grainScale === 1, 'scale undo without geometry edits');
   await p.locator('#workspaceSaveDefaults').click();
   await p.locator('#appearanceBody').click();
-  await p.locator('[data-finish=solid-brown]').click();
+  await p.locator('[data-wood=MAT-0001]').click();
   await p.locator('#workspaceLoadDefaults').click();
   await p.locator('#freePlanConfirm').click();
   check(
-    (await read()).appearance.body === 'solid-white' &&
-      (await read()).appearance.front === 'walnut',
+    appearanceOf(await read()).body === 'solid-white' &&
+      appearanceOf(await read()).front === 'walnut',
     'defaults retain both appearances',
   );
   await p.locator('#workspaceFullscreen').click();
@@ -95,7 +99,7 @@ try {
     'palette remains usable in enlarged 3D view',
   );
   await p.locator('#appearanceFront').click();
-  await p.locator('[data-finish=oak-natural]').click();
+  await p.locator('[data-wood=MAT-0003]').click();
   await p.keyboard.press('Escape');
   check(
     await p.evaluate(() => document.body.classList.contains('design-fullscreen')),
@@ -108,12 +112,12 @@ try {
   );
   await p.keyboard.press('Escape');
   await p.locator('#appearanceFront').click();
-  await p.locator('[data-finish=walnut]').click();
+  await p.locator('[data-wood=MAT-0001]').click();
   answers.push('1', 'White body and walnut fronts');
   await p.locator('#workspaceProject').click();
   check(
     await p.evaluate(
-      () => __fdsTest.readProjects()[0].units[0].data.state.appearance.front === 'walnut',
+      () => __fdsTest.readProjects()[0].units[0].data.state.materialSet.front.finishId === 'walnut',
     ),
     'project unit keeps appearance',
   );
@@ -129,7 +133,7 @@ try {
   const buffer = Buffer.concat(chunks),
     saved = JSON.parse(buffer.toString());
   check(
-    saved.item.state.appearance.front === 'walnut' &&
+    saved.item.state.materialSet.front.finishId === 'walnut' &&
       saved.item.thumbnail.startsWith('data:image/png;base64,'),
     'JSON and library thumbnail contain material preview',
   );
@@ -139,23 +143,23 @@ try {
     .setInputFiles({ name: 'palette.json', mimeType: 'application/json', buffer });
   await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
   check(
-    (await read()).appearance.body === 'solid-white' &&
-      (await read()).appearance.front === 'walnut',
+    appearanceOf(await read()).body === 'solid-white' &&
+      appearanceOf(await read()).front === 'walnut',
     'free JSON import restores both finishes',
   );
   await p.locator('#freeIso').click();
   await p
     .locator('#freeCanvas')
-    .screenshot({ path: path.join(root, 'docs/materials-v1.11.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'work/materials-current.jpg'), quality: 85 });
   await p
     .locator('#appearanceCard')
-    .screenshot({ path: path.join(root, 'docs/materials-palette-v1.11.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'work/materials-palette-current.jpg'), quality: 85 });
   await p.locator('[data-screen=home]:visible').first().click();
   await p.reload();
   await p.locator('#newBtn').click();
   check(
-    (await read()).appearance.front === 'walnut' &&
-      (await read()).appearance.body === 'solid-white',
+    appearanceOf(await read()).front === 'walnut' &&
+      appearanceOf(await read()).body === 'solid-white',
     'draft resumes materials after reload',
   );
   await p
@@ -166,12 +170,12 @@ try {
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     'palette fits narrow screens without horizontal overflow',
   );
-  check((await p.locator('[data-finish]').count()) === 12, 'all swatches retained on mobile');
+  check((await p.locator('[data-wood]').count()) === 5, 'all swatches retained on mobile');
   await p.setViewportSize({ width: 1600, height: 1150 });
   await p.evaluate(() => {
     const k = 'furnitureStudioPreferences',
       d = JSON.parse(localStorage.getItem(k));
-    d.freeWorkspace.appearance.body = 'unknown';
+    d.freeWorkspace.materialSet.body.code = 'unknown';
     localStorage.setItem(k, JSON.stringify(d));
   });
   const safe = await read();
@@ -227,13 +231,13 @@ try {
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
   release.on('dialog', (d) => d.accept());
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_11_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_12_0.html');
   await offline.setOffline(true);
   await load(release);
   await release.locator('#appearanceFront').click();
-  await release.locator('[data-finish=ash-white]').click();
+  await release.locator('[data-wood=MAT-0003]').click();
   check(
-    (await release.locator('#appearanceFront b').textContent()).includes('عاجي'),
+    (await release.locator('#appearanceFront b').textContent()).includes('جراي'),
     'production textures render offline',
   );
   check(requests.length === 1, 'no texture downloads or external assets');
@@ -242,13 +246,13 @@ try {
   local.on('dialog', (d) => d.accept());
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_11_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_12_0.html', import.meta.url).href,
     );
     await load(local);
     await local.locator('#appearanceFront').click();
-    await local.locator('[data-finish=walnut]').click();
+    await local.locator('[data-wood=MAT-0001]').click();
     check(
-      (await local.locator('#appearanceFront b').textContent()).includes('جوز'),
+      (await local.locator('#appearanceFront b').textContent()).includes('بني'),
       'direct file material selection',
     );
     console.log('materials file:// passed');

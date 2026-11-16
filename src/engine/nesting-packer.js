@@ -25,7 +25,11 @@ export function packSequence(
         (!existing &&
           (sheets.length >= maxSheets ||
             (product.quantity !== null && (used.get(product.id) || 0) >= product.quantity))) ||
-        (product.material && product.material !== part.material) ||
+        (part.materialId && settings.stock?.length && product.materialId !== part.materialId) ||
+        (product.materialId && product.materialId !== part.materialId) ||
+        (product.material &&
+          !(product.materialId && product.materialId === part.materialId) &&
+          product.material !== part.material) ||
         (product.stockGroup && product.stockGroup !== part.stockGroup) ||
         (product.T && Number(product.T) !== Number(part.T))
       )
@@ -101,6 +105,7 @@ export function packSequence(
       sh = {
         id: sheets.length + 1,
         material: part.material,
+        ...(part.materialId ? { materialId: part.materialId } : {}),
         T: Number(part.T),
         stockGroup: part.stockGroup || '',
         stockId: p.id,

@@ -1,3 +1,9 @@
+import {
+  validateMaterialSet,
+  validateAccessorySet,
+  validateWood,
+  validateAccessory,
+} from './material-catalog.js';
 import { validateAppearance } from './appearance.js';
 import { clone } from './numbers.js';
 import { defaults, templates } from './templates.js';
@@ -59,6 +65,8 @@ export function validateDesignData(data) {
     throw Error('بيانات الوحدة غير مكتملة أو نوع القالب غير معروف.');
   const d = clone(data),
     m = { ...clone(defaults), ...d.model };
+  if (m.materialSet) validateMaterialSet(m.materialSet);
+  if (m.accessorySet) validateAccessorySet(m.accessorySet);
   if (m.appearance !== undefined) validateAppearance(m.appearance);
   for (const k of Object.keys(defaults))
     if (typeof defaults[k] === 'number' && (typeof m[k] !== 'number' || !Number.isFinite(m[k])))
@@ -102,6 +110,14 @@ export function validateDesignData(data) {
       (!Array.isArray(d[key]) || d[key].some((x) => typeof x !== 'string'))
     )
       throw Error('قائمة قطع غير صالحة.');
+  for (const cfg of Object.values(d.partConfig || {})) {
+    if (cfg.woodRef && cfg.legRef) throw Error('القطعة لا تجمع خامة خشب وإكسسوارًا جاهزًا.');
+    if (cfg.woodRef) validateWood(cfg.woodRef);
+    if (cfg.legRef) {
+      validateAccessory(cfg.legRef);
+      if (cfg.legRef.kind !== 'leg') throw Error('إكسسوار جزء غير صالح.');
+    }
+  }
   d.model = m;
   return d;
 }

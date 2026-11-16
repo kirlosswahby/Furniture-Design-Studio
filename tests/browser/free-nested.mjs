@@ -87,7 +87,7 @@ try {
   for await (const c of stream) chunks.push(c);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 9 && backup.item.state.layout.version === 8,
+    backup.freeDesignerVersion === 10 && backup.item.state.layout.version === 8,
     'region backup versioned',
   );
   check(backup.item.thumbnail.startsWith('data:image/png;base64,'), 'saved front thumbnail PNG');
@@ -141,7 +141,8 @@ try {
   await apply();
   // Grain intentionally varies across neighbouring pixels; use a solid finish to test coplanar shading.
   await p.locator('#appearanceOpen').click();
-  await p.locator('#workspaceFinish').selectOption('white');
+  await p.locator('#appearanceBody').click();
+  await p.locator('[data-wood=MAT-0004]').click();
   const samples = await p.locator('#freeCanvas').evaluate((c) => {
     const r = c.getBoundingClientRect(),
       dpr = c.width / r.width,

@@ -68,7 +68,7 @@ export function paintMaterial(
   { appearance, part, index, local, screen, invalid = false, bounds },
 ) {
   if (part.hardware || part.kind === 'accessory' || (part.color && !invalid)) return false;
-  const finish = finishById(appearance[visualGroup(part)]);
+  const finish = finishById(part.woodRef?.finishId || appearance[visualGroup(part)]);
   if (!finish) return false;
   ctx.save();
   ctx.fillStyle = finish.base;

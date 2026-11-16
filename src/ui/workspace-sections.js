@@ -8,9 +8,20 @@ export function mountWorkspaceSections({ element: $, selected, redistribute }) {
     cuts = $('freeCuts').closest('.card');
   inspector.querySelector('h2').textContent = 'ضبط القطعة';
   left.prepend(inspector);
+  const moveCard = $('freeMoveStep').closest('.card');
+  const moveTitle = document.createElement('h3');
+  moveTitle.textContent = 'تحريك القطعة المحددة';
+  inspector.append(moveTitle);
+  for (const child of [...moveCard.children]) if (child.tagName !== 'H2') inspector.append(child);
+  moveCard.remove();
   parts.querySelector('h2').firstChild.textContent = 'مكونات التصميم ';
   cuts.id = 'workspaceDetailedCuts';
   grid.append(cuts);
+  const hardware = document.createElement('div');
+  hardware.className = 'card';
+  hardware.innerHTML =
+    '<h2>بيان الإكسسوارات</h2><div class="table-scroll"><table><thead><tr><th>الكود والبند</th><th>المقاس مم</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody id="designAccessories"></tbody></table></div>';
+  grid.append(hardware);
   const recess = $('freeFrontRecess').closest('label'),
     apply = $('freeClearancesApply'),
     add = $('freeAddShelves').closest('.card');

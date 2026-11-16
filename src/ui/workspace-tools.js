@@ -1,3 +1,11 @@
+import { defaultMaterialSet } from '../domain/material-catalog.js';
+import { mountCatalogBindings } from './catalog-bindings.js';
+import {
+  bindFreeMaterials,
+  defaultBindCabinet,
+  selectPieceWood,
+  selectPieceAccessory,
+} from '../engine/material-binding.js';
 import { mountAppearanceControls } from './appearance-controls.js';
 import { appearanceForFinish, validateAppearance } from '../domain/appearance.js';
 import { templates, cats } from '../domain/templates.js';
@@ -17,6 +25,7 @@ export function mountWorkspaceTools({
   read,
   preview,
   selected,
+  selectedIds = () => [],
   view,
   redraw,
   onTemplateOptions,
@@ -24,6 +33,8 @@ export function mountWorkspaceTools({
   onSaveProject,
   projectIdentity,
   onAppearance,
+  catalogStore,
+  openCatalog,
 }) {
   const act = (fn) => {
     try {
@@ -47,7 +58,10 @@ export function mountWorkspaceTools({
       const t = templates.find((t) => t[1] === $('workspaceCatalog').value);
       preview(
         resolveFreeLayout({
-          ...fromCabinetDocument(createTemplateDesign(t[1]), t[2]),
+          ...fromCabinetDocument(
+            defaultBindCabinet(createTemplateDesign(t[1]), catalogStore.read()),
+            t[2],
+          ),
           autoEdgeVersion: 1,
         }),
         'تحميل القالب المرتبط بمحركه الأصلي',
@@ -96,21 +110,58 @@ export function mountWorkspaceTools({
         'تحديث ارتباط القطعة بالمقاس أو الخلية',
       ),
     );
+  const catalogControls = mountCatalogBindings({
+    element: $,
+    store: catalogStore,
+    read,
+    applyMaterials: (set, accessories) =>
+      preview(
+        bindFreeMaterials(read(), set, accessories),
+        'تطبيق خامات التصنيع والسماكات والإكسسوارات',
+      ),
+    openCatalog,
+  });
   $('workspaceMaterialApply').onclick = () =>
     act(() => {
       if (!selected()) throw Error('اختر قطعة أولاً.');
-      preview(
-        setPartSettings(read(), selected(), {
-          materialName: $('workspaceMaterial').value,
+      let next = read();
+      const ids = selectedIds().length ? selectedIds() : [selected()];
+      const ref = catalogControls.selectedWood();
+      for (const id of ids) {
+        next = catalogControls.isCatalogChoice()
+          ? ref?.kind === 'leg'
+            ? selectPieceAccessory(next, id, ref)
+            : selectPieceWood(next, id, ref)
+          : setPartSettings(next, id, {
+              woodRef: null,
+              materialName: $('workspaceMaterial').value,
+            });
+        next = setPartSettings(next, id, {
           grain: $('workspaceGrain').value,
-          excludeFromCut: $('workspaceExclude').checked,
+          excludeFromCut:
+            ref?.kind === 'leg' ||
+            (!read().panels.find((p) => p.id === id)?.legRef && $('workspaceExclude').checked),
           shelfType: $('workspaceShelfType').value,
-        }),
-        'تحديث خامة القطعة والعروق والمطلوب قصه',
-        false,
-      );
+        });
+      }
+      preview(next, 'تحديث خامة القطعة والعروق والمطلوب قصه', false);
     });
-  const appearanceControls = mountAppearanceControls({ element: $, read, onChange: onAppearance });
+  const appearanceControls = mountAppearanceControls({
+    element: $,
+    read,
+    onChange: onAppearance,
+    catalogStore,
+    onWood: (group, wood) =>
+      act(() => {
+        const s = read(),
+          set = { ...(s.materialSet || defaultMaterialSet(catalogStore.read())), [group]: wood };
+        preview(
+          bindFreeMaterials(s, set, s.accessorySet),
+          'تغيير خامة ' + group,
+          s.materialSet?.[group]?.T !== wood.T,
+        );
+      }),
+  });
   $('workspaceFinish').onchange = () =>
     act(() => {
       const finish = $('workspaceFinish').value;
@@ -159,6 +210,7 @@ export function mountWorkspaceTools({
           frontRecess: s.frontRecess ?? 0,
           finish: s.finish || 'wood',
           ...(s.appearance ? { appearance: s.appearance } : {}),
+          ...(s.materialSet ? { materialSet: s.materialSet, accessorySet: s.accessorySet } : {}),
           bodyConfig:
             s.bodyConfig ||
             (s.sourceDocument
@@ -186,6 +238,7 @@ export function mountWorkspaceTools({
         else delete s.sourceDocument.model.appearance;
       }
       if (d.bodyConfig) s = configureBody(s, d.bodyConfig);
+      if (d.materialSet) s = bindFreeMaterials(s, d.materialSet, d.accessorySet);
       preview(resolveFreeLayout(s), 'تطبيق إعداداتك الافتراضية');
     });
   return {
@@ -223,13 +276,13 @@ export function mountWorkspaceTools({
       $('workspaceBinding').value =
         board?.binding ||
         (board?.bounds || board?.anchor || board?.templatePart ? 'linked' : 'fixed');
+      catalogControls.render();
+      catalogControls.renderPiece(p);
       const material =
         p?.materialName || (p?.material === 'back' ? 'HDF / خشب ظهر' : 'كونتر ملزوق');
-      if (![...$('workspaceMaterial').options].some((o) => o.value === material))
-        $('workspaceMaterial').add(new Option(material, material));
-      $('workspaceMaterial').value = material;
       $('workspaceGrain').value = p?.grain || 'L';
-      $('workspaceExclude').checked = !!p?.excludeFromCut;
+      $('workspaceExclude').checked = !!p?.excludeFromCut || !!p?.legRef;
+      $('workspaceExclude').disabled = !!p?.legRef;
       $('workspaceShelfType').value = p?.shelfType || p?.meta?.shelfType || 'adjustable';
       $('workspaceShelfType').closest('label').hidden = p?.layoutKind !== 'shelf';
       $('workspaceSaveProject').hidden = !projectIdentity?.()?.projectId;

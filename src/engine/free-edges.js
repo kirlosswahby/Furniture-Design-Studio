@@ -2,6 +2,7 @@
 export function edgeAxes(p) {
   const orient = p.meta?.orient,
     r = p.meta?.role;
+  if (orient === 'verticalRail') return ['x', 'y'];
   if (orient === 'drawerSide') return ['z', 'y'];
   if (orient === 'drawerEnd' || r === 'plinth') return ['x', 'y'];
   if (orient === 'drawerBottom' || p.role === 'horizontal') return ['x', 'z'];

@@ -1128,3 +1128,23 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 .appearance-dialog > button {
   margin-bottom: 10px;
 }
+.catalog-dialog {
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  padding: 20px;
+}
+.catalog-dialog::backdrop {
+  background: #17283d66;
+}
+#catalogFormError {
+  color: #b42318;
+}
+#assemblyMaterials select {
+  font-size: 12px;
+}
+#catalogActive {
+  width: auto;
+}

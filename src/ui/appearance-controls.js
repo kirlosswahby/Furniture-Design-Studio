@@ -1,9 +1,10 @@
 import { finishes, appearanceOf, appearanceForFinish } from '../domain/appearance.js';
 import { drawFinishSample } from '../rendering/wood-texture.js';
 /** Shared palette is visual metadata; all edits go through one document transaction. */
-export function mountAppearanceControls({ element: $, read, onChange }) {
+export function mountAppearanceControls({ element: $, read, onChange, catalogStore, onWood }) {
   let target = 'body',
-    lastKey = '';
+    lastKey = '',
+    woodKey = '';
   const card = document.createElement('div');
   card.className = 'card';
   card.id = 'appearanceCard';
@@ -32,29 +33,65 @@ export function mountAppearanceControls({ element: $, read, onChange }) {
   prompt.disabled = true;
   $('workspaceFinish').add(prompt, 0);
   const samples = $('appearanceSamples');
-  for (const f of finishes) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.finish = f.id;
-    b.className = 'appearance-sample';
-    b.setAttribute('aria-label', f.name);
-    b.setAttribute('aria-pressed', 'false');
-    const c = document.createElement('canvas');
-    c.width = 144;
-    c.height = 112;
-    drawFinishSample(c, f.id);
-    b.append(c);
-    const span = document.createElement('span');
-    span.textContent = f.name;
-    b.append(span);
-    b.onclick = () => onChange({ ...appearanceOf(read()), [target]: f.id });
-    samples.append(b);
+  function legacySamples() {
+    samples.replaceChildren();
+    for (const f of finishes) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.finish = f.id;
+      b.className = 'appearance-sample';
+      b.setAttribute('aria-label', f.name);
+      b.setAttribute('aria-pressed', 'false');
+      const c = document.createElement('canvas');
+      c.width = 144;
+      c.height = 112;
+      drawFinishSample(c, f.id);
+      b.append(c);
+      const span = document.createElement('span');
+      span.textContent = f.name;
+      b.append(span);
+      b.onclick = () => onChange({ ...appearanceOf(read()), [target]: f.id });
+      samples.append(b);
+    }
   }
+  legacySamples();
   const render = () => {
     const a = appearanceOf(read()),
-      key = JSON.stringify([a, target, read().finish]);
+      key = JSON.stringify([a, target, read().finish, read().materialSet, catalogStore?.read()]);
     if (key === lastKey) return;
     lastKey = key;
+    const current = read();
+    uniform.hidden = !!current.materialSet;
+    if (current.materialSet) {
+      const woods = catalogStore.read().woods.filter((w) => w.active),
+        k = JSON.stringify(woods);
+      if (k !== woodKey) {
+        woodKey = k;
+        samples.replaceChildren();
+        for (const w of woods) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.wood = w.code;
+          b.className = 'appearance-sample';
+          const canvas = document.createElement('canvas');
+          canvas.width = 144;
+          canvas.height = 112;
+          drawFinishSample(canvas, w.finishId);
+          const title = document.createElement('span');
+          title.textContent = w.code + ' · ' + w.name;
+          b.append(canvas, title);
+          b.setAttribute('aria-label', w.code + ' ' + w.name);
+          b.onclick = () => onWood(target, w);
+          b.setAttribute('aria-pressed', String(current.materialSet[target].code === w.code));
+          samples.append(b);
+        }
+      }
+    }
+
+    if (!current.materialSet && woodKey) {
+      woodKey = '';
+      legacySamples();
+    }
     $('workspaceFinish').value =
       ['wood', 'white', 'gray', 'dark'].find((key) => {
         const u = appearanceForFinish(key);
@@ -66,7 +103,9 @@ export function mountAppearanceControls({ element: $, read, onChange }) {
     ]) {
       const b = $(id);
       b.setAttribute('aria-pressed', String(target === group));
-      b.querySelector('b').textContent = finishes.find((f) => f.id === a[group]).name;
+      b.querySelector('b').textContent = current.materialSet
+        ? current.materialSet[group].code + ' · ' + current.materialSet[group].name
+        : finishes.find((f) => f.id === a[group]).name;
       drawFinishSample(b.querySelector('canvas'), a[group]);
     }
     $('appearanceTargetName').textContent =
@@ -88,6 +127,7 @@ export function mountAppearanceControls({ element: $, read, onChange }) {
     render();
   };
   $('appearanceMatch').onclick = () => {
+    if (read().materialSet) return onWood('front', read().materialSet.body);
     const a = appearanceOf(read());
     onChange({ ...a, front: a.body });
   };

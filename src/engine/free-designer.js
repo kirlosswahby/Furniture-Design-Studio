@@ -1,3 +1,12 @@
+import { accessoryBill } from './accessories.js';
+import {
+  validateMaterialSet,
+  validateAccessory,
+  validateWood,
+  validateAccessorySet,
+  decorateWood,
+  woodFor,
+} from '../domain/material-catalog.js';
 import { validateAppearance } from '../domain/appearance.js';
 import { isGeneratedJoint, isCanonicalGenerated, prepareGenerated } from './generated-cabinet.js';
 import { dims } from './parts.js';
@@ -36,6 +45,8 @@ export function validateFreeData(state) {
     throw Error('إصدار اقتراح الشريط غير مدعوم.');
   if (state.interiorVersion !== undefined && state.interiorVersion !== 1)
     throw Error('إصدار تقسيمات داخلية غير مدعوم.');
+  if (state.materialSet) validateMaterialSet(state.materialSet);
+  if (state.accessorySet) validateAccessorySet(state.accessorySet);
   if (state.appearance !== undefined) validateAppearance(state.appearance);
   const ids = new Set();
   for (const p of state.panels) {
@@ -54,6 +65,12 @@ export function validateFreeData(state) {
       ['w', 'h', 'd'].some((k) => p[k] <= 0)
     )
       throw Error('بيانات لوح غير صالحة.');
+    if (p.woodRef) validateWood(p.woodRef);
+    if (p.legRef) {
+      validateAccessory(p.legRef);
+      if (p.legRef.kind !== 'leg' || p.meta?.role !== 'leg')
+        throw Error('إكسسوار جاهز لا يطابق نوع القطعة.');
+    }
     ids.add(p.id);
   }
   const copy = structuredClone(state);
@@ -79,9 +96,12 @@ export function validateFreeData(state) {
 export function createFreeContext(input) {
   const freeState = input.layout ? resolveFreeLayout(input) : clone(input);
   function freeDerived(p) {
-    return deriveFreePanel(
+    return decorateWood(
       freeState,
-      input.layout ? freeState.panels.find((q) => q.id === p.id) || p : p,
+      deriveFreePanel(
+        freeState,
+        input.layout ? freeState.panels.find((q) => q.id === p.id) || p : p,
+      ),
     );
   }
   function freeDimensions(p) {
@@ -165,6 +185,17 @@ export function createFreeContext(input) {
       )
         problems.push('تحذير: سمك الظهر مختلف عن الإعداد العام: ' + p.name);
     }
+    for (const p of parts) {
+      const w = woodFor(a, p);
+      if (w && Math.abs(freeDimensions(p)[2] - w.T) > 0.01)
+        problems.push('سمك ' + p.name + ' لا يطابق الخامة ' + w.code + ' (' + w.T + ' مم).');
+    }
+    if (a.accessorySet)
+      try {
+        accessoryBill(a, parts);
+      } catch (e) {
+        problems.push(e.message);
+      }
     return [...new Set(problems)];
   }
   function freeCollisionWarnings() {

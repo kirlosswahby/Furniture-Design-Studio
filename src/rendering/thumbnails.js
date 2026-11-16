@@ -1,8 +1,11 @@
+import { fromCabinetDocument } from '../engine/free-layout.js';
 import { createFreeRenderer } from './free-designer.js';
 import { createCabinetRenderer } from './cabinet.js';
 import { createFreeContext } from '../engine/free-designer.js';
 import { calculateDesign } from '../engine/cabinet.js';
 export function captureThumbnail(data, kind) {
+  if (kind !== 'free' && data.model?.materialSet)
+    return captureThumbnail(fromCabinetDocument(data), 'free');
   const canvas = document.createElement('canvas');
   canvas.style.cssText =
     'position:fixed;left:-10000px;top:0;width:360px;height:300px;opacity:0;pointer-events:none';

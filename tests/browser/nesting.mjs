@@ -101,15 +101,16 @@ try {
   await p.locator('#sheetKerf').fill('3');
   await p.locator('#nestQuality').selectOption('fast');
   await p.locator('#nestingControls details').evaluate((e) => (e.open = true));
-  await p.locator('#stockAdd').click();
-  for (const [key, value] of Object.entries({
-    id: 'Main',
-    L: '2440',
-    W: '1220',
-    quantity: '0',
-    cost: '12',
-  }))
-    await p.locator(`[data-stock="${key}"]`).fill(value);
+  const stockRows = p.locator('#stockRows tr');
+  for (let i = 0; i < (await stockRows.count()); i++)
+    for (const [key, value] of Object.entries({
+      id: 'Main' + i,
+      L: '2440',
+      W: '1220',
+      quantity: '0',
+      cost: '12',
+    }))
+      await stockRows.nth(i).locator(`[data-stock="${key}"]`).fill(value);
   await p.locator('#nestObjective').selectOption('cost');
   await p.locator('#optimizeSheets').click();
   await p.waitForFunction(() => !document.getElementById('optimizeSheets').disabled);
@@ -121,21 +122,22 @@ try {
     JSON.stringify(await p.evaluate(() => __fdsTest.readProjects()[0].orders[0].layouts)) === saved,
     'infeasible job keeps old plan',
   );
-  await p.locator('[data-stock=quantity]').fill('20');
+  for (const row of await stockRows.all()) await row.locator('[data-stock=quantity]').fill('20');
   await p.locator('#optimizeSheets').click();
   await complete(p);
   order = await p.evaluate(() => __fdsTest.readProjects()[0].orders[0]);
   validateSheetPlan(order.layouts, order.parts, order.settings);
   count++;
   check(
-    order.settings.stock[0].quantity === 20 && order.layouts.every((s) => s.stockId === 'Main'),
+    order.settings.stock[0].quantity === 20 &&
+      order.layouts.every((s) => s.stockId.startsWith('Main')),
     'inventory and layout saved together',
   );
   await context.setOffline(false);
   await p.reload();
   await p.locator('#factoryBtn').click();
   check(
-    (await p.locator('[data-stock=quantity]').inputValue()) === '20',
+    (await p.locator('[data-stock=quantity]').first().inputValue()) === '20',
     'stock settings restored on reopen',
   );
   await p.locator('#nestingControls details').evaluate((e) => (e.open = true));
@@ -152,7 +154,7 @@ try {
     release = await prod.newPage(),
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_11_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_12_0.html');
   await prod.setOffline(true);
   await flow(release);
   await release.locator('#optimizeSheets').click();
@@ -171,7 +173,7 @@ try {
   const file = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_11_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_12_0.html', import.meta.url).href,
     );
     await flow(file);
     await file.locator('#optimizeSheets').click();

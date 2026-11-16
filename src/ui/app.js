@@ -1,3 +1,9 @@
+import { needsRailReissue } from '../application/order-review.js';
+import { mountMaterialCatalog } from './material-catalog.js';
+import { catalogDocument } from '../application/catalog-document.js';
+import { stockFromParts } from '../domain/material-catalog.js';
+import { accessoryBill } from '../engine/accessories.js';
+import { calculateFreeDesign } from '../engine/free-designer.js';
 import { appearanceForFinish } from '../domain/appearance.js';
 import { createNestingJob } from '../platform/nesting-job.js';
 import { mountNestingControls } from './nesting-controls.js';
@@ -62,6 +68,9 @@ window.addEventListener('error', (event) => {
 });
 const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
+const catalogPanel = mountMaterialCatalog({ element: $, repository, download });
+catalogPanel.home.onclick = () => show('materials');
+catalogPanel.screen.querySelector('[data-catalog-home]').onclick = () => show('home');
 let cabinetRenderer;
 let activeWorkspace = 'cabinet';
 let saveWorkspaceDraft = () => true;
@@ -99,9 +108,15 @@ function show(s) {
     alert('تعذر حفظ المسودة تلقائيًا؛ صدّر JSON قبل إغلاق الصفحة.');
   if (s === 'free') activeWorkspace = 'free';
   if (s === 'editor') activeWorkspace = 'cabinet';
-  ['home', 'saved', 'library', 'projects', 'factory', 'editor', 'free'].forEach(
+  ['home', 'saved', 'library', 'projects', 'factory', 'editor', 'free', 'materials'].forEach(
     (id) => ($(id).hidden = id !== s),
   );
+  if (s === 'materials')
+    try {
+      catalogPanel.render();
+    } catch (e) {
+      alert(e.message);
+    }
   if (s === 'saved') renderSaved();
   if (s === 'library') renderLibrary();
   if (s === 'projects') renderProjects();
@@ -351,6 +366,8 @@ function sync() {
     if ($(k)) {
       $(k).type === 'checkbox' ? ($(k).checked = v) : ($(k).value = v);
     }
+  for (const id of ['T', 'FT', 'B', 'drawerT', 'drawerBottomT'])
+    $(id).readOnly = !!model.materialSet;
   renderBayControls();
   $('designName').textContent = savedName || 'تصميم جديد';
   suspend = false;
@@ -1653,7 +1670,7 @@ $('saveForm').addEventListener('submit', (e) => {
     $('designName').textContent = '✓ ' + name;
     download(
       'furniture-' + name.replace(/[\\/:*?"<>|]/g, '-') + '.json',
-      JSON.stringify({ version: 8, items: [entry] }, null, 2),
+      JSON.stringify({ version: entry.data.model.materialSet ? 9 : 8, items: [entry] }, null, 2),
       'application/json',
     );
     alert(
@@ -1978,7 +1995,11 @@ $('addToLibrary').onclick = () => {
     if (!customLibrary().some((x) => x.id === item.id)) throw Error();
     download(
       'furniture-template-' + item.id + '.json',
-      JSON.stringify({ libraryVersion: 1, templates: [item] }, null, 2),
+      JSON.stringify(
+        { libraryVersion: item.data.model.materialSet ? 3 : 1, templates: [item] },
+        null,
+        2,
+      ),
       'application/json',
     );
     alert('تمت إضافة القالب للمكتبة. تقدر تلاقيه من الصفحة الرئيسية، وتم تنزيل نسخة احتياطية له.');
@@ -1991,7 +2012,7 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: 2,
+        libraryVersion: 3,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2030,7 +2051,11 @@ $('libraryFile').onchange = async (e) => {
 $('backupBtn').onclick = () =>
   download(
     'furniture-units-backup.json',
-    JSON.stringify({ version: 8, items: savedItems() }, null, 2),
+    JSON.stringify(
+      { version: savedItems().some((x) => x.data.model.materialSet) ? 9 : 8, items: savedItems() },
+      null,
+      2,
+    ),
     'application/json',
   );
 $('importBtn').onclick = () => $('importInput').click();
@@ -2054,7 +2079,7 @@ $('importInput').onchange = async (e) => {
 $('jsonBtn').onclick = () =>
   download(
     'furniture-design.json',
-    JSON.stringify({ version: 8, data: snapshot() }, null, 2),
+    JSON.stringify({ version: model.materialSet ? 9 : 8, data: snapshot() }, null, 2),
     'application/json',
   );
 $('runChecksBtn').onclick = () => {
@@ -2425,16 +2450,24 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: projectsStore().some((p) =>
-          (p.orders || []).some(
-            (o) =>
-              o.settings?.engineVersion === 2 || o.layouts?.some((sh) => sh.schemaVersion === 2),
-          ),
+        projectVersion: projectsStore().some(
+          (p) =>
+            p.units.some((u) =>
+              isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
+            ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
         )
-          ? 3
-          : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-            ? 2
-            : 1,
+          ? 4
+          : projectsStore().some((p) =>
+                (p.orders || []).some(
+                  (o) =>
+                    o.settings?.engineVersion === 2 ||
+                    o.layouts?.some((sh) => sh.schemaVersion === 2),
+                ),
+              )
+            ? 3
+            : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+              ? 2
+              : 1,
         projects: projectsStore(),
       },
       null,
@@ -2485,7 +2518,10 @@ function setupProjectEditorButton() {
   $('saveProjectUnitBtn').hidden = !(currentProjectId && currentProjectUnitId);
 }
 function collectUnitCuts(project, unit) {
-  return collectWorkspaceCuts(project, unit);
+  return collectWorkspaceCuts(project, {
+    ...unit,
+    data: catalogDocument(unit.data, catalogPanel.store.read()),
+  });
 }
 
 function renderFactory() {
@@ -2542,12 +2578,32 @@ $('createOrder').onclick = () => {
   let ids = [...$('factoryUnits').querySelectorAll('input:checked')].map((x) => x.dataset.funit),
     units = p.units.filter((x) => ids.includes(x.code));
   if (!units.length) return alert('اختر وحدة واحدة على الأقل');
-  let rows = [];
+  let rows = [],
+    accessories = [];
   try {
-    for (let u of units) rows.push(...collectUnitCuts(p, u));
+    for (let u of units) {
+      const data = catalogDocument(u.data, catalogPanel.store.read());
+      rows.push(...collectWorkspaceCuts(p, { ...u, data }));
+      const state = isFreeDocument(data) ? data.state : data.model,
+        parts = isFreeDocument(data)
+          ? calculateFreeDesign(data.state).parts
+          : calculateDesign(data).parts;
+      accessories.push(
+        ...accessoryBill(state, parts).map((a) => ({ ...a, unitCode: u.code, unitName: u.name })),
+      );
+    }
   } catch (e) {
     return alert('لم يتم إنشاء الأمر: ' + e.message);
   }
+  const unbound = rows.find((p) => p.cut && !p.materialId);
+  if (unbound)
+    return alert(
+      'القطعة ' +
+        unbound.name +
+        ' غير مرتبطة بخامة مسجلة. سجّل خامة بسمك ' +
+        unbound.T +
+        ' مم واخترها من ضبط القطعة قبل إنشاء أمر التصنيع.',
+    );
   const order = {
     id: 'order' + Date.now() + Math.random().toString(36).slice(2, 7),
     code: orderSerial(p.orders || []),
@@ -2556,7 +2612,16 @@ $('createOrder').onclick = () => {
     date: new Date().toISOString(),
     units: units.map((x) => ({ id: x.id, code: x.code, name: x.name, revision: x.revision || 1 })),
     parts: rows,
-    settings: { sheetL: 2440, sheetW: 1220, kerf: 3, trim: 10, grainLock: false, mode: 'workshop' },
+    accessories,
+    settings: {
+      stock: stockFromParts(rows),
+      sheetL: 2440,
+      sheetW: 1220,
+      kerf: 3,
+      trim: 10,
+      grainLock: false,
+      mode: 'workshop',
+    },
     layouts: [],
     layoutSummary: null,
   };
@@ -2958,6 +3023,10 @@ $('nestingControls').addEventListener('change', () => {
 });
 $('optimizeSheets').onclick = () => {
   const o = activeOrder();
+  if (needsRailReissue(o))
+    return alert(
+      'أمر قديم يتضمن سمكًا غير صحيح لعارضة المكتب؛ أصدر أمر تصنيع جديدًا من الوحدة بعد ربط الخامات. الأمر القديم محفوظ للأرشيف.',
+    );
   if (!o) return;
   let settings;
   try {
@@ -3088,6 +3157,44 @@ function drawSheetPlans(o) {
   let sheets = o.layouts || [],
     sum = $('factorySummary');
   $('nestAudit').hidden = true;
+  let review = $('orderReview');
+  if (!review) {
+    review = document.createElement('p');
+    review.id = 'orderReview';
+    sum.before(review);
+  }
+  review.hidden = !needsRailReissue(o);
+  review.textContent = needsRailReissue(o)
+    ? '⚠️ أمر قديم يحتاج إعادة إصدار لتصحيح سمك عارضة المكتب. الأبعاد القديمة محفوظة للأرشيف.'
+    : '';
+  let hardware = $('orderAccessories');
+  if (!hardware) {
+    hardware = document.createElement('div');
+    hardware.id = 'orderAccessories';
+    $('sheetVisuals').before(hardware);
+  }
+  hardware.innerHTML = o.accessories?.length
+    ? '<h3>إكسسوارات أمر التصنيع — نسخة محفوظة</h3><div class="table-scroll"><table><tr><th>الكود والبند</th><th>المقاس مم</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>' +
+      o.accessories
+        .map(
+          (a) =>
+            '<tr><td>' +
+            escapeHtml(a.code + ' · ' + a.name) +
+            '</td><td>' +
+            ((a.lengthMm ?? '—') + (a.sizing === 'represented' ? ' (عمق الصندوق)' : '')) +
+            '</td><td>' +
+            a.quantity +
+            '</td><td>' +
+            (a.unit === 'pair' ? 'زوج' : 'قطعة') +
+            '</td><td>' +
+            (a.price === null ? 'غير محدد' : a.price) +
+            '</td><td>' +
+            (a.total === null ? 'غير محدد' : a.total) +
+            '</td></tr>',
+        )
+        .join('') +
+      '</table></div>'
+    : '';
   if (!sheets.length) {
     sum.textContent = 'لا توجد خطة قص لهذا الأمر بعد. اختر مقاس اللوح ثم اضغط «توزيع القطع».';
     $('sheetVisuals').innerHTML = '';
@@ -3115,6 +3222,10 @@ function csvEscape(v) {
   return '"' + String(v ?? '').replace(/"/g, '""') + '"';
 }
 $('factoryExportCsv').onclick = () => {
+  if (needsRailReissue(activeOrder()))
+    return alert(
+      'أصدر أمرًا جديدًا بعد تصحيح عارضة المكتب؛ البيانات القديمة محفوظة في نسخة المشاريع JSON.',
+    );
   let rows = filteredFactoryRows();
   if (!rows.length) return alert('لا توجد قطعيات في الفلتر الحالي.');
   let data = [
@@ -3236,6 +3347,8 @@ function openPrintDocument(html) {
   setTimeout(() => win.print(), 350);
 }
 $('factoryPrint').onclick = () => {
+  if (needsRailReissue(activeOrder()))
+    return alert('أصدر أمرًا جديدًا قبل طباعة تصنيع عارضة المكتب المصححة.');
   let o = activeOrder();
   if (!o) return;
   let rows = filteredFactoryRows().filter((p) => p.cut);
@@ -3319,6 +3432,8 @@ const freeStudio = createFreeStudio({
   show,
   repository,
   download,
+  catalogStore: catalogPanel.store,
+  openCatalog: () => show('materials'),
   onTemplateOptions: (doc, commit) => templateDialog.open(doc, commit),
   onSaveProject: saveProjectUnit,
   onProject: () => {
@@ -3334,7 +3449,12 @@ const freeStudio = createFreeStudio({
 });
 saveWorkspaceDraft = freeStudio.flushDraft;
 function freeRender() {
-  freeStudio.render();
+  try {
+    freeStudio.refreshCatalog();
+    freeStudio.render();
+  } catch (e) {
+    alert(e.message);
+  }
 }
 function freeSync() {
   freeStudio.render(true);

@@ -1,3 +1,4 @@
+import { validateWood, stockIdentity, woodLabel } from '../domain/material-catalog.js';
 export const EPS = 1e-5;
 export function stockOptions(settings) {
   if (
@@ -39,8 +40,8 @@ export function stockOptions(settings) {
       (s.T != null && (!Number.isFinite(Number(s.T)) || Number(s.T) <= 0))
     )
       throw Error('مقاس أو مخزون لوح غير صالح: ' + id);
-    if (settings.objective === 'cost' && (cost === null || cost <= 0))
-      throw Error('حدد تكلفة موجبة لكل مقاس عند اختيار هدف التكلفة.');
+    if (settings.objective === 'cost' && (cost === null || cost < 0))
+      throw Error('حدد سعرًا لكل مقاس عند اختيار هدف التكلفة.');
     ids.add(id);
     return { ...s, id, L, W, quantity, cost, grain };
   });
@@ -66,6 +67,16 @@ export function validateOrderCuts(rows) {
       throw Error('بيانات قطع غير صالحة: ' + p.code);
     if (p.quantity !== undefined && p.quantity !== 1)
       throw Error('كل صف يمثل قطعة واحدة بكود مستقل؛ فك الكمية المجمعة أولًا: ' + p.code);
+    if (p.woodRef) {
+      validateWood(p.woodRef);
+      if (
+        p.material !== woodLabel(p.woodRef) ||
+        p.materialId !== p.woodRef.code ||
+        p.stockGroup !== stockIdentity(p.woodRef) ||
+        Math.abs(Number(p.T) - p.woodRef.T) > EPS
+      )
+        throw Error('كود أو سمك خامة القطعة غير مطابق: ' + p.code);
+    }
     const e = p.edges || {},
       t = Number(p.edgeMm || 0);
     if (!Number.isFinite(t) || t < 0) throw Error('شريط حرف غير صالح.');
@@ -80,7 +91,7 @@ export function validateOrderCuts(rows) {
   return seen.size;
 }
 export function groupKey(p) {
-  return JSON.stringify([p.material, Number(p.T), p.stockGroup || '']);
+  return JSON.stringify([p.materialId || p.material, Number(p.T), p.stockGroup || '']);
 }
 export function allowedOrientations(p, settings, sheet = { grain: settings.sheetGrain || 'L' }) {
   const grain = sheet.grain || 'L';
@@ -219,11 +230,18 @@ export function validateSheetPlan(layouts, rows, settings) {
         (!sh.stockId || s.id === sh.stockId) &&
         Math.abs(s.L - sh.L) < EPS &&
         Math.abs(s.W - sh.W) < EPS &&
-        (!s.material || s.material === sh.material) &&
+        (!sh.materialId || !settings.stock?.length || s.materialId === sh.materialId) &&
+        (!s.materialId || s.materialId === sh.materialId) &&
+        (!s.material ||
+          (s.materialId && s.materialId === sh.materialId) ||
+          s.material === sh.material) &&
         (!s.stockGroup || s.stockGroup === sh.stockGroup) &&
         (!s.T || Number(s.T) === Number(sh.T)),
     );
     if (!product) throw Error('لوح غير مطابق للمخزون.');
+    const materialSpec = wanted.find((p) => p.materialId === sh.materialId)?.woodRef;
+    if (materialSpec && materialSpec.sheetGrain !== 'free' && product.grain === 'free')
+      throw Error('خامة بعروق لا يجوز قصها من لوح معرّف دون عروق.');
     if (sh.grain !== undefined && sh.grain !== product.grain)
       throw Error('اتجاه عروق اللوح لا يطابق المخزون.');
     stockUse.set(product.id, (stockUse.get(product.id) || 0) + 1);
@@ -235,7 +253,7 @@ export function validateSheetPlan(layouts, rows, settings) {
       if (!orig || seen.has(p.code)) throw Error('قطعة مكررة أو غير معروفة: ' + p.code);
       seen.add(p.code);
       if (
-        sh.material !== orig.material ||
+        (orig.materialId ? sh.materialId !== orig.materialId : sh.material !== orig.material) ||
         Number(sh.T) !== Number(orig.T) ||
         (sh.stockGroup || '') !== (orig.stockGroup || '')
       )

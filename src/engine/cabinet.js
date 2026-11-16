@@ -1,3 +1,4 @@
+import { woodFor, woodLabel, woodOrderFields, decorateWood } from '../domain/material-catalog.js';
 import { clone, parseNums, requirePositive, approx, round } from '../domain/numbers.js';
 import { defaults } from '../domain/templates.js';
 import {
@@ -335,7 +336,7 @@ export function createCalculationContext(input) {
       'body',
       0,
       0,
-      { role: 'rail', position: 'rear' },
+      { role: 'rail', position: 'rear', ...(m.materialSet ? { orient: 'verticalRail' } : {}) },
     );
     for (const side of sides) {
       const c = deskCell(side),
@@ -1402,6 +1403,18 @@ export function createCalculationContext(input) {
         (model.mount === 'inset' ? Math.abs(p.z) > 0.001 : p.z + p.d > 0.001)
       )
         throw Error('مكان الواجهة غير صحيح: ' + p.name);
+      if (
+        partConfig[p.id]?.legRef &&
+        (p.meta?.role !== 'leg' ||
+          (partConfig[p.id].legRef.lengthMm !== null &&
+            Math.abs(partConfig[p.id].legRef.lengthMm - p.h) > 0.01))
+      )
+        throw Error('إكسسوار الرجل لا يطابق نوع القطعة أو ارتفاعها.');
+      if (model.materialSet) {
+        const ref = partWood(p);
+        if (ref && Math.abs(dims(p)[2] - ref.T) > 0.01)
+          throw Error('سمك القطعة ' + p.name + ' لا يطابق خامتها ' + ref.code);
+      }
       if (p.w <= 0 || p.h <= 0 || p.d <= 0) throw Error('بعد غير موجب في ' + p.name);
       if (![p.x, p.y, p.z, p.w, p.h, p.d].every(Number.isFinite))
         throw Error('إحداثيات غير صالحة في ' + p.name);
@@ -1410,7 +1423,21 @@ export function createCalculationContext(input) {
     }
   }
 
+  function partWood(p) {
+    const cfg = partConfig[p.id] || {};
+    if (cfg.legRef) return null;
+    if (cfg.material && !cfg.woodRef) return null;
+    return woodFor(model, {
+      ...p,
+      ...(Object.hasOwn(cfg, 'woodRef') ? { woodRef: cfg.woodRef } : {}),
+    });
+  }
   function material(p) {
+    if (partConfig[p.id]?.legRef) return woodLabel(partConfig[p.id].legRef);
+    const w = partWood(p);
+    if (model.materialSet && p.meta.role === 'leg' && !w)
+      return 'أرجل 50×50 مم — يلزم تحديد الخامة';
+    if (w) return woodLabel(w);
     return (
       partConfig[p.id]?.material ||
       (p.kind === 'back' || p.meta.orient === 'drawerBottom' ? 'HDF / خشب ظهر' : 'كونتر ملزوق')
@@ -1463,7 +1490,15 @@ export function createCalculationContext(input) {
   function result() {
     return {
       document: document(),
-      parts: clone(parts),
+      parts: model.materialSet
+        ? parts.map((p) =>
+            decorateWood(model, {
+              ...clone(p),
+              ...(partConfig[p.id]?.woodRef ? { woodRef: clone(partConfig[p.id].woodRef) } : {}),
+              ...(partConfig[p.id]?.legRef ? { legRef: clone(partConfig[p.id].legRef) } : {}),
+            }),
+          )
+        : clone(parts),
       error,
       cuts: parts.map((p) => ({
         id: p.id,
@@ -1473,6 +1508,7 @@ export function createCalculationContext(input) {
         edges: edgeSides(p),
         material: material(p),
         grain: grain(p),
+        ...woodOrderFields(partWood(p)),
       })),
     };
   }
@@ -1496,6 +1532,7 @@ export function createCalculationContext(input) {
     cutDims,
     checkPanels,
     material,
+    partWood,
     grain,
     operationsForPart,
     verifyCuts,
@@ -1534,13 +1571,14 @@ export function collectProjectUnitCuts(project, unit) {
       unitRevision: unit.revision || 1,
       name: p.name,
       kind: p.kind,
-      cut: !excluded.has(p.id),
+      cut: !excluded.has(p.id) && !result.document.partConfig[p.id]?.legRef,
       L: c[0],
       W: c[1],
       T: c[2],
       finalL: round(d[0]),
       finalW: round(d[1]),
       material: context.material(p),
+      ...woodOrderFields(context.partWood(p)),
       grain: context.grain(p),
       edgeMm: result.document.model.E,
       edges: context.edgeSides(p),

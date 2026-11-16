@@ -1,3 +1,7 @@
+import { catalogDocument } from '../application/catalog-document.js';
+import { defaultBindFree, defaultBindCabinet } from '../engine/material-binding.js';
+import { defaultMaterialSet, defaultAccessorySet } from '../domain/material-catalog.js';
+import { accessoryBill } from '../engine/accessories.js';
 import { appearanceOf } from '../domain/appearance.js';
 import { withAppearance } from '../application/appearance.js';
 import { cellConfigurations } from '../engine/cell-configuration.js';
@@ -63,8 +67,21 @@ export function createFreeStudio({
   onTemplateOptions,
   onProject,
   onSaveProject,
+  catalogStore,
+  openCatalog,
 }) {
-  let state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0),
+  const fresh = () => {
+    const s = { ...newFreeDesign(), autoEdgeVersion: 1 };
+    try {
+      const c = catalogStore.read();
+      s.materialSet = defaultMaterialSet(c);
+      s.accessorySet = defaultAccessorySet(c);
+    } catch (e) {
+      alert('تعذر قراءة الكتالوج؛ استورد نسخته الاحتياطية من الخامات والإكسسوارات. ' + e.message);
+    }
+    return setAssemblyClearances(s, 0);
+  };
+  let state = fresh(),
     selected = null,
     pieceIds = new Set(),
     target = null,
@@ -115,8 +132,9 @@ export function createFreeStudio({
     pending = null;
     render(true);
   }
-  function propose(next, title, preview = true) {
-    if (next.layout && $('freeIndependent').checked) next = independentShelves(next);
+  function propose(next, title, preview = true, allowIndependent = true) {
+    if (allowIndependent && next.layout && $('freeIndependent').checked)
+      next = independentShelves(next);
     const calc = calculateFreeDesign(next);
     if (calc.issues.length) throw Error(calc.issues.join(' | '));
     const info = layoutPreview(state, next);
@@ -248,6 +266,13 @@ export function createFreeStudio({
       $('freeName').value = state.name;
       for (const k of ['W', 'H', 'D', 'T', 'B', 'E']) $('free' + k).value = state[k];
     }
+    for (const id of ['freeCellThickness', 'freeCellDrawerT', 'freeCellBottomT'])
+      $(id).readOnly = !!state.materialSet;
+    $('freeT').readOnly = !!state.materialSet;
+    $('freeB').readOnly = !!state.materialSet;
+    $('freeT').title = $('freeB').title = state.materialSet
+      ? 'السمك حسب الخامة؛ غيّره من قسم الخامات المرتبطة بالتصنيع'
+      : '';
     $('freeAssembly').value = state.layout?.policy || 'divider-continuous';
     $('freeJointGap').value = state.layout?.gap || 0;
     $('freeSpaceTarget').innerHTML =
@@ -375,6 +400,18 @@ export function createFreeStudio({
       `${state.W} × ${state.H} × ${state.D} مم · ${state.panels.length} قطعة تصنيع · ${calc.collisions.length ? 'راجع القطع المظللة بالأحمر' : 'الرسم وبيان القطعيات من نفس الألواح'}`;
     $('freeStatus').className = 'notice';
     drawFront(state, $('freeFrontPlan'), target);
+    if ($('designAccessories')) {
+      let bill = [];
+      try {
+        bill = accessoryBill(state, state.panels);
+      } catch {}
+      $('designAccessories').innerHTML = bill
+        .map(
+          (a) =>
+            `<tr><td>${escapeHtml(a.code + ' · ' + a.name)}</td><td>${a.lengthMm ?? '—'}${a.sizing === 'represented' ? ' (عمق الصندوق)' : ''}</td><td>${a.quantity}</td><td>${a.unit === 'pair' ? 'زوج' : 'قطعة'}</td><td>${a.price === null ? 'غير محدد' : a.price}</td><td>${a.total === null ? 'غير محدد' : a.total}</td></tr>`,
+        )
+        .join('');
+    }
     tools.render();
     contextControls.render();
     sections?.render();
@@ -663,6 +700,8 @@ export function createFreeStudio({
       autoEdgeVersion: 1,
       finish: state.finish,
       ...(state.appearance ? { appearance: structuredClone(state.appearance) } : {}),
+      materialSet: state.materialSet,
+      accessorySet: state.accessorySet,
     };
     for (const k of ['W', 'H', 'D', 'T', 'B', 'E']) values[k] = Number($('free' + k).value);
     return values;
@@ -692,7 +731,7 @@ export function createFreeStudio({
     if (state.panels.length && !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً.')) return;
     history.clear();
     pieceIds.clear();
-    state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
+    state = fresh();
     selected = null;
     target = null;
     targets.clear();
@@ -980,7 +1019,7 @@ export function createFreeStudio({
       render(true);
       download(
         'furniture-free-design-' + key + '.json',
-        JSON.stringify({ freeDesignerVersion: 9, item }, null, 2),
+        JSON.stringify({ freeDesignerVersion: state.materialSet ? 10 : 9, item }, null, 2),
         'application/json',
       );
       window.dispatchEvent(new Event('fds-unit-saved'));
@@ -1096,6 +1135,12 @@ export function createFreeStudio({
     const d = draft.read();
     if (d) {
       state = d.state;
+      if (!state.materialSet)
+        try {
+          state = defaultBindFree(state, catalogStore.read());
+        } catch (e) {
+          alert('لم نربط خامات المسودة تلقائيًا: ' + e.message);
+        }
       editingId = d.editingId || null;
       projectLink = d.projectLink || null;
       if (d.camera) Object.assign(camera, d.camera);
@@ -1137,9 +1182,12 @@ export function createFreeStudio({
   const tools = mountWorkspaceTools({
     element: $,
     repository,
+    catalogStore,
+    openCatalog,
     read: snapshot,
-    preview: propose,
+    preview: (next, title, preview = true) => propose(next, title, preview, false),
     selected: () => selected,
+    selectedIds: () => [...pieceIds],
     view,
     redraw: () => {
       projected = renderer.draw();
@@ -1162,6 +1210,8 @@ export function createFreeStudio({
         action(() => {
           let s = snapshot();
           s.sourceDocument = next;
+          if (next.model.materialSet) s.materialSet = structuredClone(next.model.materialSet);
+          if (next.model.accessorySet) s.accessorySet = structuredClone(next.model.accessorySet);
           s.finish = next.model.finish;
           if (next.model.appearance) s.appearance = structuredClone(next.model.appearance);
           else delete s.appearance;
@@ -1198,7 +1248,7 @@ export function createFreeStudio({
     },
   });
   window.addEventListener('fds-confirm-new', () => {
-    state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
+    state = fresh();
     editingId = null;
     projectLink = null;
     selected = null;
@@ -1214,6 +1264,10 @@ export function createFreeStudio({
   };
   return {
     render,
+    refreshCatalog() {
+      if (state.materialSet)
+        state = catalogDocument({ documentType: 'free', state }, catalogStore.read()).state;
+    },
     add,
     resume() {
       show('free');
@@ -1222,7 +1276,7 @@ export function createFreeStudio({
     flushDraft: persistDraft,
     startNew() {
       if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
-      state = setAssemblyClearances({ ...newFreeDesign(), autoEdgeVersion: 1 }, 0);
+      state = fresh();
       editingId = null;
       projectLink = null;
       selected = null;
@@ -1234,6 +1288,11 @@ export function createFreeStudio({
       render(true);
     },
     openTemplate(document, name, identity = null, fresh = false) {
+      try {
+        document = catalogDocument(document, catalogStore.read());
+      } catch (e) {
+        alert('الوحدة تحتاج مراجعة قبل ربط الخامات: ' + e.message);
+      }
       state = fresh
         ? resolveFreeLayout({ ...fromCabinetDocument(document, name), autoEdgeVersion: 1 })
         : fromCabinetDocument(document, name);
@@ -1255,7 +1314,15 @@ export function createFreeStudio({
     },
     openSaved(item, identity = null) {
       state = validateFreeData(item.state);
+      if (!state.materialSet)
+        try {
+          state = defaultBindFree(state, catalogStore.read());
+        } catch (e) {
+          alert('الوحدة تحتاج مراجعة قبل ربط الخامات: ' + e.message);
+        }
       if (identity && item.name) state.name = item.name;
+      if (state.materialSet)
+        state = catalogDocument({ documentType: 'free', state }, catalogStore.read()).state;
       editingId = item.id;
       projectLink = identity;
       selected = null;

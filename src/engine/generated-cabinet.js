@@ -19,6 +19,7 @@ export function generatedDocument(state) {
       state.bodyConfig,
       Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, state[k]])),
       { bays: 1 },
+      ...(state.materialSet ? [{ materialSet: clone(state.materialSet) }] : []),
     );
     d.bayModes = ['open'];
     d.bayShelves = [0];
@@ -75,13 +76,21 @@ export function generateCabinet(state) {
         h: p.h,
         d: p.d,
         role:
-          ['side', 'divider'].includes(r) || p.meta.orient === 'drawerSide'
-            ? 'side'
-            : ['bottom', 'top', 'shelf', 'rail'].includes(r) || p.meta.orient === 'drawerBottom'
-              ? 'horizontal'
-              : 'vertical',
+          p.meta.orient === 'verticalRail'
+            ? 'vertical'
+            : ['side', 'divider'].includes(r) || p.meta.orient === 'drawerSide'
+              ? 'side'
+              : ['bottom', 'top', 'shelf', 'rail'].includes(r) || p.meta.orient === 'drawerBottom'
+                ? 'horizontal'
+                : 'vertical',
         material: r === 'back' || p.meta.orient === 'drawerBottom' ? 'back' : 'body',
         materialName: c.material,
+        ...(p.legRef ? { legRef: p.legRef } : {}),
+        ...(c.woodRef
+          ? { woodRef: c.woodRef, woodInherited: !document.partConfig?.[p.id]?.woodRef }
+          : document.partConfig?.[p.id]?.material
+            ? { woodRef: null }
+            : {}),
         grain: c.grain,
         edges: c.edges,
         anchor: null,

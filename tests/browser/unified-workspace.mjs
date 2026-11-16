@@ -131,11 +131,53 @@ try {
     'generated body adds split backs and legs',
   );
   check(await p.evaluate(() => __fdsTest.read().freeError === ''), 'body assembly validates');
+  // Square legs are a separate real 50 mm stock item, never mislabelled as 18 mm HPL.
+  await p.locator('#assemblyMaterials details').evaluate((e) => (e.open = true));
+  await p.locator('#openMaterialCatalog').click();
+  await p.locator('#catalogAdd').click();
+  await p.locator('#catalogName').fill('خشب مصمت أرجل 50 مم — اختبار');
+  await p.locator('#catalogCore').fill('خشب مصمت');
+  await p.locator('#catalogThickness').fill('50');
+  await p.locator('#catalogForm button[type=submit]').click();
+  await p.locator('#catalogAccessoryTab').click();
+  await p.locator('#catalogAdd').click();
+  await p.locator('#catalogName').fill('رجل جاهزة — اختبار');
+  await p.locator('#catalogKind').selectOption('leg');
+  await p.locator('#catalogForm button[type=submit]').click();
+  await p.locator('[data-catalog-home]').click();
+  await p.locator('#newBtn').click();
+  await p
+    .locator('#free details[data-section]')
+    .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
+  for (const leg of (await read()).panels.filter((p) => p.layoutKind === 'leg')) {
+    await p.locator(`[data-free-part="${leg.id}"]`).click();
+    await p.locator('#workspaceMaterial').selectOption('MAT-0006');
+    await p.locator('#workspaceMaterialApply').click();
+  }
+
+  const firstLeg = (await read()).panels.find((p) => p.layoutKind === 'leg');
+  await p.locator(`[data-free-part="${firstLeg.id}"]`).click();
+  await p.locator('#workspaceMaterial').selectOption('ACC-0005');
+  await p.locator('#workspaceMaterialApply').click();
+  check(
+    (await read()).panels.find((p) => p.id === firstLeg.id).legRef.code === 'ACC-0005',
+    'ready foot selected as hardware',
+  );
+  check(
+    (await read()).panels.find((p) => p.id === firstLeg.id).excludeFromCut,
+    'ready hardware is excluded from wood cutting',
+  );
+  await p.locator('#workspaceMaterial').selectOption('MAT-0006');
+  await p.locator('#workspaceMaterialApply').click();
+  check(
+    !(await read()).panels.find((p) => p.id === firstLeg.id).excludeFromCut,
+    'restoring physical timber enables cutting again',
+  );
   await p.locator('[data-free-add=shelf]').click();
   await confirm();
   const selectedShelf = (await read()).panels.find((q) => q.layoutKind === 'shelf');
   await p.locator(`[data-free-part="${selectedShelf.id}"]`).click();
-  await p.locator('#workspaceMaterial').selectOption('MDF مغلف');
+  await p.locator('#workspaceMaterial').selectOption('MAT-0004');
   await p.locator('#workspaceGrain').selectOption('free');
   await p.locator('#workspaceExclude').check();
   await p.locator('#workspaceShelfType').selectOption('fixed');
@@ -146,7 +188,7 @@ try {
     'per-part cut flag persists in document',
   );
   check(
-    (await p.locator('#freeCuts').textContent()).includes('MDF مغلف'),
+    (await p.locator('#freeCuts').textContent()).includes('MAT-0004 · كونتر HPL أبيض 18 مم'),
     'cut table shows named material',
   );
   const csv = await download('#freeExportCsv'),
@@ -154,18 +196,20 @@ try {
   check(
     !csv.includes('"' + selectedShelf.id + '"') &&
       allCsv.includes('"' + selectedShelf.id + '"') &&
-      allCsv.includes('MDF مغلف') &&
+      allCsv.includes('MAT-0004 · كونتر HPL أبيض 18 مم') &&
       allCsv.includes('مطلوب قصه') &&
       allCsv.includes('"لا"'),
     'CSV distinguishes requested cuts from all drawing parts',
   );
-  await p.locator('#workspaceFinish').selectOption('gray');
+  await p.locator('#appearanceBody').click();
+  await p.locator('[data-wood=MAT-0003]').click();
   await p.locator('#workspaceSaveDefaults').click();
-  await p.locator('#workspaceFinish').selectOption('white');
+  await p.locator('[data-wood=MAT-0004]').click();
   await p.locator('#workspaceLoadDefaults').click();
   await confirm();
   check(
-    (await read()).finish === 'gray' && (await read()).bodyConfig.baseType === 'legs',
+    (await read()).materialSet.body.code === 'MAT-0003' &&
+      (await read()).bodyConfig.baseType === 'legs',
     'workspace defaults restore body and finish',
   );
   await p.locator('[data-screen=projects]:visible').first().click();
@@ -200,7 +244,7 @@ try {
     'both document types produce one saved manufacturing order',
   );
   check(
-    oldOrder.parts.some((q) => !q.cut && q.material === 'MDF مغلف') &&
+    oldOrder.parts.some((q) => !q.cut && q.material === 'MAT-0004 · كونتر HPL أبيض 18 مم') &&
       !oldOrder.layouts.some((sh) => sh.placements.some((q) => q.code.includes(selectedShelf.id))),
     'excluded shelf remains in order and is omitted from sheet nesting',
   );
@@ -246,7 +290,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 3, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 4, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',
@@ -267,7 +311,7 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === 9 &&
+    saved.freeDesignerVersion === 10 &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',
