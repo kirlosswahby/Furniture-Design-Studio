@@ -17,6 +17,7 @@ import { calculateDesign } from './cabinet.js';
 import { edgeAxes } from './free-edges.js';
 export function bindCabinetMaterials(input, set, accessories) {
   const d = clone(input);
+  if (d.template.startsWith('studyDesk')) d.model.workshopVersion = 1;
   for (const cfg of Object.values(d.partConfig || {})) if (!cfg.woodRef) delete cfg.material;
   set = validateMaterialSet({ ...set, version: 2 });
   d.model.materialSet = set;
@@ -33,7 +34,18 @@ export function bindCabinetMaterials(input, set, accessories) {
     B: set.back.T,
     drawerT: (set.drawers || set.body).T,
     drawerBottomT: set.bottom.T,
+    ...(accessories?.slide?.mounting
+      ? {
+          slideClearance: accessories.slide.mounting.sideClearance,
+          drawerRearClearance: accessories.slide.mounting.rearClearance,
+        }
+      : {}),
   });
+  if (accessories?.slide?.mounting)
+    for (const c of Object.values(d.model.deskCells || {})) {
+      delete c.slideClearance;
+      delete c.drawerRearClearance;
+    }
   const result = calculateDesign(d);
   if (result.error) throw Error(result.error);
   return result.document;
@@ -74,6 +86,12 @@ export function bindFreeMaterials(input, set, accessories) {
       thickness: set.front.T,
       drawerT: (set.drawers || set.body).T,
       bottomT: set.bottom.T,
+      ...(accessories?.slide?.mounting
+        ? {
+            slide: accessories.slide.mounting.sideClearance,
+            rear: accessories.slide.mounting.rearClearance,
+          }
+        : {}),
     });
   for (const b of s.layout?.boards || s.panels) {
     if (b.woodRef && !b.woodInherited) continue;
@@ -91,7 +109,10 @@ export function bindFreeMaterials(input, set, accessories) {
 export function defaultBindFree(input, catalog) {
   if (input.materialSet)
     return input.materialSet.version === 2
-      ? input
+      ? input.sourceDocument?.template.startsWith('studyDesk') &&
+        !input.sourceDocument.model.workshopVersion
+        ? bindFreeMaterials(input, input.materialSet, input.accessorySet)
+        : input
       : bindFreeMaterials(
           input,
           upgradeMaterialDefaults(input.materialSet, catalog),
@@ -102,7 +123,9 @@ export function defaultBindFree(input, catalog) {
 export function defaultBindCabinet(input, catalog) {
   if (input.model.materialSet)
     return input.model.materialSet.version === 2
-      ? input
+      ? input.template.startsWith('studyDesk') && !input.model.workshopVersion
+        ? bindCabinetMaterials(input, input.model.materialSet, input.model.accessorySet)
+        : input
       : bindCabinetMaterials(
           input,
           upgradeMaterialDefaults(input.model.materialSet, catalog),

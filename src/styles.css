@@ -1148,3 +1148,35 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 #catalogActive {
   width: auto;
 }
+
+.workshop-dialog {
+  width: min(1200px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+}
+.workshop-views {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.workshop-views svg,
+#workshopContent > svg {
+  width: 100%;
+  max-height: 430px;
+}
+#pieceMachining input {
+  max-width: 100%;
+  min-width: 55px;
+}
+#drawerHeightRows input[type='checkbox'] {
+  width: auto;
+}
+#manualHoleRows input {
+  width: 74px;
+}
+#workshopContent table {
+  font-size: 12px;
+}
+#workshopContent h3 {
+  margin-top: 16px;
+}

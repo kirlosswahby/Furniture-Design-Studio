@@ -16,13 +16,17 @@ export function materialCatalog(repository) {
     },
     import(text) {
       const data = JSON.parse(text);
-      if (data.materialsVersion !== 1) throw Error('نسخة كتالوج غير مدعومة.');
+      if (![1, 2].includes(data.materialsVersion)) throw Error('نسخة كتالوج غير مدعومة.');
       const checked = validateCatalog(data.catalog);
       repository.writeJson(catalogKey, checked);
       return checked;
     },
     export() {
-      return JSON.stringify({ materialsVersion: 1, catalog: this.read() }, null, 2);
+      return JSON.stringify(
+        { materialsVersion: this.read().version, catalog: this.read() },
+        null,
+        2,
+      );
     },
   };
 }

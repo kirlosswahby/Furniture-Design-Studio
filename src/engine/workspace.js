@@ -1,3 +1,4 @@
+import { machiningForPart, jointForPart } from './machining.js';
 import { woodFor, woodOrderFields } from '../domain/material-catalog.js';
 import { receivesBackGroove } from './free-geometry.js';
 import { validateDesignData } from '../domain/design.js';
@@ -48,6 +49,10 @@ export function collectWorkspaceCuts(project, unit) {
       edgeMm: s.E,
       edges: p.edges,
       operations: workspaceOperations(s, p),
+      ...(machiningForPart(s, p, c.final).length
+        ? { machining: machiningForPart(s, p, c.final) }
+        : {}),
+      ...(jointForPart(s, p) ? { joint: jointForPart(s, p) } : {}),
     };
   });
 }

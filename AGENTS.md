@@ -14,7 +14,7 @@ A visually correct scene is not proof of correct cutting dimensions or assembly.
 
 ## Source of truth and current project map
 
-Inspect the current code, tests, `package.json`, and relevant documentation before planning changes. The following map describes v1.0.14 and may evolve:
+Inspect the current code, tests, `package.json`, and relevant documentation before planning changes. The following map describes the structured project through v1.14.0 and may evolve:
 
 - `src/domain/`: design data, defaults, templates, numeric helpers, and compatibility normalization.
 - `src/engine/`: cabinet/desk generation, part dimensions and codes, nesting, and free-designer calculations. Keep it independent of the DOM, UI, rendering, and storage.
@@ -100,3 +100,10 @@ ACC references supply handle/hinge/slide appearance and the actual bill of hardw
 
 
 From v1.13.0, the owner explicitly supersedes the all-brown defaults: brown HPL18 for fronts and plinths, white HPL18 for body/shelves/drawer boxes, white MDF8 for backs/bottoms. Material-set version2 makes plinths inherit front material and actual thickness, including a matching rear-plane update, while explicit individual wood overrides remain independent. Preserve material-set version1 calculations in historical documents; upgrade known initial group defaults in editing/new-order preparation without mutating captured orders or silently resetting custom individual references. Per-piece material changes apply immediately and transactionally; reject invalid assignments and keep inspector/render/cuts/nesting consistent. Existing fixed geometry stays explicit. New envelopes unit10/library4/project5/free11 protect these semantics. The room assembly workspace is DEFERRED by the owner: retain docs/ROOM_WORKSPACE_PROPOSAL.md as a proposal only; do not implement room UI/models/renderers or add dependencies without new authorization.
+
+
+From v1.14.0, desk workshopVersion1 uses support-bound left/right bank areas plus an unequippable seating area. Preserve the original desk generator; per-bank width, mount and drawer parameters override defaults only on that bank. Report effective saved values. Shared drawer allocation treats zero/missing heights as automatic and derives net capacity from actual engine fronts; never duplicate clearance equations in UI. Older pure-engine fixtures remain authoritative for unupgraded documents.
+
+The owner now authorizes optional vendor/user mounting specifications and validated machining. This supersedes the earlier blanket statement that catalogue selection cannot change clearances or introduce drilling, only for explicitly specified profiles: slide side/rear clearances recalculate through the existing engine; hinge cup/bar holes use supplied dimensions and shared render positions. Generic seeded accessories retain no manufacturing drill defaults. Require an identified reference and immutable physical specifications per ACC code. Manual joint relationships do not silently introduce joinery allowances, strength claims or drilling patterns.
+
+Keep drilling U/V in final panel L/W coordinates with an explicit face; capture the derived pre-band wood cutU/cutV exactly once. Validate IDs, raw-wood bounds, thickness and same-face hole collisions. Preserve machining/joint snapshots and optional connector BOM in captured orders and validate them on import/nesting. New compatible readers accept unit11/library5/project6/free12 and catalogue version2; historical orders must not refresh. Technical drawings/assembly pictures consume the same physical parts and never alter camera or manufacturing state. Assembly steps remain advisory; no unprovided vendor patterns, CNC output or structural certification are implied. Room assembly remains deferred: retain its proposal without implementing it in this release.

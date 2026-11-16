@@ -24,6 +24,45 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   dialog.innerHTML =
     '<form id="catalogForm"><h2 id="catalogTitle"></h2><p id="catalogCode"></p><label>اسم البند<input id="catalogName" maxlength="160" required></label><div id="catalogWoodFields" class="two"><label>نوع اللوح<input id="catalogCore" required></label><label>السمك مم<input id="catalogThickness" type="number" min="3" max="150" step=".1"></label><label>لون / نقشة<select id="catalogFinish"></select></label><label>طول اللوح مم<input id="catalogL" type="number" min="100" max="6000"></label><label>عرض اللوح مم<input id="catalogW" type="number" min="100" max="6000"></label><label>عروق اللوح<select id="catalogGrain"><option value="L">طولي L</option><option value="W">عرضي W</option><option value="free">غير مقيد / سادة</option></select></label></div><div id="catalogAccessoryFields" class="two"><label>نوع الإكسسوار<select id="catalogKind"><option value="bar">مقبض معدني</option><option value="knob">مقبض زرار معدني</option><option value="hinge">مفصلة عادية</option><option value="slide">مجرى درج عادي</option><option value="leg">رجل جاهزة</option><option value="other">إكسسوار آخر — تسجيل بند</option></select></label><label>الطول مم — فارغ للمقاس المحسوب<input id="catalogLength" type="number" min="1" max="2000" step=".1"></label><label>لون المعدن<input id="catalogMetalColor" type="color" value="#53616e"></label></div><label id="catalogPriceLabel">السعر<input id="catalogPrice" type="number" min="0" step=".01"></label><label><input id="catalogActive" type="checkbox" checked> متاح للاختيار</label><p id="catalogFormError" role="alert"></p><div class="row"><button type="submit" class="primary">حفظ البند</button><button type="button" id="catalogCancel">إلغاء</button></div></form>';
   document.body.append(dialog);
+  const spec = document.createElement('details');
+  spec.id = 'catalogMountingPanel';
+  spec.innerHTML =
+    '<summary>مواصفات تركيب من المورد — اختيارية</summary><label><input type="checkbox" id="catalogHasSpec"> إضافة مواصفات لهذا البند</label><label>مرجع المواصفات<input id="catalogSpecReference" maxlength="200"></label><div id="catalogSpecFields" class="two"></div><label>تركيب المفصلة<select id="catalogSpecMount"><option value="any">حسب اعتماد المورد: كلا النوعين</option><option value="inset">غاطسة</option><option value="overlay">خارجية</option></select></label><p>المواصفات أرقام تدخلها من مرجعك؛ البنود العامة بلا مواصفات لا تولد تخريمًا تلقائيًا. لتغيير مواصفات بند محفوظ أضف بندًا جديدًا.</p>';
+  $('catalogAccessoryFields').after(spec);
+  const specKinds = {
+    slide: { sideClearance: 'خلوص المجرى لكل جانب مم', rearClearance: 'خلوص الصندوق الخلفي مم' },
+    hinge: {
+      cupDiameter: 'قطر كأس المفصلة مم',
+      cupDepth: 'عمق حفر الكأس مم',
+      cupCenterFromEdge: 'مركز الكأس من حرف الضلفة مم',
+      hingeEndOffset: 'مركز أول/آخر مفصلة من أسفل/أعلى مم',
+    },
+    bar: {
+      holePitch: 'المسافة بين مركزي ثقبي المقبض مم',
+      holeDiameter: 'قطر ثقب المقبض مم',
+      holeDepth: 'عمق ثقب المقبض مم',
+    },
+  };
+  for (const [key, label] of Object.entries(Object.assign({}, ...Object.values(specKinds)))) {
+    const l = document.createElement('label');
+    l.textContent = label;
+    const input = document.createElement('input');
+    input.id = 'catalogSpec_' + key;
+    input.type = 'number';
+    input.min = '0';
+    input.step = '.1';
+    l.append(input);
+    $('catalogSpecFields').append(l);
+  }
+  function specVisibility() {
+    const fields = specKinds[$('catalogKind').value] || {};
+    spec.hidden = tab === 'wood' || !Object.keys(fields).length;
+    for (const el of $('catalogSpecFields').querySelectorAll('input'))
+      el.closest('label').hidden = !Object.hasOwn(fields, el.id.slice(12));
+    $('catalogSpecMount').closest('label').hidden = $('catalogKind').value !== 'hinge';
+  }
+  $('catalogKind').onchange = specVisibility;
+
   for (const f of finishes) $('catalogFinish').add(new Option(f.name, f.id));
   const safe = (fn) => {
     try {
@@ -112,6 +151,17 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
         (tab === 'wood'
           ? ['catalogKind', 'catalogMetalColor'].includes(id)
           : ['catalogFinish', 'catalogGrain'].includes(id));
+    $('catalogHasSpec').checked = !!item?.mounting;
+    $('catalogHasSpec').disabled = !!editing;
+    $('catalogSpecReference').value = item?.mounting?.reference || '';
+    $('catalogSpecReference').readOnly = !!editing;
+    $('catalogSpecMount').value = item?.mounting?.mount || 'any';
+    $('catalogSpecMount').disabled = !!editing;
+    for (const el of $('catalogSpecFields').querySelectorAll('input')) {
+      el.value = item?.mounting?.[el.id.slice(12)] ?? '';
+      el.readOnly = !!editing;
+    }
+    specVisibility();
     $('catalogFormError').textContent = '';
     $('catalogPriceLabel').firstChild.textContent =
       tab === 'wood' ? 'سعر اللوح الكامل' : 'سعر القطعة / زوج المجاري';
@@ -151,6 +201,12 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
           lengthMm: $('catalogLength').value === '' ? null : Number($('catalogLength').value),
           color: $('catalogMetalColor').value,
         });
+      if (tab === 'accessory' && $('catalogHasSpec').checked) {
+        item.mounting = { version: 1, reference: $('catalogSpecReference').value.trim() };
+        for (const key of Object.keys(specKinds[item.kind] || {}))
+          item.mounting[key] = Number($('catalogSpec_' + key).value);
+        if (item.kind === 'hinge') item.mounting.mount = $('catalogSpecMount').value;
+      }
       store.save(tab, item, editing);
       dialog.close();
       render();

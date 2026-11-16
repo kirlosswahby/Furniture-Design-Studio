@@ -1,3 +1,4 @@
+import { validateMounting } from './machining.js';
 import { finishById } from './appearance.js';
 const clone = (v) => structuredClone(v);
 export const catalogKey = 'furnitureStudioMaterialsV1';
@@ -80,6 +81,7 @@ export function validateWood(x) {
 }
 export function validateAccessory(x) {
   common(x, 'ACC');
+  validateMounting(x.mounting, x.kind);
   if (
     !['bar', 'knob', 'hinge', 'slide', 'leg', 'other'].includes(x.kind) ||
     x.unit !== (x.kind === 'slide' ? 'pair' : 'piece') ||
@@ -93,7 +95,7 @@ export function validateAccessory(x) {
 export function validateCatalog(c) {
   if (
     !c ||
-    c.version !== 1 ||
+    ![1, 2].includes(c.version) ||
     !Array.isArray(c.woods) ||
     !Array.isArray(c.accessories) ||
     c.woods.length > 2000 ||
@@ -132,7 +134,10 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   if (old) {
     const fields =
       kind === 'wood' ? ['core', 'T', 'finishId', 'sheetGrain'] : ['kind', 'lengthMm', 'color'];
-    if (fields.some((k) => patch[k] !== old[k]))
+    if (
+      fields.some((k) => patch[k] !== old[k]) ||
+      JSON.stringify(patch.mounting) !== JSON.stringify(old.mounting)
+    )
       throw Error(
         'تغيير مواصفات البند يحتاج إضافة بند جديد بكود مستقل؛ يمكنك تعديل الاسم والسعر والمقاس المتاح للوح.',
       );
@@ -145,6 +150,7 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   (kind === 'wood' ? validateWood : validateAccessory)(item);
   if (old) list[list.indexOf(old)] = item;
   else list.push(item);
+  if (item.mounting) c.version = 2;
   return validateCatalog(c);
 }
 export const isPlinth = (p) =>

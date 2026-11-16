@@ -13,6 +13,7 @@ export function effectiveHardware(state, p) {
     hingeColor: set?.hinge?.color || '#aeb9c4',
     slideColor: set?.slide?.color || '#8393a2',
     slideLength: set?.slide?.lengthMm ?? null,
+    hingeSpec: set?.hinge?.mounting,
   };
 }
 export function handleLength(p, hw) {
@@ -20,6 +21,25 @@ export function handleLength(p, hw) {
     hw.handleSize || 96,
     Math.max(16, (p.meta?.drawer === undefined ? p.h : p.w) - 20),
   );
+}
+export function handleCenter(p, h) {
+  const drawer = p.meta?.drawer !== undefined,
+    length = handleLength(p, h),
+    x =
+      drawer || h.handlePosition === 'center'
+        ? p.w / 2
+        : p.meta?.hinge === 'left'
+          ? p.w - Math.min(40, p.w / 3)
+          : Math.min(40, p.w / 3);
+  let y =
+    h.handlePosition === 'top'
+      ? p.h - Math.min(60, p.h / 3)
+      : h.handlePosition === 'bottom'
+        ? Math.min(60, p.h / 3)
+        : p.h / 2;
+  if (h.handle === 'bar' && !drawer)
+    y = Math.max(length / 2 + 8, Math.min(y, p.h - length / 2 - 8));
+  return { x, y };
 }
 export function accessoryBill(state, parts) {
   const set = state.accessorySet || state.model?.accessorySet;
@@ -42,6 +62,13 @@ export function accessoryBill(state, parts) {
       row.parts.push(part.id);
       rows.set(key, row);
     };
+  for (const p of parts) {
+    const j = p.joint || state.partSettings?.[p.id]?.joint || state.partConfig?.[p.id]?.joint;
+    if (j?.accessoryRef) {
+      validateAccessory(j.accessoryRef);
+      add(j.accessoryRef, j.quantity || 1, p);
+    }
+  }
   for (const p of parts.filter((p) => p.legRef)) {
     validateAccessory(p.legRef);
     if (p.legRef.lengthMm !== null && Math.abs(p.legRef.lengthMm - p.h) > 0.01)

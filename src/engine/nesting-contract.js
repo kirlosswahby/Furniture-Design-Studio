@@ -1,4 +1,10 @@
-import { validateWood, stockIdentity, woodLabel } from '../domain/material-catalog.js';
+import { validateMachining, validateJoint } from '../domain/machining.js';
+import {
+  validateWood,
+  validateAccessory,
+  stockIdentity,
+  woodLabel,
+} from '../domain/material-catalog.js';
 export const EPS = 1e-5;
 export function stockOptions(settings) {
   if (
@@ -65,6 +71,35 @@ export function validateOrderCuts(rows) {
       !['L', 'W', 'free'].includes(p.grain)
     )
       throw Error('بيانات قطع غير صالحة: ' + p.code);
+    if (p.machining !== undefined) {
+      validateMachining(p.machining);
+      for (const o of p.machining) {
+        const e = p.edges || {},
+          E = p.edgeMm || 0,
+          u0 = e.top ? E : 0,
+          v0 = e.left ? E : 0;
+        if (
+          !Number.isFinite(o.cutU) ||
+          !Number.isFinite(o.cutV) ||
+          Math.abs(o.u - o.cutU - u0) > 0.011 ||
+          Math.abs(o.v - o.cutV - v0) > 0.011 ||
+          o.cutU - o.diameter / 2 < -0.01 ||
+          o.cutV - o.diameter / 2 < -0.01 ||
+          o.cutU + o.diameter / 2 > p.L + 0.01 ||
+          o.cutV + o.diameter / 2 > p.W + 0.01 ||
+          o.depth > p.T + 0.01 ||
+          o.datum !== 'finished-LW' ||
+          o.cutDatum !== 'wood-before-edgebanding-LW'
+        )
+          throw Error('إحداثيات تخريم غير مطابقة للقطعة ' + p.code);
+      }
+    }
+    if (p.joint) {
+      validateJoint(p.joint);
+      if (p.joint.accessoryRef) validateAccessory(p.joint.accessoryRef);
+      if (!rows.some((q) => q.unit === p.unit && q.id === p.joint.partnerId && q.id !== p.id))
+        throw Error('وصلة دون قطعة مقابلة في الأمر.');
+    }
     if (p.quantity !== undefined && p.quantity !== 1)
       throw Error('كل صف يمثل قطعة واحدة بكود مستقل؛ فك الكمية المجمعة أولًا: ' + p.code);
     if (p.woodRef) {

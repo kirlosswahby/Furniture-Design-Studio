@@ -87,7 +87,7 @@ try {
   for await (const c of stream) chunks.push(c);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 11 && backup.item.state.layout.version === 8,
+    backup.freeDesignerVersion === 12 && backup.item.state.layout.version === 8,
     'region backup versioned',
   );
   check(backup.item.thumbnail.startsWith('data:image/png;base64,'), 'saved front thumbnail PNG');

@@ -564,7 +564,12 @@ function renderDeskControls() {
     sides = deskSides(),
     T = +m.T;
   const pedW = +m.deskPedWidth,
-    space = m.W - sides.length * pedW;
+    space =
+      m.W -
+      sides.reduce(
+        (n, side) => n + (m.workshopVersion === 1 ? (deskCell(side).width ?? pedW) : pedW),
+        0,
+      );
   const input = (key, label, v, min = 0, max = '') =>
     `<div class="field"><label>${label}</label><input type="number" step="1" min="${min}" ${max !== '' ? 'max="' + max + '"' : ''} data-desk="${key}" value="${v}"></div>`;
   const opt = (value, curr, label) =>
@@ -572,7 +577,7 @@ function renderDeskControls() {
   let html =
     '<h2>4. مكاتب المذاكرة — التكوين والقطعيات</h2><p class="muted">مساحة الجلوس في المنتصف مفتوحة بدون قاعدة. كل خلية جانبية لها جسم وظهر ونوع واجهة ونظام أرجل مستقل. المقاسات المعروضة نهائية قبل خصم شريط الحرف من قطعيات القص.</p>';
   if (sides.length) {
-    html += `<div class="two">${input('deskPedWidth', 'العرض الخارجي لكل وحدة جانبية (مم)', pedW, 240, 550)}${sides.length === 1 ? `<div class="field"><label>جانب وحدة التخزين</label><select data-desk="deskPedSide">${opt('left', m.deskPedSide, 'شمال')}${opt('right', m.deskPedSide, 'يمين')}</select></div>` : ''}</div><div class="notice">عرض مساحة الجلوس: <b>${round(space)} مم</b> · العرض الصافي للخلية: <b>${round(pedW - 2 * T)} مم</b></div>`;
+    html += `<div class="two">${input('deskPedWidth', 'العرض الافتراضي للوحدة الجانبية (مم)', pedW, 240, 550)}${sides.length === 1 ? `<div class="field"><label>جانب وحدة التخزين</label><select data-desk="deskPedSide">${opt('left', m.deskPedSide, 'شمال')}${opt('right', m.deskPedSide, 'يمين')}</select></div>` : ''}</div><div class="notice">عرض مساحة الجلوس: <b>${round(space)} مم</b> · العرض الصافي للخلية: <b>${round(pedW - 2 * T)} مم</b></div>`;
   }
   html += `<div class="field"><label>تركيب الواجهات</label><select data-desk="mount">${opt('overlay', m.mount, 'على الوش')}${opt('inset', m.mount, 'غاطسة')}</select></div>`;
   html += `<div class="two">${input('deskRearRailHeight', 'ارتفاع عارضة الربط خلف مساحة الجلوس (مم)', m.deskRearRailHeight, 60)}</div>`;
@@ -580,7 +585,7 @@ function renderDeskControls() {
     const c = deskCell(side),
       key = side === 'left' ? 'الشمال' : 'اليمين',
       prefix = side + ':';
-    html += `<div class="card embedded"><h3>الخلية ${key} — إعدادات مستقلة</h3><div class="two">
+    html += `<div class="card embedded"><h3>الخلية ${key} — إعدادات مستقلة</h3><label>عرض هذه الوحدة مم<input type="number" min="240" max="550" data-dcell="${prefix}width" value="${c.width ?? pedW}"></label><div class="two">
    <div class="field"><label>نوع الواجهة</label><select data-dcell="${prefix}mode">${opt('door', c.mode, 'ضلفة وأرفف داخلية')}${opt('drawer', c.mode, 'أدراج')}${opt('open', c.mode, 'أرفف مفتوحة')}</select></div>
    <div class="field"><label>ظهر الخلية</label><select data-dcell="${prefix}hasBack">${opt('yes', c.hasBack ? 'yes' : 'no', 'يوجد ظهر 8 مم')}${opt('no', c.hasBack ? 'yes' : 'no', 'بدون ظهر')}</select></div>
    <div class="field"><label>نظام الأرجل والقاعدة</label><select data-dcell="${prefix}baseStyle">${opt('raised', c.baseStyle, 'جوانب ممتدة والقاعدة مرتفعة')}${opt('legs', c.baseStyle, 'أرجل خشبية منفصلة')}${opt('none', c.baseStyle, 'بدون أرجل — قاعدة سفلية')}</select></div>
@@ -597,7 +602,7 @@ function renderDeskControls() {
       html += `<div class="field"><label>مفصلات الضلفة</label><select data-dcell="${prefix}hinge">${opt('left', c.hinge, 'شمال')}${opt('right', c.hinge, 'يمين')}</select></div>`;
     if (c.mode === 'drawer') {
       const hs = deskDrawerHeights(side);
-      html += `<div class="card embedded"><h3>إعدادات الأدراج — الخلية ${key}</h3><div class="two">${input('ignored', 'عدد الأدراج (1–5)', c.drawers, 1, 5).replace('data-desk="ignored"', `data-dcell="${prefix}drawers"`)}${input('ignored', 'خلوص مجرى جانبي (مم لكل جانب)', m.slideClearance, 0).replace('data-desk="ignored"', 'data-ddrawer-global="slideClearance"')}${input('ignored', 'سُمك جسم صندوق الدرج (مم)', m.drawerT, 6).replace('data-desk="ignored"', 'data-ddrawer-global="drawerT"')}${input('ignored', 'سُمك قاع الدرج (مم)', m.drawerBottomT, 3).replace('data-desk="ignored"', 'data-ddrawer-global="drawerBottomT"')}${input('ignored', 'خلوص وشوش الأدراج (مم)', m.faceGap, 0).replace('data-desk="ignored"', 'data-ddrawer-global="faceGap"')}${input('ignored', 'عمق صندوق الدرج (0 = تلقائي)', m.drawerDepth, 0).replace('data-desk="ignored"', 'data-ddrawer-global="drawerDepth"')}${input('ignored', 'خلوص خلفي (مم)', m.drawerRearClearance, 0).replace('data-desk="ignored"', 'data-ddrawer-global="drawerRearClearance"')}${input('ignored', 'خصم أعلى الوش عن الصندوق (مم)', m.drawerTopOffset, 0).replace('data-desk="ignored"', 'data-ddrawer-global="drawerTopOffset"')}${input('ignored', 'خصم أسفل الوش عن الصندوق (مم)', m.drawerBottomOffset, 0).replace('data-desk="ignored"', 'data-ddrawer-global="drawerBottomOffset"')}</div><div class="two">${hs.map((h, i) => input('ignored', 'ارتفاع وش درج ' + (i + 1) + ' (مم)', round(h), 1).replace('data-desk="ignored"', `data-ddrawer-height="${side}:${i}"`)).join('')}</div><button class="mini" data-desk-equal-drawers="${side}">توزيع ارتفاعات وشوش الأدراج بالتساوي</button><p class="muted">الخلوصات وسُمك الصندوق مشتركة مع المحرك العام؛ ارتفاع الواجهات وعددها مستقلان لكل خلية.</p></div>`;
+      html += `<div class="card embedded"><h3>إعدادات الأدراج — الخلية ${key}</h3><div class="two">${input('ignored', 'عدد الأدراج (1–12)', c.drawers, 1, 12).replace('data-desk="ignored"', `data-dcell="${prefix}drawers"`)}${input('ignored', 'خلوص مجرى جانبي (مم لكل جانب)', c.slideClearance ?? m.slideClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}slideClearance"')}${input('ignored', 'سُمك جسم صندوق الدرج (مم)', c.drawerT ?? m.drawerT, 6).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerT"')}${input('ignored', 'سُمك قاع الدرج (مم)', c.drawerBottomT ?? m.drawerBottomT, 3).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomT"')}${input('ignored', 'خلوص وشوش الأدراج (مم)', c.faceGap ?? m.faceGap, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}faceGap"')}${input('ignored', 'عمق صندوق الدرج (0 = تلقائي)', c.drawerDepth ?? m.drawerDepth, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerDepth"')}${input('ignored', 'خلوص خلفي (مم)', c.drawerRearClearance ?? m.drawerRearClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerRearClearance"')}${input('ignored', 'خصم أعلى الوش عن الصندوق (مم)', c.drawerTopOffset ?? m.drawerTopOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerTopOffset"')}${input('ignored', 'خصم أسفل الوش عن الصندوق (مم)', c.drawerBottomOffset ?? m.drawerBottomOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomOffset"')}</div><div class="two">${hs.map((h, i) => input('ignored', 'ارتفاع وش درج ' + (i + 1) + ' (مم)', round(h), 1).replace('data-desk="ignored"', `data-ddrawer-height="${side}:${i}"`)).join('')}</div><button class="mini" data-desk-equal-drawers="${side}">توزيع ارتفاعات وشوش الأدراج بالتساوي</button><p class="muted">إعدادات هذه الوحدة مستقلة؛ استخدم ضبط الخلايا للتوزيع التلقائي للارتفاعات.</p></div>`;
     }
     html += '</div>';
   }
@@ -629,6 +634,7 @@ function renderDeskControls() {
           if (el.tagName !== 'SELECT' && !Number.isFinite(v)) return alert('أدخل رقماً صحيحاً');
           remember();
           let c = deskCell(side);
+          model.workshopVersion = 1;
           c[key] = key === 'hasBack' ? v === 'yes' : v;
           if (['mode', 'drawers', 'baseHeight', 'baseStyle'].includes(key)) c.drawerHeights = '';
           if (key === 'shelves') c.shelfPositions = [];
@@ -1673,13 +1679,7 @@ $('saveForm').addEventListener('submit', (e) => {
       JSON.stringify(
         {
           version:
-            entry.data.model.materialSet?.version === 2
-              ? 10
-              : entry.data.model.materialSet?.version === 2
-                ? 10
-                : model.materialSet
-                  ? 9
-                  : 8,
+            entry.data.model.materialSet?.version === 2 ? 11 : entry.data.model.materialSet ? 9 : 8,
           items: [entry],
         },
         null,
@@ -2012,7 +2012,7 @@ $('addToLibrary').onclick = () => {
       JSON.stringify(
         {
           libraryVersion:
-            item.data.model.materialSet?.version === 2 ? 4 : item.data.model.materialSet ? 3 : 1,
+            item.data.model.materialSet?.version === 2 ? 5 : item.data.model.materialSet ? 3 : 1,
           templates: [item],
         },
         null,
@@ -2030,7 +2030,7 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: 4,
+        libraryVersion: 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2099,7 +2099,7 @@ $('jsonBtn').onclick = () =>
     'furniture-design.json',
     JSON.stringify(
       {
-        version: model.materialSet?.version === 2 ? 10 : model.materialSet ? 9 : 8,
+        version: model.materialSet?.version === 2 ? 11 : model.materialSet ? 9 : 8,
         data: snapshot(),
       },
       null,
@@ -2481,7 +2481,7 @@ $('projectExport').onclick = () =>
               isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
             ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
         )
-          ? 5
+          ? 6
           : projectsStore().some((p) =>
                 (p.orders || []).some(
                   (o) =>
@@ -3192,6 +3192,69 @@ function drawSheetPlans(o) {
   review.textContent = needsRailReissue(o)
     ? '⚠️ أمر قديم يحتاج إعادة إصدار لتصحيح سمك عارضة المكتب. الأبعاد القديمة محفوظة للأرشيف.'
     : '';
+  let machining = $('orderMachining');
+  if (!machining) {
+    machining = document.createElement('div');
+    machining.id = 'orderMachining';
+    $('sheetVisuals').before(machining);
+  }
+  const drillRows = o.parts.flatMap((p) =>
+    (p.machining || []).map((d) => [
+      p.code,
+      d.id,
+      d.u,
+      d.v,
+      d.cutU,
+      d.cutV,
+      d.diameter,
+      d.depth,
+      d.side,
+      d.note,
+    ]),
+  );
+  machining.innerHTML = drillRows.length
+    ? '<h3>التخريم — نسخة أمر التصنيع</h3><p>U/V للوح النهائي، وcutU/cutV للخشب قبل شريط الحرف. تحقق من وجه اللوح قبل التنفيذ.</p><button id="orderDrillingCsv">تصدير التخريم CSV</button><button id="orderDrillingPrint">طباعة التخريم</button><div class="table-scroll"><table><tr>' +
+      ['القطعة', 'الثقب', 'U', 'V', 'cutU', 'cutV', 'قطر', 'عمق', 'وجه', 'مرجع']
+        .map((h) => '<th>' + h + '</th>')
+        .join('') +
+      '</tr>' +
+      drillRows
+        .map(
+          (row) =>
+            '<tr>' + row.map((v) => '<td>' + escapeHtml(String(v)) + '</td>').join('') + '</tr>',
+        )
+        .join('') +
+      '</table></div>'
+    : '';
+  if (drillRows.length) {
+    $('orderDrillingCsv').onclick = () =>
+      download(
+        'order-machining.csv',
+        '\ufeff' +
+          [
+            [
+              'part',
+              'operation',
+              'finalU',
+              'finalV',
+              'cutU',
+              'cutV',
+              'diameter',
+              'depth',
+              'side',
+              'reference',
+            ],
+            ...drillRows,
+          ]
+            .map((row) => row.map(csvEscape).join(','))
+            .join('\r\n'),
+        'text/csv;charset=utf-8',
+      );
+    $('orderDrillingPrint').onclick = () =>
+      openPrintDocument(
+        '<h1>' + escapeHtml(o.code) + '</h1>' + machining.querySelector('.table-scroll').innerHTML,
+      );
+  }
   let hardware = $('orderAccessories');
   if (!hardware) {
     hardware = document.createElement('div');
@@ -3270,6 +3333,8 @@ $('factoryExportCsv').onclick = () => {
       'يمين',
       'سمك الشريط مم',
       'تعليمات',
+      'التخريم المسجل',
+      'الوصلة',
     ],
   ];
   for (let p of rows)
@@ -3289,6 +3354,8 @@ $('factoryExportCsv').onclick = () => {
       p.edges.right ? 1 : 0,
       p.edgeMm,
       p.operations.join(' | '),
+      JSON.stringify(p.machining || []),
+      JSON.stringify(p.joint || null),
     ]);
   download(
     'manufacturing-parts-v101.csv',

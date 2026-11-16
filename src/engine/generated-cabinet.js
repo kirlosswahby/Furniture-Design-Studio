@@ -96,6 +96,8 @@ export function generateCabinet(state) {
                 : 'vertical',
         material: r === 'back' || p.meta.orient === 'drawerBottom' ? 'back' : 'body',
         materialName: c.material,
+        ...(p.machining ? { machining: clone(p.machining) } : {}),
+        ...(p.joint ? { joint: { ...clone(p.joint), partnerId: prefix + p.joint.partnerId } } : {}),
         ...(p.legRef ? { legRef: p.legRef } : {}),
         ...(c.woodRef
           ? { woodRef: c.woodRef, woodInherited: !document.partConfig?.[p.id]?.woodRef }

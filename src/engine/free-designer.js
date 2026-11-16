@@ -1,3 +1,4 @@
+import { machiningForPart, jointForPart } from './machining.js';
 import { accessoryBill } from './accessories.js';
 import {
   validateMaterialSet,
@@ -190,6 +191,13 @@ export function createFreeContext(input) {
       if (w && Math.abs(freeDimensions(p)[2] - w.T) > 0.01)
         problems.push('سمك ' + p.name + ' لا يطابق الخامة ' + w.code + ' (' + w.T + ' مم).');
     }
+    for (const p of parts)
+      try {
+        machiningForPart(a, p, freeDimensions(p));
+        jointForPart(a, p);
+      } catch (e) {
+        problems.push(e.message);
+      }
     if (a.accessorySet)
       try {
         accessoryBill(a, parts);

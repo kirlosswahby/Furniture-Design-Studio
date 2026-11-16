@@ -163,7 +163,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.libraryVersion === 4 && backup.freeDesigns.length === 1,
+    backup.libraryVersion === 5 && backup.freeDesigns.length === 1,
     'library backup includes only opted-in free designs',
   );
   await p.locator('#libraryFile').setInputFiles({

@@ -85,8 +85,12 @@ try {
   s = await read();
   check(s.panels.find((p) => p.id === shelf.id).z === 92, 'depth removed from front');
   check(
-    (await p.locator('#free .rightcol > .card').first().locator('summary').textContent()) ===
-      'ضبط القطعة',
+    (await p
+      .locator('#free .rightcol > .card')
+      .first()
+      .locator('summary')
+      .first()
+      .textContent()) === 'ضبط القطعة',
     'editor above components',
   );
   check(

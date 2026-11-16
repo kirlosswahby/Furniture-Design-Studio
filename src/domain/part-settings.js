@@ -1,7 +1,23 @@
+import { validateMachining, validateJoint } from './machining.js';
 import { validateWood, validateAccessory } from './material-catalog.js';
-const keys = ['materialName', 'grain', 'edges', 'excludeFromCut', 'shelfType', 'woodRef', 'legRef'];
+const keys = [
+  'materialName',
+  'grain',
+  'edges',
+  'excludeFromCut',
+  'shelfType',
+  'woodRef',
+  'legRef',
+  'machining',
+  'joint',
+];
 /** Only manufacturing metadata may override resolved parts; geometry remains in the layout. */
 export function validatePartSettings(p) {
+  if (p?.machining !== undefined) validateMachining(p.machining);
+  if (p?.joint !== undefined) {
+    validateJoint(p.joint);
+    if (p.joint?.accessoryRef) validateAccessory(p.joint.accessoryRef);
+  }
   if (p?.legRef && p?.woodRef) throw Error('القطعة لا تجمع خشبًا وإكسسوارًا جاهزًا.');
   if (
     !p ||

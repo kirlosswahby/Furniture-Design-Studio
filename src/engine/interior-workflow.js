@@ -1,3 +1,4 @@
+import { wholeDeskArea } from './desk-cells.js';
 import {
   editFreeBoard,
   resolveFreeLayout,
@@ -56,6 +57,7 @@ export function redistributeShelves(input, spaceId, additional = 1) {
 }
 /** Carve a rectangular leaf out of a spanning door; remaining leaves become rectangular door groups. */
 export function equipLeaf(input, spaceId, settings) {
+  if (wholeDeskArea(input, spaceId)) return configureCell(input, spaceId, settings);
   if (settings.mode !== 'drawer') return configureCell(input, spaceId, settings);
   const leaves = freeSpaces(input),
     leaf = leaves.find((c) => c.id === spaceId);

@@ -114,11 +114,18 @@ export function mountContextControls({
     render() {
       const s = read(),
         p = s.panels.find((p) => p.id === selected()),
-        spaces = freeSpaces(s).concat(freeRegions(s));
+        spaces = [
+          ...new Map(
+            freeSpaces(s)
+              .concat(freeRegions(s))
+              .map((c) => [c.id, c]),
+          ).values(),
+        ];
       choice.replaceChildren(
         new Option('اختار خلية أو مساحة خلف واجهة', ''),
         ...spaces.map(
-          (c) => new Option(`${c.number} · ${Math.round(c.w)} × ${Math.round(c.h)} مم`, c.id),
+          (c) =>
+            new Option(`${c.label || c.number} · ${Math.round(c.w)} × ${Math.round(c.h)} مم`, c.id),
         ),
       );
       choice.value = target() || '';

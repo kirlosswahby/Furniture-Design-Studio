@@ -15,7 +15,11 @@ export function catalogDocument(input, catalog) {
     }
     if (v.code?.startsWith('ACC-') && v.kind) {
       const now = catalog.accessories.find((a) => a.code === v.code);
-      if (now && ['kind', 'lengthMm', 'color'].every((k) => now[k] === v[k]))
+      if (
+        now &&
+        ['kind', 'lengthMm', 'color'].every((k) => now[k] === v[k]) &&
+        JSON.stringify(now.mounting) === JSON.stringify(v.mounting)
+      )
         return structuredClone(now);
     }
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, refresh(x)]));

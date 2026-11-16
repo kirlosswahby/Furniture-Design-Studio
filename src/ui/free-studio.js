@@ -1,3 +1,5 @@
+import { mountWorkshop } from './workshop.js';
+import { mountDrawerPlanner } from './drawer-planner.js';
 import { catalogDocument } from '../application/catalog-document.js';
 import { defaultBindFree, defaultBindCabinet } from '../engine/material-binding.js';
 import { defaultMaterialSet, defaultAccessorySet } from '../domain/material-catalog.js';
@@ -413,6 +415,7 @@ export function createFreeStudio({
         .join('');
     }
     tools.render();
+    workshop?.update();
     contextControls.render();
     sections?.render();
     experience?.render();
@@ -441,6 +444,12 @@ export function createFreeStudio({
     });
   }
 
+  const deskWidthLabel = document.createElement('label');
+  deskWidthLabel.hidden = true;
+  deskWidthLabel.innerHTML =
+    'عرض وحدة المكتب المختارة (مم)<input id="deskCellWidth" type="number" min="240" max="550">';
+  $('freeCellMode').closest('label').after(deskWidthLabel);
+  let drawerPlanner, workshop;
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
@@ -449,6 +458,7 @@ export function createFreeStudio({
       `${selectedIds.length} خلايا محددة؛ التعديل يخص الحقول التي تغيّرها فقط. الواجهة المشتركة إجراء منفصل.`;
     for (const [id, key, def] of [
       ['freeCellMode', 'mode', 'open'],
+      ['deskCellWidth', 'width', 380],
       ['freeCellMount', 'mount', 'inset'],
       ['freeCellDoors', 'doors', 1],
       ['freeCellDrawers', 'drawers', 2],
@@ -487,8 +497,12 @@ export function createFreeStudio({
       el.onchange = () => {
         dirtyFields.add(key);
         contextControls.visibility();
+        drawerPlanner?.sync();
       };
     }
+    $('deskCellWidth').closest('label').hidden = !configs[0]?.deskSide;
+    $('freeCellApply').disabled = !!configs[0]?.seating;
+    drawerPlanner?.sync();
   }
   $('freeCellShelvesApply').onclick = () =>
     action(() => {
@@ -508,6 +522,7 @@ export function createFreeStudio({
       if (!target) throw Error('اختار خلية من المسقط أولاً.');
       const cfg = {
         mode: $('freeCellMode').value,
+        width: Number($('deskCellWidth').value),
         mount: $('freeCellMount').value,
         doors: Number($('freeCellDoors').value),
         drawers: Number($('freeCellDrawers').value),
@@ -1021,7 +1036,7 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: state.materialSet?.version === 2 ? 11 : state.materialSet ? 10 : 9,
+            freeDesignerVersion: state.materialSet?.version === 2 ? 12 : state.materialSet ? 10 : 9,
             item,
           },
           null,
@@ -1240,6 +1255,26 @@ export function createFreeStudio({
           'إعادة توزيع الأرفف: راجع المقاسات والواجهات',
         ),
       ),
+  });
+  drawerPlanner = mountDrawerPlanner({
+    element: $,
+    read: snapshot,
+    ids: () => (targets.size ? [...targets] : target ? [target] : []),
+    changed: (key) => dirtyFields.add(key),
+  });
+  workshop = mountWorkshop({
+    element: $,
+    read: snapshot,
+    selected: () => selected,
+    select: (id) => {
+      selected = id;
+      pieceIds.clear();
+      pieceIds.add(id);
+      render();
+    },
+    propose: (next, title) => propose(next, title, true, false),
+    catalogStore,
+    download,
   });
   experience = mountDesignExperience({
     element: $,

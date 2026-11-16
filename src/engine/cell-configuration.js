@@ -1,3 +1,4 @@
+import { deskAreas, deskConfiguration } from './desk-cells.js';
 import { freeSpaces, freeRegions } from './free-layout.js';
 export function cellConfigurations(state, id) {
   const spaces = freeSpaces(state),
@@ -18,8 +19,8 @@ export function cellConfigurations(state, id) {
     drawers: 2,
     doors: 1,
     hinge: 'right',
-    slide: 12.5,
-    rear: 30,
+    slide: state.accessorySet?.slide?.mounting?.sideClearance ?? 12.5,
+    rear: state.accessorySet?.slide?.mounting?.rearClearance ?? 30,
     topOffset: 30,
     bottomOffset: 30,
     drawerT: (state.materialSet?.drawers || state.materialSet?.body)?.T ?? 18,
@@ -36,6 +37,16 @@ export function cellConfigurations(state, id) {
     state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)) ||
     state.layout?.cells?.find((c) => regions.some((r) => r.id === c.space && contains(r)));
   if (c) return [{ ...defaults, ...c, betweenGap: c.betweenGap ?? c.gap ?? 2, ownerId: c.space }];
+  const desk = deskAreas(state)?.find((a) => a.id === id || contains(a));
+  if (desk)
+    return [
+      {
+        ...defaults,
+        ...(desk.seating
+          ? { mode: 'open', ownerId: id, seating: true }
+          : deskConfiguration(state, desk)),
+      },
+    ];
   const region = regions.find((r) => r.sourceFaces && (r.id === id || contains(r)));
   if (!region) return [{ ...defaults, ownerId: id }];
   const m = state.sourceDocument.model,

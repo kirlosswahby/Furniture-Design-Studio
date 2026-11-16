@@ -1,3 +1,4 @@
+import { deskAreas, wholeDeskArea, updateDeskCell } from './desk-cells.js';
 import {
   decorateWood,
   validateMaterialSet,
@@ -486,7 +487,9 @@ export function freeSpaces(input, resolved = false) {
     raw = rawGeometry(s),
     r = raw.outer;
   if (r.endX - r.x < 1 || r.endY - r.y < 1) return [];
-  let cells = [{ x: r.x, y: r.y, w: r.endX - r.x, h: r.endY - r.y, bounds: { ...frame } }];
+  let cells = deskAreas(s) || [
+    { x: r.x, y: r.y, w: r.endX - r.x, h: r.endY - r.y, bounds: { ...frame } },
+  ];
   const parts = s.panels.filter((p) => ['divider', 'shelf'].includes(kind(p)));
   const tolerance = (s.layout?.gap || 0) + EPS;
   for (let pass = 0; pass < parts.length + 1; pass++) {
@@ -582,6 +585,7 @@ export function appendFreePanel(input, k) {
   return resolveFreeLayout(s);
 }
 export function addSpaceBoards(input, spaceId, type, count = 1) {
+  if (wholeDeskArea(input, spaceId)?.seating) throw Error('مساحة الجلوس ليست خلية تخزين.');
   if (!['shelf', 'divider'].includes(type) || !Number.isInteger(count) || count < 1 || count > 20)
     throw Error('عدد القطع يجب أن يكون من 1 إلى 20.');
   const s = enableLayout(input),
@@ -905,6 +909,8 @@ export function independentShelves(input) {
   return resolveFreeLayout(s);
 }
 export function configureCell(input, space, settings) {
+  const desk = wholeDeskArea(input, space);
+  if (desk) return resolveFreeLayout(updateDeskCell(input, desk, settings));
   const s = enableLayout(input);
   s.layout.version = Math.max(s.layout.version, 2);
   if (
@@ -1058,6 +1064,7 @@ function captureRegions(s, spaces) {
   }
 }
 export function addCellShelves(input, space, count, recess) {
+  if (wholeDeskArea(input, space)?.seating) throw Error('مساحة الجلوس ليست خلية تخزين.');
   if (!Number.isFinite(recess) || recess < 0 || recess >= input.D)
     throw Error('ارتداد الرف غير صالح.');
   let s = addSpaceBoards(input, space, 'shelf', count);
@@ -1079,6 +1086,8 @@ export function freeRegions(input) {
         Y = raw.edge(c.region.top, 'top');
       return { id: c.space, x, y, w: X - x, h: Y - y, bounds: c.region, number: 'واجهة خارجية' };
     });
+  const desk = deskAreas(input);
+  if (desk) return regions.concat(desk.filter((a) => !a.seating));
   const groups = new Map();
   for (const p of input.panels.filter((p) => p.templatePart && p.meta?.role === 'face')) {
     const key = p.meta.bay ?? p.id;

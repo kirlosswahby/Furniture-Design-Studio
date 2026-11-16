@@ -1,4 +1,9 @@
-import { effectiveHardware, hingeCount, handleLength } from '../engine/accessories.js';
+import {
+  effectiveHardware,
+  hingeCount,
+  handleLength,
+  handleCenter,
+} from '../engine/accessories.js';
 /** Display geometry only: accessories and groove removal never enter cuts or saved panels. */
 export function subtractBox(p, cut) {
   const x = Math.max(p.x, cut.x),
@@ -53,22 +58,10 @@ export function displayScene(state, derive, view = {}) {
         style = hw.handle || 'bar';
       if (style !== 'none') {
         const vertical = !drawer,
-          available = (vertical ? p.h : p.w) - 20,
           length = handleLength(p, hw),
-          cx =
-            drawer || hw.handlePosition === 'center'
-              ? p.x + p.w / 2
-              : p.x + (hinge === 'left' ? p.w - Math.min(40, p.w / 3) : Math.min(40, p.w / 3)),
-          rawCy =
-            hw.handlePosition === 'top'
-              ? p.y + p.h - Math.min(60, p.h / 3)
-              : hw.handlePosition === 'bottom'
-                ? p.y + Math.min(60, p.h / 3)
-                : p.y + p.h / 2;
-        const cy =
-          style === 'bar' && vertical
-            ? Math.max(p.y + length / 2 + 8, Math.min(rawCy, p.y + p.h - length / 2 - 8))
-            : rawCy;
+          center = handleCenter(p, hw),
+          cx = p.x + center.x,
+          cy = p.y + center.y;
         if (style === 'knob') add('knob', cx - 7, cy - 7, p.z - 22, 14, 14, 22, hw.handleColor);
         else if (vertical) {
           add('handle', cx - 4, cy - length / 2, p.z - 28, 8, length, 8, hw.handleColor);
@@ -82,12 +75,28 @@ export function displayScene(state, derive, view = {}) {
       }
       if (!drawer && view.hinges !== false) {
         const count = hingeCount(p.h),
-          offset = Math.min(90, p.h / 4);
+          offset = hw.hingeSpec?.hingeEndOffset ?? Math.min(90, p.h / 4);
         for (let i = 0; i < count; i++) {
           const yy = p.y + offset + ((p.h - 2 * offset) * i) / (count - 1),
-            xx = hinge === 'left' ? p.x + 8 : p.x + p.w - 36;
+            xx = hw.hingeSpec
+              ? (hinge === 'left'
+                  ? p.x + hw.hingeSpec.cupCenterFromEdge
+                  : p.x + p.w - hw.hingeSpec.cupCenterFromEdge) - 14
+              : hinge === 'left'
+                ? p.x + 8
+                : p.x + p.w - 36;
           add('hinge', xx, yy - 16, p.z + p.d, 28, 32, 6, hw.hingeColor);
-          add('hinge-cup', xx - 3, yy - 17, p.z + p.d + 6, 34, 34, 3, '#d1dae3');
+          const diameter = hw.hingeSpec?.cupDiameter ?? 34;
+          add(
+            'hinge-cup',
+            xx + 14 - diameter / 2,
+            yy - diameter / 2,
+            p.z + p.d + 6,
+            diameter,
+            diameter,
+            3,
+            '#d1dae3',
+          );
           add(
             'hinge',
             hinge === 'left' ? xx - 10 : xx + 24,

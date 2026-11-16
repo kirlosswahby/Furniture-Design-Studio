@@ -1,3 +1,4 @@
+import { validateMachining, validateJoint } from './machining.js';
 import {
   validateMaterialSet,
   validateAccessorySet,
@@ -111,6 +112,11 @@ export function validateDesignData(data) {
     )
       throw Error('قائمة قطع غير صالحة.');
   for (const cfg of Object.values(d.partConfig || {})) {
+    if (cfg.machining) validateMachining(cfg.machining);
+    if (cfg.joint) {
+      validateJoint(cfg.joint);
+      if (cfg.joint.accessoryRef) validateAccessory(cfg.joint.accessoryRef);
+    }
     if (cfg.woodRef && cfg.legRef) throw Error('القطعة لا تجمع خامة خشب وإكسسوارًا جاهزًا.');
     if (cfg.woodRef) validateWood(cfg.woodRef);
     if (cfg.legRef) {
@@ -118,6 +124,8 @@ export function validateDesignData(data) {
       if (cfg.legRef.kind !== 'leg') throw Error('إكسسوار جزء غير صالح.');
     }
   }
+  if (m.workshopVersion !== undefined && m.workshopVersion !== 1)
+    throw Error('إصدار أدوات التصنيع غير مدعوم.');
   d.model = m;
   return d;
 }

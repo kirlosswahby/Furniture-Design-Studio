@@ -35,12 +35,12 @@ try {
   );
   await p
     .locator('#materials')
-    .screenshot({ path: path.join(root, 'docs/catalog-woods-v1.13.0.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/catalog-woods-v1.14.0.jpg'), quality: 80 });
   await p.locator('#catalogAccessoryTab').click();
   check((await p.locator('#catalogRows tr').count()) === 4, 'four requested accessory types');
   await p
     .locator('#materials')
-    .screenshot({ path: path.join(root, 'docs/catalog-accessories-v1.13.0.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/catalog-accessories-v1.14.0.jpg'), quality: 80 });
   async function price(code, value) {
     await p.locator('[data-catalog-edit="' + code + '"]').click();
     await p.locator('#catalogPrice').fill(String(value));

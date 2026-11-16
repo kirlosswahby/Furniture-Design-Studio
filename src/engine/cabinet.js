@@ -1,3 +1,5 @@
+import { machiningForPart, jointForPart } from './machining.js';
+import { allocateDrawerHeights } from './drawer-allocation.js';
 import { woodFor, woodLabel, woodOrderFields, decorateWood } from '../domain/material-catalog.js';
 import { clone, parseNums, requirePositive, approx, round } from '../domain/numbers.js';
 import { defaults } from '../domain/templates.js';
@@ -137,6 +139,51 @@ export function createCalculationContext(input) {
     return [model.deskPedSide === 'right' ? 'right' : 'left'];
   }
 
+  function deskWidth(side) {
+    return model.workshopVersion === 1
+      ? +(deskCell(side).width ?? model.deskPedWidth)
+      : +model.deskPedWidth;
+  }
+  function deskModel(side) {
+    if (model.workshopVersion !== 1) return model;
+    const c = deskCell(side),
+      m = { ...model };
+    for (const k of [
+      'slideClearance',
+      'drawerRearClearance',
+      'drawerTopOffset',
+      'drawerBottomOffset',
+      'drawerDepth',
+      'G',
+      'faceGap',
+      'drawerT',
+      'drawerBottomT',
+      'drawerBottomMode',
+      'drawerBottomRise',
+      'mount',
+    ])
+      if (c[k] !== undefined) m[k] = c[k];
+    for (const k of [
+      'slideClearance',
+      'drawerRearClearance',
+      'drawerTopOffset',
+      'drawerBottomOffset',
+      'drawerDepth',
+      'G',
+      'faceGap',
+      'drawerT',
+      'drawerBottomT',
+      'drawerBottomRise',
+    ])
+      if (!Number.isFinite(m[k]) || m[k] < 0)
+        throw Error('إعداد درج غير صالح في ' + side + ': ' + k);
+    if (
+      !['inset', 'overlay'].includes(m.mount) ||
+      !['inside', 'under'].includes(m.drawerBottomMode)
+    )
+      throw Error('تركيب درج غير صالح.');
+    return m;
+  }
   function deskCell(side) {
     if (!model.deskCells) model.deskCells = deskDefaultsForTemplate(template);
     const c = model.deskCells[side] || (model.deskCells[side] = deskCellDefault());
@@ -179,12 +226,13 @@ export function createCalculationContext(input) {
 
   function deskDrawerHeights(side) {
     const c = deskCell(side),
+      m = deskModel(side),
       n = Number(c.drawers),
-      G = +model.G,
-      fg = +model.faceGap,
-      y0 = deskCellBaseY(side) + model.T + G,
-      top = model.H - model.T - G,
-      available = top - y0 - (n - 1) * fg;
+      y0 = deskCellBaseY(side) + m.T + m.G,
+      top = m.H - m.T - m.G,
+      available = top - y0 - (n - 1) * m.faceGap;
+    if (model.workshopVersion === 1)
+      return allocateDrawerHeights(c.drawerHeights, n, available).heights;
     const vals = parseNums(c.drawerHeights);
     return vals.length === n ? vals : Array(n).fill(available / n);
   }
@@ -296,7 +344,14 @@ export function createCalculationContext(input) {
       throw Error('ارتفاع عارضة الربط الخلفية غير مناسب.');
     if (
       sides.length &&
-      (pedW < 240 || pedW > 550 || pedW <= 2 * T + 80 || W - sides.length * pedW < 540)
+      (sides.some(
+        (side) =>
+          !Number.isFinite(deskWidth(side)) ||
+          deskWidth(side) < 240 ||
+          deskWidth(side) > 550 ||
+          deskWidth(side) <= 2 * T + 80,
+      ) ||
+        W - sides.reduce((n, side) => n + deskWidth(side), 0) < 540)
     )
       throw Error('عرض الوحدات الجانبية أو مساحة الجلوس غير صالح؛ مساحة الجلوس لا تقل عن 540 مم.');
     addPanel('deskTop', 'سطح المكتب', 0, H - T, 0, W, T, D, 'body', 0, 0, { role: 'top' });
@@ -322,8 +377,8 @@ export function createCalculationContext(input) {
         { role: 'side' },
       );
     }
-    let railX = sides.includes('left') ? pedW : T,
-      railEnd = sides.includes('right') ? W - pedW : W - T;
+    let railX = sides.includes('left') ? deskWidth('left') : T,
+      railEnd = sides.includes('right') ? W - deskWidth('right') : W - T;
     addPanel(
       'deskRearRail',
       'عارضة ربط خلفية',
@@ -340,6 +395,10 @@ export function createCalculationContext(input) {
     );
     for (const side of sides) {
       const c = deskCell(side),
+        m = deskModel(side),
+        pedW = deskWidth(side),
+        FT = m.FT,
+        G = m.G,
         left = side === 'left',
         x = left ? 0 : W - pedW,
         prefix = left ? 'deskPedL' : 'deskPedR';
@@ -491,11 +550,11 @@ export function createCalculationContext(input) {
         if (
           !Number.isInteger(n) ||
           n < 1 ||
-          n > 5 ||
+          n > (model.workshopVersion === 1 ? 12 : 5) ||
           hs.length !== n ||
           hs.some((h) => !Number.isFinite(h) || h < 55)
         )
-          throw Error('عدد الأدراج 1–5، وارتفاع الوش لا يقل عن 55 مم.');
+          throw Error('عدد الأدراج غير صالح أو ارتفاع الوش أقل من 55 مم.');
         const avail = openingH - 2 * G - (n - 1) * fg;
         if (Math.abs(hs.reduce((a, b) => a + b, 0) - avail) > 0.1)
           throw Error('مجموع ارتفاعات وشوش الأدراج لا يساوي فتحة الخلية ' + side + '.');
@@ -533,7 +592,21 @@ export function createCalculationContext(input) {
             'face',
             0,
             0,
-            { role: 'face', drawer: i, boxPrefix: prefix + 'Box' + i },
+            {
+              role: 'face',
+              drawer: i,
+              boxPrefix: prefix + 'Box' + i,
+              ...(model.workshopVersion === 1
+                ? {
+                    deskSide: side,
+                    hardware: {
+                      handle: c.handle || 'bar',
+                      handleSize: c.handleSize || 96,
+                      handlePosition: c.handlePosition || 'auto',
+                    },
+                  }
+                : {}),
+            },
           );
           const bx = innerX + m.slideClearance,
             by = yy + m.drawerBottomOffset,
@@ -1123,23 +1196,11 @@ export function createCalculationContext(input) {
         let count = +c.drawers || 0;
         if (!Number.isInteger(count) || count < 1 || count > 12)
           throw Error('عدد الأدراج غير صالح في ' + desc);
-        let heights = parseNums(c.heights);
-        if (heights.length) {
-          while (heights.length < count) heights.push(0);
-          let available = faceH - (count - 1) * m.faceGap - heights.reduce((a, b) => a + b, 0),
-            empty = heights.filter((v) => v === 0).length;
-          if (empty) {
-            if (available <= 0) throw Error('مجموع ارتفاعات الأدراج أكبر من المتاح في ' + desc);
-            heights = heights.map((v) => v || available / empty);
-          } else if (!approx(available, 0))
-            throw Error(
-              'مجموع ارتفاعات واجهات الأدراج والخلوص يجب أن يساوي ' +
-                round(faceH) +
-                ' مم في ' +
-                desc,
-            );
-          if (heights.some((v) => v <= 0)) throw Error('ارتفاع درج غير صالح في ' + desc);
-        } else heights = Array(count).fill((faceH - (count - 1) * m.faceGap) / count);
+        const heights = allocateDrawerHeights(
+          c.heights,
+          count,
+          faceH - (count - 1) * m.faceGap,
+        ).heights;
         let yy = fyL;
         for (let j = 0; j < count; j++) {
           const id = `drawerFace_${prefix}_${j}`,
@@ -1367,7 +1428,8 @@ export function createCalculationContext(input) {
           outer = part(left ? 'deskLeft' : 'deskRight'),
           inner = part(pre + 'Inner'),
           bottom = part(pre + 'Bottom'),
-          c = deskCell(side);
+          c = deskCell(side),
+          m = deskModel(side);
         if (!inner || !outer || !bottom) throw Error('جانب أو قاعدة ناقصة بالخلية ' + side);
         const x0 = left ? outer.x + outer.w : inner.x + inner.w,
           x1 = left ? inner.x : outer.x;
@@ -1387,7 +1449,7 @@ export function createCalculationContext(input) {
           if (
             p.x < x0 - eps ||
             p.x + p.w > x1 + eps ||
-            p.z + p.d > model.D - (c.hasBack ? model.B + 2 : 0) - model.drawerRearClearance + eps
+            p.z + p.d > model.D - (c.hasBack ? model.B + 2 : 0) - m.drawerRearClearance + eps
           )
             throw Error('قطعة صندوق درج تتجاوز خلية ' + side);
         }
@@ -1410,13 +1472,12 @@ export function createCalculationContext(input) {
       }
     for (const p of parts) {
       const ds = dims(p),
-        cs = cutDims(p);
+        cs = cutDims(p),
+        bank = isStudyDesk() ? p.id.match(/^deskPed([LR])/) : null,
+        faceMount = bank ? deskModel(bank[1] === 'L' ? 'left' : 'right').mount : model.mount;
       if ([...ds, ...cs].some((v) => !Number.isFinite(v) || v < 1))
         throw Error('مقاس قص غير صالح في ' + p.name);
-      if (
-        p.kind === 'face' &&
-        (model.mount === 'inset' ? Math.abs(p.z) > 0.001 : p.z + p.d > 0.001)
-      )
+      if (p.kind === 'face' && (faceMount === 'inset' ? Math.abs(p.z) > 0.001 : p.z + p.d > 0.001))
         throw Error('مكان الواجهة غير صحيح: ' + p.name);
       if (
         partConfig[p.id]?.legRef &&
@@ -1430,6 +1491,12 @@ export function createCalculationContext(input) {
         if (ref && Math.abs(dims(p)[2] - ref.T) > 0.01)
           throw Error('سمك القطعة ' + p.name + ' لا يطابق خامتها ' + ref.code);
       }
+      machiningForPart(
+        { model, partConfig, panels: parts },
+        { ...p, edges: edgeSides(p) },
+        dims(p),
+      );
+      jointForPart({ model, partConfig, panels: parts }, p);
       if (p.w <= 0 || p.h <= 0 || p.d <= 0) throw Error('بعد غير موجب في ' + p.name);
       if (![p.x, p.y, p.z, p.w, p.h, p.d].every(Number.isFinite))
         throw Error('إحداثيات غير صالحة في ' + p.name);
@@ -1525,15 +1592,16 @@ export function createCalculationContext(input) {
   function result() {
     return {
       document: document(),
-      parts: model.materialSet
-        ? parts.map((p) =>
-            decorateWood(model, {
-              ...clone(p),
-              ...(partConfig[p.id]?.woodRef ? { woodRef: clone(partConfig[p.id].woodRef) } : {}),
-              ...(partConfig[p.id]?.legRef ? { legRef: clone(partConfig[p.id].legRef) } : {}),
-            }),
-          )
-        : clone(parts),
+      parts: parts.map((p) => {
+        const q = {
+          ...clone(p),
+          ...(partConfig[p.id]?.woodRef ? { woodRef: clone(partConfig[p.id].woodRef) } : {}),
+          ...(partConfig[p.id]?.legRef ? { legRef: clone(partConfig[p.id].legRef) } : {}),
+          ...(partConfig[p.id]?.machining ? { machining: clone(partConfig[p.id].machining) } : {}),
+          ...(partConfig[p.id]?.joint ? { joint: clone(partConfig[p.id].joint) } : {}),
+        };
+        return model.materialSet ? decorateWood(model, q) : q;
+      }),
       error,
       cuts: parts.map((p) => ({
         id: p.id,
@@ -1618,6 +1686,22 @@ export function collectProjectUnitCuts(project, unit) {
       edgeMm: result.document.model.E,
       edges: context.edgeSides(p),
       operations: context.operationsForPart(p),
+      ...(machiningForPart(
+        { ...result.document, panels: result.parts },
+        { ...p, edges: context.edgeSides(p) },
+        d,
+      ).length
+        ? {
+            machining: machiningForPart(
+              { ...result.document, panels: result.parts },
+              { ...p, edges: context.edgeSides(p) },
+              d,
+            ),
+          }
+        : {}),
+      ...(jointForPart({ ...result.document, panels: result.parts }, p)
+        ? { joint: jointForPart({ ...result.document, panels: result.parts }, p) }
+        : {}),
     };
   });
 }
