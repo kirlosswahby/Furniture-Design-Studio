@@ -6351,6 +6351,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   }
   function allowedOrientations2(p, settings, sheet = { grain: settings.sheetGrain || "L" }) {
     const grain = sheet.grain || "L";
+    if (p.woodRef && p.woodRef.sheetGrain !== "free" && grain === "free") return [];
     let opts;
     if (p.grain === "free" || grain === "free")
       opts = [
@@ -7045,7 +7046,9 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     return seen.size;
   }
   function allowedOrientations(p, settings, sheet = { grain: settings.sheetGrain || "L" }) {
-    let grain2 = sheet.grain || "L", opts;
+    let grain2 = sheet.grain || "L";
+    if (p.woodRef && p.woodRef.sheetGrain !== "free" && grain2 === "free") return [];
+    let opts;
     return p.grain === "free" || grain2 === "free" ? opts = [
       !1,
       ...!settings.grainLock && p.allowRotation !== !1 && p.rotationAllowed !== !1 ? [!0] : []

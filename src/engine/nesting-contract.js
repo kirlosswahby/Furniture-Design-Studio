@@ -95,6 +95,7 @@ export function groupKey(p) {
 }
 export function allowedOrientations(p, settings, sheet = { grain: settings.sheetGrain || 'L' }) {
   const grain = sheet.grain || 'L';
+  if (p.woodRef && p.woodRef.sheetGrain !== 'free' && grain === 'free') return [];
   let opts;
   if (p.grain === 'free' || grain === 'free')
     opts = [

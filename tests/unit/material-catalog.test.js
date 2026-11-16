@@ -334,3 +334,13 @@ test('catalogue material cannot use an unidentified or grain-free sheet for grai
   const missing = { ...options, stock: options.stock.map(({ materialId, ...s }) => s) };
   assert.throws(() => nestOrder(rs, missing));
 });
+
+test('valid grained stock remains usable when a cheaper invalid grain-free alternative exists', () => {
+  const rs = rows(state()),
+    opt = settings(rs),
+    bad = opt.stock.map((s) => ({ ...s, id: 'bad-' + s.id, grain: 'free', cost: 0 }));
+  const options = { ...opt, stock: [...bad, ...opt.stock] },
+    plan = nestOrder(rs, options);
+  validateSheetPlan(plan, rs, options);
+  assert.ok(plan.every((s) => !s.stockId.startsWith('bad-')));
+});
