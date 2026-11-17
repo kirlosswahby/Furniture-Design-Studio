@@ -1,3 +1,4 @@
+import { slidingParts } from './sliding-front.js';
 import { createTemplateDesign } from '../domain/template-design.js';
 import { calculateDesign } from './cabinet.js';
 export function cellParts(state, spaces) {
@@ -9,6 +10,10 @@ export function cellParts(state, spaces) {
         ? combinedSpace(spaces, c.spaces, state)
         : spaces.find((x) => x.id === c.space);
     if (!cell) throw Error('الخلية المجهزة تغيرت؛ اجعلها مفتوحة قبل تغيير تقسيمها.');
+    if (c.mode === 'sliding') {
+      output.push(...slidingParts(state, c, cell));
+      continue;
+    }
     const T = state.T,
       doc = createTemplateDesign('base1'),
       cfg = {

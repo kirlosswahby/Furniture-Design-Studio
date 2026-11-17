@@ -51,6 +51,20 @@ export function displayScene(state, derive, view = {}) {
     const add = (kind, x, y, z, w, h, d, color = '#aeb9c4', fixed = false) =>
       mesh.push({ ...p, x, y, z, w, h, d, color, owner: p, hardware: kind, fixed, wood: false });
     if (view.hardware === false) continue;
+    if (p.meta?.sliding && p.meta.slidingIndex === 0) {
+      for (const y of [p.meta.systemY, p.meta.systemY + p.meta.systemHeight - 1])
+        add(
+          'sliding-track',
+          p.meta.systemX,
+          y,
+          0,
+          p.meta.systemWidth,
+          1,
+          p.meta.systemDepth,
+          '#8393a2',
+          true,
+        );
+    }
     if (isFace) {
       const hw = effectiveHardware(state, p),
         drawer = p.meta?.drawer !== undefined,
@@ -73,7 +87,7 @@ export function displayScene(state, derive, view = {}) {
             add('handle', cx + (sx * length) / 2 - 4, cy - 4, p.z - 20, 8, 8, 20, '#556675');
         }
       }
-      if (!drawer && view.hinges !== false) {
+      if (!drawer && !p.meta?.sliding && view.hinges !== false) {
         const count = hingeCount(p.h),
           offset = hw.hingeSpec?.hingeEndOffset ?? Math.min(90, p.h / 4);
         for (let i = 0; i < count; i++) {

@@ -43,7 +43,8 @@ export function handleCenter(p, h) {
 }
 export function accessoryBill(state, parts) {
   const set = state.accessorySet || state.model?.accessorySet;
-  if (!set && !parts.some((p) => p.legRef)) return [];
+  if (!set && !parts.some((p) => p.legRef || p.meta?.slidingRef || p.joint?.accessoryRef))
+    return [];
   const rows = new Map(),
     add = (ref, qty, part, lengthMm = null) => {
       const key = ref.code + ':' + (lengthMm ?? '');
@@ -85,7 +86,10 @@ export function accessoryBill(state, parts) {
         throw Error('المقبض المختار لا يناسب أبعاد الواجهة: ' + p.name);
       add(set[h.handle], 1, p, len);
     }
-    if (p.meta?.drawer === undefined) add(set.hinge, hingeCount(p.h), p);
+    if (p.meta?.sliding) {
+      if (p.meta.slidingIndex === 0 && p.meta.slidingRef)
+        add(p.meta.slidingRef, 1, p, p.meta.systemWidth);
+    } else if (p.meta?.drawer === undefined) add(set.hinge, hingeCount(p.h), p);
     else {
       const group =
           p.motionGroup || (p.cellId ? 'FC' + p.cellId + '_' : '') + (p.meta?.boxPrefix || ''),

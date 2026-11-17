@@ -83,7 +83,7 @@ export function validateAccessory(x) {
   common(x, 'ACC');
   validateMounting(x.mounting, x.kind);
   if (
-    !['bar', 'knob', 'hinge', 'slide', 'leg', 'other'].includes(x.kind) ||
+    !['bar', 'knob', 'hinge', 'slide', 'sliding', 'leg', 'other'].includes(x.kind) ||
     x.unit !== (x.kind === 'slide' ? 'pair' : 'piece') ||
     (x.lengthMm !== null &&
       (!Number.isFinite(x.lengthMm) || x.lengthMm <= 0 || x.lengthMm > 2000)) ||
@@ -95,7 +95,7 @@ export function validateAccessory(x) {
 export function validateCatalog(c) {
   if (
     !c ||
-    ![1, 2].includes(c.version) ||
+    ![1, 2, 3].includes(c.version) ||
     !Array.isArray(c.woods) ||
     !Array.isArray(c.accessories) ||
     c.woods.length > 2000 ||
@@ -150,7 +150,8 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   (kind === 'wood' ? validateWood : validateAccessory)(item);
   if (old) list[list.indexOf(old)] = item;
   else list.push(item);
-  if (item.mounting) c.version = 2;
+  if (item.kind === 'sliding') c.version = 3;
+  else if (item.mounting) c.version = Math.max(c.version, 2);
   return validateCatalog(c);
 }
 export const isPlinth = (p) =>

@@ -81,7 +81,18 @@ export function createFreeRenderer(bindings) {
         d = p.d;
       const mesh = meshGeometry(p);
       let v = mesh.points.map((q) => {
-        if (open && door) {
+        if (open && door && p.meta?.sliding) {
+          const owner = parent.meta?.sliding ? parent : p,
+            dir = owner.meta.slidingIndex % 2 === 0 ? 1 : -1;
+          let travel = Math.min(owner.w, owner.meta.systemWidth - owner.w);
+          travel = Math.max(
+            0,
+            dir > 0
+              ? Math.min(travel, owner.meta.systemX + owner.meta.systemWidth - owner.x - owner.w)
+              : Math.min(travel, owner.x - owner.meta.systemX),
+          );
+          q = [q[0] + dir * travel, q[1], q[2]];
+        } else if (open && door) {
           const right = p.meta.hinge !== 'left',
             hx = (right ? parent.x + parent.w : parent.x) + (p.x - source.x),
             dx = q[0] - hx,

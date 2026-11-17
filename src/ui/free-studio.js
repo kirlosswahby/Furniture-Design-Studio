@@ -1,3 +1,5 @@
+import { slidingDefaults } from '../engine/sliding-front.js';
+import { resizePiece } from '../engine/piece-resize.js';
 import { mountWorkshop } from './workshop.js';
 import { mountDrawerPlanner } from './drawer-planner.js';
 import { catalogDocument } from '../application/catalog-document.js';
@@ -449,6 +451,38 @@ export function createFreeStudio({
   deskWidthLabel.innerHTML =
     'عرض وحدة المكتب المختارة (مم)<input id="deskCellWidth" type="number" min="240" max="550">';
   $('freeCellMode').closest('label').after(deskWidthLabel);
+  const slidingPanel = document.createElement('div');
+  slidingPanel.id = 'slidingSettings';
+  slidingPanel.className = 'card embedded';
+  const slidingLabels = {
+    slidingCount: 'عدد الضلف',
+    trackCount: 'عدد المسارات',
+    trackDepth: 'الحيز الكلي لنظام الجرار مم',
+    trackClearance: 'خلوص خلف النظام وبين المسارات مم',
+    slidingOverlap: 'التراكب عند كل ملتقى مم',
+    slidingSideGap: 'الخلوص بكل جانب مم',
+    slidingTopGap: 'خلوص أعلى الضلف مم',
+    slidingBottomGap: 'خلوص أسفل الضلف مم',
+  };
+  slidingPanel.innerHTML =
+    '<h3>ضلف جرار — مقاسات قابلة للضبط</h3><p>قيم مبدئية للتجربة، راجع مقاسات نظام المورد قبل التصنيع. الرأس والقاعدة يظلان بأبعادهما. الأرفف والقواطيع المرتبطة ترتد إلى الحيز + الخلوص.</p><div class="two">' +
+    Object.entries(slidingLabels)
+      .map(
+        ([k, n]) =>
+          '<label>' +
+          n +
+          '<input id="' +
+          k +
+          '" type="number" min="0" step=".1" value="' +
+          slidingDefaults[k] +
+          '"></label>',
+      )
+      .join('') +
+    '</div><label>نظام الجرار من الكتالوج<select id="slidingReference"><option value="">غير محدد — مراجعة مطلوبة</option></select></label>';
+  $('freeCellMode').closest('.card').append(slidingPanel);
+  $('freeCellMode').add(new Option('ضلف جرار', 'sliding'));
+  for (const k of Object.keys(slidingDefaults)) $(k).onchange = () => dirtyFields.add(k);
+  $('slidingReference').onchange = () => dirtyFields.add('slidingRef');
   let drawerPlanner, workshop;
   function cellFields() {
     dirtyFields.clear();
@@ -500,6 +534,15 @@ export function createFreeStudio({
         drawerPlanner?.sync();
       };
     }
+    for (const [k, v] of Object.entries(slidingDefaults)) $(k).value = configs[0]?.[k] ?? v;
+    const saved = configs[0]?.slidingRef,
+      items = catalogStore.read().accessories.filter((a) => a.kind === 'sliding' && a.active);
+    if (saved && !items.some((a) => a.code === saved.code)) items.push(saved);
+    $('slidingReference').replaceChildren(
+      new Option('غير محدد — مراجعة مطلوبة', ''),
+      ...items.map((a) => new Option(a.code + ' · ' + a.name, a.code)),
+    );
+    $('slidingReference').value = saved?.code ?? '';
     $('deskCellWidth').closest('label').hidden = !configs[0]?.deskSide;
     $('freeCellApply').disabled = !!configs[0]?.seating;
     drawerPlanner?.sync();
@@ -521,6 +564,10 @@ export function createFreeStudio({
     action(() => {
       if (!target) throw Error('اختار خلية من المسقط أولاً.');
       const cfg = {
+        ...Object.fromEntries(Object.keys(slidingDefaults).map((k) => [k, Number($(k).value)])),
+        slidingRef:
+          catalogStore.read().accessories.find((a) => a.code === $('slidingReference').value) ??
+          null,
         mode: $('freeCellMode').value,
         width: Number($('deskCellWidth').value),
         mount: $('freeCellMount').value,
@@ -548,6 +595,14 @@ export function createFreeStudio({
       const ids = targets.size ? [...targets] : [target];
       if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
+      if (patch.mode === 'sliding') {
+        Object.assign(
+          patch,
+          Object.fromEntries(Object.keys(slidingDefaults).map((k) => [k, cfg[k]])),
+          { slidingRef: cfg.slidingRef },
+        );
+        if (!dirtyFields.has('handle')) patch.handle = 'none';
+      }
       for (const id of ids) {
         const region = freeRegions(next).find((r) => r.id === id);
         const sourceFace = next.panels.find((p) => region?.sourceFaces?.includes(p.id));
@@ -577,14 +632,18 @@ export function createFreeStudio({
     action(() =>
       propose(
         configureSharedFront(state, [...targets], {
-          mode: 'door',
+          ...Object.fromEntries(Object.keys(slidingDefaults).map((k) => [k, Number($(k).value)])),
+          slidingRef:
+            catalogStore.read().accessories.find((a) => a.code === $('slidingReference').value) ??
+            null,
+          mode: $('freeCellMode').value === 'sliding' ? 'sliding' : 'door',
           doors: Number($('freeCellDoors').value) || 1,
           mount: ['inset', 'overlay', 'full-overlay'].includes($('freeCellMount').value)
             ? $('freeCellMount').value
             : 'inset',
           clearanceVersion: 2,
           betweenGap: Number($('freeCellBetweenGap').value) || 0,
-          handle: $('freeCellHandle').value,
+          handle: $('freeCellMode').value === 'sliding' ? 'none' : $('freeCellHandle').value,
           handleSize: Number($('freeCellHandleSize').value) || 96,
           handlePosition: $('freeCellHandlePosition').value,
           gap: Number($('freeCellGap').value) || 0,
@@ -769,6 +828,27 @@ export function createFreeStudio({
       });
   $('freeName').onchange = (e) =>
     apply({ ...snapshot(), name: e.target.value.trim() || 'تصميم حر' });
+  for (const [dim, label] of [
+    ['W', 'العرض: تثبيت'],
+    ['H', 'الارتفاع: تثبيت'],
+    ['D', 'العمق: تثبيت'],
+  ]) {
+    const l = document.createElement('label');
+    l.textContent = label;
+    const sel = document.createElement('select');
+    sel.id = 'resizeAnchor' + dim;
+    for (const [v, n] of [
+      ['auto', 'تلقائي حسب موضع القطعة'],
+      ['low', dim === 'W' ? 'الحافة اليسرى' : dim === 'H' ? 'الحافة السفلية' : 'الحافة الأمامية'],
+      ['high', dim === 'W' ? 'الحافة اليمنى' : dim === 'H' ? 'الحافة العلوية' : 'الحافة الخلفية'],
+      ['center', 'المنتصف'],
+    ])
+      sel.add(new Option(n, v));
+    l.append(sel);
+    $('fp' + dim)
+      .closest('.field')
+      .append(l);
+  }
   const editable = [
     ['Name', 'name'],
     ['X', 'x'],
@@ -789,13 +869,17 @@ export function createFreeStudio({
           ? e.target.value
           : Number(e.target.value);
         const next =
-          key === 'd' && ['shelf', 'divider'].includes(source()?.layoutKind)
+          key === 'd' &&
+          $('resizeAnchorD').value === 'auto' &&
+          ['shelf', 'divider'].includes(source()?.layoutKind)
             ? editPieceDepth(state, selected, value)
-            : editFreeBoard(
-                $('freeIndependent').checked ? independentShelves(state) : state,
-                selected,
-                { [key]: value },
-              );
+            : ['w', 'h', 'd'].includes(key)
+              ? resizePiece(state, selected, key, value, $('resizeAnchor' + field).value)
+              : editFreeBoard(
+                  $('freeIndependent').checked ? independentShelves(state) : state,
+                  selected,
+                  { [key]: value },
+                );
         propose(
           next,
           'تعديل اللوح وتحديث القطع المرتبطة',
@@ -1036,7 +1120,13 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: state.materialSet?.version === 2 ? 12 : state.materialSet ? 10 : 9,
+            freeDesignerVersion: state.layout?.cells?.some((c) => c.mode === 'sliding')
+              ? 13
+              : state.materialSet?.version === 2
+                ? 12
+                : state.materialSet
+                  ? 10
+                  : 9,
             item,
           },
           null,

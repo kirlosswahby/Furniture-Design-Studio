@@ -25,7 +25,7 @@ export function machiningForPart(state, p, dimensions) {
     )
       throw Error('خلوص صندوق الدرج لا يطابق مواصفات المجرى ' + set.slide.code + ' في ' + p.name);
   }
-  if (face && p.meta.drawer === undefined && set?.hinge?.mounting) {
+  if (face && !p.meta.sliding && p.meta.drawer === undefined && set?.hinge?.mounting) {
     const m = set.hinge.mounting,
       n = hingeCount(p.h),
       actualMount = p.cellId

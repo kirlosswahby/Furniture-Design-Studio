@@ -1,3 +1,4 @@
+import { slidingSettings, fitSlidingInteriors } from './sliding-front.js';
 import { deskAreas, wholeDeskArea, updateDeskCell } from './desk-cells.js';
 import {
   decorateWood,
@@ -100,9 +101,10 @@ export function validateLayout(state) {
         cellIds.has(c.id) ||
         typeof c.space !== 'string' ||
         spaceIds.has(c.space) ||
-        !['open', 'door', 'drawer'].includes(c.mode)
+        !['open', 'door', 'drawer', 'sliding'].includes(c.mode)
       )
         throw Error('بيانات الخلية غير صالحة.');
+      if (c.mode === 'sliding') slidingSettings(c);
       cellIds.add(c.id);
       for (const id of c.spaces || [c.space]) {
         if (typeof id !== 'string' || spaceIds.has(id)) throw Error('خلية مكررة في التجهيزات.');
@@ -113,7 +115,8 @@ export function validateLayout(state) {
           if (typeof c.region[key] !== 'string' && !Number.isFinite(c.region[key]))
             throw Error('حدود الواجهة الخارجية غير صالحة.');
       }
-      if (c.spaces && c.mode !== 'door') throw Error('الواجهة المشتركة للضلف فقط.');
+      if (c.spaces && !['door', 'sliding'].includes(c.mode))
+        throw Error('الواجهة المشتركة للضلف فقط.');
       if (c.mount !== undefined && !['inset', 'overlay', 'full-overlay'].includes(c.mount))
         throw Error('تركيب الواجهة غير صالح.');
       if (c.bottomMode !== undefined && !['inside', 'under'].includes(c.bottomMode))
@@ -443,7 +446,7 @@ export function resolveFreeLayout(input) {
     )) {
       let start = p.z;
       for (const f of s.panels.filter(
-        (f) => f.layoutKind === 'cell' && f.meta?.role === 'face' && f.z >= 0,
+        (f) => f.layoutKind === 'cell' && f.meta?.role === 'face' && !f.meta?.sliding && f.z >= 0,
       ))
         if (
           Math.min(p.x + p.w, f.x + f.w) - Math.max(p.x, f.x) > 0.01 &&
@@ -464,6 +467,7 @@ export function resolveFreeLayout(input) {
       const faces = s.panels.filter(
         (f) =>
           f.meta?.role === 'face' &&
+          !f.meta?.sliding &&
           f.z >= 0 &&
           Math.min(p.x + p.w, f.x + f.w) - Math.max(p.x, f.x) > 0.01 &&
           Math.min(p.y + p.h, f.y + f.h) - Math.max(p.y, f.y) > 0.01,
@@ -472,8 +476,11 @@ export function resolveFreeLayout(input) {
       p.d = rear - p.z;
       if (p.d <= 0) throw Error('لا يوجد عمق كافٍ خلف الواجهة.');
     }
+  const slidingEdges = fitSlidingInteriors(s);
   if (s.autoEdgeVersion === 1) for (const p of s.panels) p.edges = automaticEdges(s, p);
   for (const p of s.panels) {
+    if (slidingEdges.has(p.id))
+      p.edges = { ...(input.panels.find((q) => q.id === p.id)?.edges ?? slidingEdges.get(p.id)) };
     const settings = s.partSettings?.[p.id] || {};
     Object.assign(p, { ...settings, edges: { ...p.edges, ...settings.edges } });
     if (p.legRef && p.meta?.role !== 'leg') throw Error('لا يجوز تحويل لوح إلى رجل جاهزة.');
@@ -690,6 +697,11 @@ export function editFreeBoard(input, partId, patch) {
     throw Error('عدّل هذه القطعة من إعدادات الخلية للحفاظ على حسابات الصندوق والواجهة.');
   const raw = rawGeometry(s).boards.find((p) => p.id === board.id);
   const geometryKeys = Object.keys(patch).filter((k) => axes.concat(sizes).includes(k));
+  if (geometryKeys.some((k) => sizes.includes(k))) {
+    s.partSettings ??= {};
+    for (const p of s.panels.filter((p) => (p.sourceId || p.id) === board.id))
+      s.partSettings[p.id] = { ...s.partSettings[p.id], edges: { ...p.edges } };
+  }
   if (geometryKeys.length) {
     for (const k of axes.concat(sizes)) board[k] = raw[k];
     board.anchor = null;
@@ -713,6 +725,8 @@ export function editFreeBoard(input, partId, patch) {
       board.autoThickness = false;
     }
     if ('z' in patch || 'd' in patch) {
+      delete board.rearDepth;
+      if (board.userSettings) delete board.userSettings.rearDepth;
       board.autoDepth = false;
       board.depthOverride = true;
     }
@@ -910,7 +924,8 @@ export function independentShelves(input) {
 }
 export function configureCell(input, space, settings) {
   const desk = wholeDeskArea(input, space);
-  if (desk) return resolveFreeLayout(updateDeskCell(input, desk, settings));
+  if (desk && settings.mode !== 'sliding' && !input.layout?.cells?.some((c) => c.space === space))
+    return resolveFreeLayout(updateDeskCell(input, desk, settings));
   const s = enableLayout(input);
   s.layout.version = Math.max(s.layout.version, 2);
   if (
@@ -923,6 +938,17 @@ export function configureCell(input, space, settings) {
     .concat(freeRegions(s))
     .find((c) => c.id === space);
   if (!area) throw Error('اختر خلية صالحة.');
+  if (settings.mode === 'sliding') {
+    s.partSettings ??= {};
+    for (const p of input.panels.filter(
+      (p) =>
+        ['shelf', 'divider'].includes(p.layoutKind) &&
+        Math.min(p.x + p.w, area.x + area.w) - Math.max(p.x, area.x) > 0.01 &&
+        Math.min(p.y + p.h, area.y + area.h) - Math.max(p.y, area.y) > 0.01,
+    ))
+      s.partSettings[p.id] = { ...s.partSettings[p.id], edges: { ...p.edges } };
+  }
+
   const sourceFaces = s.panels.filter(
     (p) =>
       p.templatePart &&
@@ -955,7 +981,7 @@ export function configureCell(input, space, settings) {
       ...(i >= 0 ? s.layout.cells[i] : { id: 'C' + (s.layout.nextCellId || 1), space }),
       ...settings,
     };
-    if (c.mode !== 'door') delete c.spaces;
+    if (!['door', 'sliding'].includes(c.mode)) delete c.spaces;
     if (i < 0) {
       s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
       s.layout.cells.push(c);
@@ -1014,8 +1040,34 @@ export function setAssemblyClearances(input, frontRecess = 0) {
   return resolveFreeLayout(s);
 }
 export function configureSharedFront(input, ids, settings) {
-  const s = enableLayout(input);
-  combinedSpace(freeSpaces(s), ids, s);
+  let s = enableLayout(input);
+  const union = combinedSpace(freeSpaces(s), ids, s);
+  if (settings.mode === 'sliding') {
+    s.partSettings ??= {};
+    for (const p of input.panels.filter(
+      (p) =>
+        ['shelf', 'divider'].includes(p.layoutKind) &&
+        Math.min(p.x + p.w, union.x + union.w) - Math.max(p.x, union.x) > 0.01 &&
+        Math.min(p.y + p.h, union.y + union.h) - Math.max(p.y, union.y) > 0.01,
+    ))
+      s.partSettings[p.id] = { ...s.partSettings[p.id], edges: { ...p.edges } };
+  }
+
+  if (settings.mode === 'sliding')
+    for (const r of freeRegions(input).filter((r) => r.sourceFaces?.length)) {
+      const overlap =
+        Math.min(r.x + r.w, union.x + union.w) - Math.max(r.x, union.x) > 0.01 &&
+        Math.min(r.y + r.h, union.y + union.h) - Math.max(r.y, union.y) > 0.01;
+      if (!overlap) continue;
+      if (
+        r.x < union.x - 0.02 ||
+        r.y < union.y - 0.02 ||
+        r.x + r.w > union.x + union.w + 0.02 ||
+        r.y + r.h > union.y + union.h + 0.02
+      )
+        throw Error('حدد كامل المساحة خلف الواجهة القديمة قبل استبدالها بجرار.');
+      s = configureCell(s, r.id, { mode: 'open' });
+    }
   if (
     s.layout.cells?.some(
       (c) => c.spaces?.some((id) => ids.includes(id)) && !c.spaces.every((id) => ids.includes(id)),
@@ -1031,7 +1083,7 @@ export function configureSharedFront(input, ids, settings) {
     space: ids[0],
     spaces: [...ids],
     ...settings,
-    mode: 'door',
+    mode: settings.mode === 'sliding' ? 'sliding' : 'door',
   });
   s.layout.nextCellId = (s.layout.nextCellId || 1) + 1;
   captureRegions(s, freeSpaces(input));

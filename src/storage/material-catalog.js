@@ -16,7 +16,7 @@ export function materialCatalog(repository) {
     },
     import(text) {
       const data = JSON.parse(text);
-      if (![1, 2].includes(data.materialsVersion)) throw Error('نسخة كتالوج غير مدعومة.');
+      if (![1, 2, 3].includes(data.materialsVersion)) throw Error('نسخة كتالوج غير مدعومة.');
       const checked = validateCatalog(data.catalog);
       repository.writeJson(catalogKey, checked);
       return checked;

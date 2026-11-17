@@ -47,7 +47,7 @@ export function reviewDesign(state) {
         (p) =>
           p.meta?.role === 'face' &&
           (ref.kind === 'hinge'
-            ? p.meta.drawer === undefined
+            ? !p.meta.sliding && p.meta.drawer === undefined
             : ref.kind === 'slide'
               ? p.meta.drawer !== undefined
               : (p.meta.hardware?.handle || 'bar') === 'bar'),
@@ -58,6 +58,13 @@ export function reviewDesign(state) {
         message:
           ref.code + ' · ' + ref.name + ': بند عام بلا مواصفات تركيب مفصلة؛ لا تخريم تلقائي منه.',
         partIds: [],
+      });
+  for (const c of state.layout?.cells ?? [])
+    if (c.mode === 'sliding' && !c.slidingRef)
+      issues.push({
+        severity: 'warning',
+        message: 'واجهة الجرار ' + c.id + ': حدد نظام المورد وراجع المقاسات والخلوصات قبل التصنيع.',
+        partIds: r.parts.filter((p) => p.cellId === c.id).map((p) => p.id),
       });
   return { ...r, issues, machining, joints };
 }

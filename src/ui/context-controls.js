@@ -102,12 +102,16 @@ export function mountContextControls({
   const door = ['freeCellDoors', 'freeCellHinge'];
   function visibility() {
     const m = mode.value;
-    for (const id of front) $(id).closest('label').hidden = !['door', 'drawer'].includes(m);
+    for (const id of front)
+      $(id).closest('label').hidden = !['door', 'drawer', 'sliding'].includes(m);
     for (const id of door) $(id).closest('label').hidden = m !== 'door';
     for (const id of drawer) $(id).closest('label').hidden = m !== 'drawer';
     drawerDetails.hidden = m !== 'drawer';
-    $('freeShared').hidden = m !== 'door';
-    $('freeUnshare').hidden = m !== 'door';
+    $('slidingSettings').hidden = m !== 'sliding';
+    for (const id of ['freeCellMount', 'freeCellGap', 'freeCellBetweenGap'])
+      if (m === 'sliding') $(id).closest('label').hidden = true;
+    $('freeShared').hidden = !['door', 'sliding'].includes(m);
+    $('freeUnshare').hidden = !['door', 'sliding'].includes(m);
   }
   return {
     visibility,

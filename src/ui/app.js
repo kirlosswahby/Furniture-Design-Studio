@@ -2030,7 +2030,11 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: 5,
+        libraryVersion: freeSaved().some((f) =>
+          f.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+        )
+          ? 6
+          : 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2477,22 +2481,28 @@ $('projectExport').onclick = () =>
         app: 'FurnitureDesignStudio',
         projectVersion: projectsStore().some(
           (p) =>
-            p.units.some((u) =>
-              isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
-            ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+            p.units.some((u) => u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding')) ||
+            p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
         )
-          ? 6
-          : projectsStore().some((p) =>
-                (p.orders || []).some(
-                  (o) =>
-                    o.settings?.engineVersion === 2 ||
-                    o.layouts?.some((sh) => sh.schemaVersion === 2),
-                ),
+          ? 7
+          : projectsStore().some(
+                (p) =>
+                  p.units.some((u) =>
+                    isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
+                  ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
               )
-            ? 3
-            : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-              ? 2
-              : 1,
+            ? 6
+            : projectsStore().some((p) =>
+                  (p.orders || []).some(
+                    (o) =>
+                      o.settings?.engineVersion === 2 ||
+                      o.layouts?.some((sh) => sh.schemaVersion === 2),
+                  ),
+                )
+              ? 3
+              : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+                ? 2
+                : 1,
         projects: projectsStore(),
       },
       null,
