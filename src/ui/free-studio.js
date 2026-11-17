@@ -874,7 +874,13 @@ export function createFreeStudio({
           ['shelf', 'divider'].includes(source()?.layoutKind)
             ? editPieceDepth(state, selected, value)
             : ['w', 'h', 'd'].includes(key)
-              ? resizePiece(state, selected, key, value, $('resizeAnchor' + field).value)
+              ? resizePiece(
+                  $('freeIndependent').checked ? independentShelves(state) : state,
+                  selected,
+                  key,
+                  value,
+                  $('resizeAnchor' + field).value,
+                )
               : editFreeBoard(
                   $('freeIndependent').checked ? independentShelves(state) : state,
                   selected,

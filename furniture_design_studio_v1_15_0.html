@@ -8646,7 +8646,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 
   // src/engine/piece-resize.js
   function resizePiece(input, id2, size, value, anchor = "auto") {
-    let p = input.panels.find((p2) => p2.id === id2), axes2 = { w: "x", h: "y", d: "z" };
+    let physical = input.panels.find((p2) => p2.id === id2), p = physical && input.layout ? logicalBoards(input).find((b) => b.id === (physical.sourceId || physical.id)) ?? physical : physical, axes2 = { w: "x", h: "y", d: "z" };
     if (!p || !axes2[size] || !Number.isFinite(value) || value <= 0)
       throw Error("مقاس قطعة غير صالح.");
     if (!["auto", "low", "high", "center"].includes(anchor)) throw Error("تثبيت حافة غير صالح.");
@@ -10688,7 +10688,13 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     ];
     for (let [field, key2] of editable)
       $2("fp" + field).onchange = (e) => action(() => {
-        let value = ["name", "role", "fit", "material", "grain"].includes(key2) ? e.target.value : Number(e.target.value), next = key2 === "d" && $2("resizeAnchorD").value === "auto" && ["shelf", "divider"].includes(source()?.layoutKind) ? editPieceDepth(state, selected, value) : ["w", "h", "d"].includes(key2) ? resizePiece(state, selected, key2, value, $2("resizeAnchor" + field).value) : editFreeBoard(
+        let value = ["name", "role", "fit", "material", "grain"].includes(key2) ? e.target.value : Number(e.target.value), next = key2 === "d" && $2("resizeAnchorD").value === "auto" && ["shelf", "divider"].includes(source()?.layoutKind) ? editPieceDepth(state, selected, value) : ["w", "h", "d"].includes(key2) ? resizePiece(
+          $2("freeIndependent").checked ? independentShelves(state) : state,
+          selected,
+          key2,
+          value,
+          $2("resizeAnchor" + field).value
+        ) : editFreeBoard(
           $2("freeIndependent").checked ? independentShelves(state) : state,
           selected,
           { [key2]: value }

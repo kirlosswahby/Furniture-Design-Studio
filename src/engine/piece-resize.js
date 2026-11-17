@@ -1,7 +1,12 @@
-import { editFreeBoard } from './free-layout.js';
+import { editFreeBoard, logicalBoards } from './free-layout.js';
 /** Keep a selected physical edge; sizing does not reclassify edge-band choices. */
 export function resizePiece(input, id, size, value, anchor = 'auto') {
-  const p = input.panels.find((p) => p.id === id),
+  const physical = input.panels.find((p) => p.id === id),
+    p =
+      physical && input.layout
+        ? (logicalBoards(input).find((b) => b.id === (physical.sourceId || physical.id)) ??
+          physical)
+        : physical,
     axes = { w: 'x', h: 'y', d: 'z' };
   if (!p || !axes[size] || !Number.isFinite(value) || value <= 0)
     throw Error('مقاس قطعة غير صالح.');

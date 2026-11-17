@@ -165,3 +165,20 @@ test('shared sliding preserves band choices in automatic-edge workspace', () => 
   for (const p of s.panels.filter((p) => ['shelf', 'divider'].includes(p.layoutKind)))
     assert.deepEqual(n.panels.find((q) => q.id === p.id).edges, p.edges);
 });
+test('whole split shelf uses logical board dimensions when anchored at far edge', async () => {
+  const { createFreeCabinet, addSpaceBoards, logicalBoards } = await import(
+    '../../src/engine/free-layout.js'
+  );
+  const s = addSpaceBoards(
+      addSpaceBoards(createFreeCabinet(), null, 'shelf', 1),
+      null,
+      'divider',
+      1,
+    ),
+    p = s.panels.find((p) => p.layoutKind === 'shelf'),
+    raw = logicalBoards(s).find((b) => b.id === p.sourceId);
+  const n = resizePiece(s, p.id, 'w', raw.w - 20, 'high'),
+    q = logicalBoards(n).find((b) => b.id === p.sourceId);
+  assert.equal(q.x + q.w, raw.x + raw.w);
+  assert.equal(q.w, raw.w - 20);
+});
