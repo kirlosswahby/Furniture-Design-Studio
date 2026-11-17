@@ -10073,7 +10073,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   }
 
   // src/storage/backups.js
-  var backupVersions = Object.freeze({ unit: 11, library: 5, project: 7, free: 13 });
+  var backupVersions = Object.freeze({ unit: 11, library: 6, project: 7, free: 13 });
   function decodeUnitBackup(text, filename = "design.json") {
     let data = JSON.parse(text);
     if (data.version !== void 0 && (!Number.isInteger(data.version) || data.version < 1 || data.version > backupVersions.unit))
