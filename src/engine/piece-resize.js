@@ -3,7 +3,10 @@ import { editFreeBoard, logicalBoards } from './free-layout.js';
 export function resizePiece(input, id, size, value, anchor = 'auto') {
   const physical = input.panels.find((p) => p.id === id),
     p =
-      physical && input.layout
+      physical &&
+      input.layout &&
+      input.panels.filter((q) => (q.sourceId || q.id) === (physical.sourceId || physical.id))
+        .length > 1
         ? (logicalBoards(input).find((b) => b.id === (physical.sourceId || physical.id)) ??
           physical)
         : physical,

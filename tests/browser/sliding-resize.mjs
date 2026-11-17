@@ -71,6 +71,12 @@ try {
   check(!s.panels.some((p) => region.sourceFaces.includes(p.id)), 'source hinged face replaced');
   let q = s.panels.find((p) => p.id === shelf.id);
   check(q.z === 82 && q.z + q.d === shelf.z + shelf.d, 'shelf shortened from front only');
+  await p.locator(`[data-free-part="${shelf.id}"]`).click();
+  await expand();
+  check(
+    Number(await p.locator('#fpD').inputValue()) === q.d,
+    'piece inspector shows actual recessed shelf depth',
+  );
   assert.deepEqual(q.edges, shelf.edges);
   count++;
   for (const b of before.panels.filter((p) =>

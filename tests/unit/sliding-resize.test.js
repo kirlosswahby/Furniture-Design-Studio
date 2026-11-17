@@ -182,3 +182,12 @@ test('whole split shelf uses logical board dimensions when anchored at far edge'
   assert.equal(q.x + q.w, raw.x + raw.w);
   assert.equal(q.w, raw.w - 20);
 });
+test('explicit front anchor uses actual recessed single-part front', () => {
+  const s = state(),
+    n = configureCell(s, freeRegions(s)[0].id, { mode: 'sliding', handle: 'none' }),
+    p = n.panels.find((p) => p.id === 'TP_shelf_b0t0c0_0');
+  const x = resizePiece(n, p.id, 'd', p.d - 20, 'low'),
+    q = x.panels.find((q) => q.id === p.id);
+  assert.equal(q.z, p.z);
+  assert.equal(q.d, p.d - 20);
+});

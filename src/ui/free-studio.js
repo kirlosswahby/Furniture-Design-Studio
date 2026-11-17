@@ -381,7 +381,7 @@ export function createFreeStudio({
         ['grain', 'Grain'],
       ])
         $('fp' + field).value = ['x', 'y', 'z', 'w', 'h', 'd'].includes(key)
-          ? freeRound(raw[key])
+          ? freeRound((siblings.length === 1 ? physical : raw)[key])
           : physical[key];
       $('fpFit').value = board.fit;
       if (board.templatePart) {
