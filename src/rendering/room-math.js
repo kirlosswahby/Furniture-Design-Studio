@@ -89,3 +89,20 @@ export function rayBox(origin, dir, b) {
   }
   return hi >= Math.max(0, lo) ? Math.max(0, lo) : null;
 }
+/** Two-sided ray/triangle intersection for displayed, opened and hidden fronts. */
+export function rayTriangle(origin, dir, a, b, c) {
+  const e1 = sub(b, a),
+    e2 = sub(c, a),
+    h = cross(dir, e2),
+    det = dot(e1, h);
+  if (Math.abs(det) < 1e-9) return null;
+  const inv = 1 / det,
+    s = sub(origin, a),
+    u = dot(s, h) * inv;
+  if (u < -1e-8 || u > 1 + 1e-8) return null;
+  const q = cross(s, e1),
+    v = dot(dir, q) * inv;
+  if (v < -1e-8 || u + v > 1 + 1e-8) return null;
+  const t = dot(e2, q) * inv;
+  return t >= 0 ? t : null;
+}

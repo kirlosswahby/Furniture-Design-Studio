@@ -252,3 +252,59 @@ export function unionSurface(boxes) {
   }
   return { points, faces, edgeMasks, faceSides, facePlanes };
 }
+
+/** Shared display-only motion; physical panels and manufacturing remain unchanged. */
+export function displayPartMesh(source, state, view = {}) {
+  const p = { ...source };
+  if (view.explode) {
+    p.x += Math.sign((p.owner || p).x + (p.owner || p).w / 2 - state.W / 2) * 30;
+    p.y += Math.sign((p.owner || p).y + (p.owner || p).h / 2 - state.H / 2) * 30;
+  }
+  const parent = p.owner || p;
+  const isDrawer = p.meta?.drawer !== undefined || p.meta?.role === 'drawerbox';
+  const open =
+    view.open ||
+    view.openedIds?.has(p.motionGroup || parent.id) ||
+    (isDrawer ? view.drawersOpen : view.doorsOpen);
+  const door =
+    !p.fixed &&
+    (p.cellId || p.templatePart) &&
+    p.meta?.role === 'face' &&
+    p.meta.drawer === undefined;
+  if (
+    open &&
+    (p.cellId || p.meta?.role === 'face' || p.meta?.role === 'drawerbox') &&
+    !door &&
+    !p.fixed
+  )
+    p.z -= Math.min(180, state.D * 0.4);
+  const mesh = meshGeometry(p);
+  const points = mesh.points.map((q) => {
+    if (open && door && p.meta?.sliding) {
+      const owner = parent.meta?.sliding ? parent : p,
+        dir = owner.meta.slidingIndex % 2 === 0 ? 1 : -1;
+      let travel = Math.min(owner.w, owner.meta.systemWidth - owner.w);
+      travel = Math.max(
+        0,
+        dir > 0
+          ? Math.min(travel, owner.meta.systemX + owner.meta.systemWidth - owner.x - owner.w)
+          : Math.min(travel, owner.x - owner.meta.systemX),
+      );
+      q = [q[0] + dir * travel, q[1], q[2]];
+    } else if (open && door) {
+      const right = p.meta.hinge !== 'left',
+        hx = (right ? parent.x + parent.w : parent.x) + (p.x - source.x),
+        dx = q[0] - hx,
+        dz = q[2] - parent.z,
+        ang = right ? -Math.PI * 0.42 : Math.PI * 0.42;
+      q = [
+        hx + dx * Math.cos(ang) + dz * Math.sin(ang),
+        q[1],
+        parent.z - dx * Math.sin(ang) + dz * Math.cos(ang),
+      ];
+    }
+    return q;
+  });
+
+  return { part: p, mesh: { ...mesh, localPoints: mesh.points, points } };
+}

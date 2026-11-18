@@ -1,3 +1,4 @@
+import { applianceGeometry } from './room-appliances.js';
 import {
   roomUnitGeometry,
   roomPoint,
@@ -5,7 +6,7 @@ import {
   wallBoxes,
   roomObstructionParts,
 } from '../engine/room-geometry.js';
-import { displayScene, meshGeometry } from './free-scene.js';
+import { displayScene, displayPartMesh } from './free-scene.js';
 import { edgeAxes } from '../engine/free-edges.js';
 import { finishTexture } from './wood-texture.js';
 import { finishById } from '../domain/appearance.js';
@@ -19,6 +20,7 @@ import {
   orthographic,
   lookAt,
   rayBox,
+  rayTriangle,
 } from './room-math.js';
 const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255),
   zero = { x: 0, y: 0, z: 0, rotation: 0 };
@@ -110,15 +112,15 @@ export function createRoomRenderer(canvas) {
       });
   }
   let sceneArgs = null,
-    badIds = new Set();
-  function setScene(project, r, id, hidden = new Set(['south'])) {
-    sceneArgs = [project, r, id, hidden];
+    collisionSurfaces = [];
+  function setScene(project, r, id, hidden = new Set(['south']), views = new Map()) {
+    sceneArgs = [project, r, id, hidden, views];
     room = r;
     selected = id;
     const batches = new Map();
     entries = [];
-    const emit = (p, pose, minY, finish, color) => {
-      const mesh = meshGeometry(p),
+    const emit = (p, pose, minY, finish, color, state = {}, view = {}) => {
+      const mesh = displayPartMesh(p, state, view).mesh,
         points = mesh.points.map((q) => roomPoint(q, pose, minY)),
         axes = edgeAxes(p),
         scale = 700 * (p.grainScale ?? 1);
@@ -133,21 +135,20 @@ export function createRoomRenderer(canvas) {
         for (let i = 1; i < face.length - 1; i++)
           for (const at of [face[0], face[i], face[i + 1]]) {
             const q = points[at],
-              local = mesh.points[at],
+              local = mesh.localPoints[at],
               uv = axes.map((axis) => local[{ x: 0, y: 1, z: 2 }[axis]] / scale);
             if (p.grain === 'W') uv.reverse();
-            const c = p.invalid
-              ? [1, 0.3, 0.25]
-              : p.selected
-                ? [
-                    Math.min(1, color[0] * 1.1 + 0.09),
-                    Math.min(1, color[1] * 1.05 + 0.05),
-                    color[2] * 0.85,
-                  ]
-                : color;
+            const c = p.selected
+              ? [
+                  Math.min(1, color[0] * 1.1 + 0.09),
+                  Math.min(1, color[1] * 1.05 + 0.05),
+                  color[2] * 0.85,
+                ]
+              : color;
             out.push(...q, ...normal, uv[1], uv[0], ...c);
           }
       }
+      return { points, faces: mesh.faces };
     };
     emit(
       {
@@ -169,36 +170,72 @@ export function createRoomRenderer(canvas) {
       if (!hidden.has(wall))
         for (const p of wallBoxes(r, wall))
           emit({ ...p, role: 'vertical', meta: {} }, zero, 0, null, rgb(r.wallColor));
-    for (const pose of r.instances) {
-      const u = project.units.find((u) => u.id === pose.unitId);
-      if (!u) continue;
-      const g = unit(u);
-      entries.push({
-        pose,
-        name: u.code + ' · ' + u.name,
-        parts: g.parts,
-        minY: g.minY,
-        visual: g.visual,
-        footprint: roomObstructionParts(g.visual),
-        bounds: roomBounds(roomObstructionParts(g.visual), pose, g.minY),
-      });
+    const objects = [
+      ...r.instances
+        .map((pose) => {
+          const u = project.units.find((u) => u.id === pose.unitId);
+          return u ? { pose, g: unit(u), name: u.code + ' · ' + u.name, appliance: false } : null;
+        })
+        .filter(Boolean),
+      ...(r.appliances || []).map((a) => ({
+        pose: a,
+        g: applianceGeometry(a),
+        name: a.name,
+        appliance: true,
+      })),
+    ];
+    for (const { pose, g, name, appliance } of objects) {
+      const view = views.get(pose.id) || {},
+        pickMeshes = [],
+        footprint = appliance ? g.parts : roomObstructionParts(g.visual),
+        entry = {
+          pose,
+          name,
+          appliance,
+          parts: g.parts,
+          minY: g.minY,
+          visual: g.visual,
+          footprint,
+          bounds: roomBounds(footprint, pose, g.minY),
+          pickMeshes,
+        };
+      entries.push(entry);
       for (const p of g.visual) {
+        const isFace = p.layoutKind === 'face' || p.meta?.role === 'face';
+        if (view.hideFaces && isFace) continue;
         const finish = p.wood ? p.woodRef?.finishId || 'solid-white' : null,
           color = finish ? [1, 1, 1] : rgb(p.color || '#8d969b');
-        emit(
-          {
-            ...p,
-            selected: pose.id === id,
-            invalid: badIds.has(pose.id),
-            grainScale: g.state.appearance?.grainScale ?? 1,
-          },
-          pose,
-          g.minY,
-          finish,
-          color,
+        pickMeshes.push(
+          emit(
+            { ...p, selected: pose.id === id, grainScale: g.state.appearance?.grainScale ?? 1 },
+            pose,
+            g.minY,
+            finish,
+            color,
+            g.state,
+            view,
+          ),
         );
       }
+      const points = pickMeshes.flatMap((m) => m.points);
+      entry.displayBounds = points.length
+        ? Object.fromEntries(
+            ['X', 'Y', 'Z'].flatMap((k, i) => [
+              ['min' + k, Math.min(...points.map((p) => p[i]))],
+              ['max' + k, Math.max(...points.map((p) => p[i]))],
+            ]),
+          )
+        : entry.bounds;
     }
+    // Warning patches are on involved physical box sides; presentation motion does not change them.
+    const warning = [];
+    for (const surface of collisionSurfaces) {
+      if (!entries.some((e) => e.pose.id === surface.id)) continue;
+      const ps = surface.points.map((p) => p.map((v, i) => v + surface.normal[i] * 0.5));
+      for (const at of [0, 1, 2, 0, 2, 3])
+        warning.push(...ps[at], ...surface.normal, 0, 0, 1, 0.06, 0.03);
+    }
+    if (warning.length) batches.set('collision', warning);
     const chosen = entries.find((e) => e.pose.id === selected);
     if (chosen) {
       const b = chosen.bounds,
@@ -288,11 +325,21 @@ export function createRoomRenderer(canvas) {
         gl.vertexAttribPointer(attrs[i], size, gl.FLOAT, false, 44, offset);
         offset += size * 4;
       }
-      gl.uniform1f(textured, ['plain', 'outline'].includes(g.key) ? 0 : 1);
-      if (!['plain', 'outline'].includes(g.key)) gl.bindTexture(gl.TEXTURE_2D, texture(g.key));
+      gl.uniform1f(textured, ['plain', 'outline', 'collision'].includes(g.key) ? 0 : 1);
+      if (!['plain', 'outline', 'collision'].includes(g.key))
+        gl.bindTexture(gl.TEXTURE_2D, texture(g.key));
       if (g.key === 'outline') gl.disable(gl.DEPTH_TEST);
+      if (g.key === 'collision') {
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(-2, -2);
+      }
       gl.drawArrays(g.key === 'outline' ? gl.LINES : gl.TRIANGLES, 0, g.count);
       gl.enable(gl.DEPTH_TEST);
+      if (g.key === 'collision') {
+        gl.enable(gl.CULL_FACE);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+      }
     }
   }
   function basis() {
@@ -333,34 +380,22 @@ export function createRoomRenderer(canvas) {
     let nearest = Infinity,
       found = null;
     for (const e of entries) {
-      const coarse = rayBox(origin, dir, e.bounds);
-      if (coarse === null) continue;
-      // Hit actual part boxes, so desks and open shelving can be selected through their empty space.
-      for (const p of e.parts) {
-        const corners = [
-            [p.x, p.y, p.z],
-            [p.x + p.w, p.y + p.h, p.z + p.d],
-          ],
-          a = (-e.pose.rotation * Math.PI) / 180,
-          c = Math.cos(a),
-          s = Math.sin(a),
-          x0 = origin[0] - e.pose.x,
-          z0 = origin[2] - e.pose.z,
-          local = [c * x0 + s * z0, origin[1] - e.pose.y + e.minY, -s * x0 + c * z0],
-          ld = [c * dir[0] + s * dir[2], dir[1], -s * dir[0] + c * dir[2]],
-          hit = rayBox(local, ld, {
-            minX: corners[0][0],
-            maxX: corners[1][0],
-            minY: corners[0][1],
-            maxY: corners[1][1],
-            minZ: corners[0][2],
-            maxZ: corners[1][2],
-          });
-        if (hit !== null && hit < nearest) {
-          nearest = hit;
-          found = e.pose.id;
-        }
-      }
+      if (rayBox(origin, dir, e.displayBounds) === null) continue;
+      for (const mesh of e.pickMeshes)
+        for (const face of mesh.faces)
+          for (let i = 1; i < face.length - 1; i++) {
+            const hit = rayTriangle(
+              origin,
+              dir,
+              mesh.points[face[0]],
+              mesh.points[face[i]],
+              mesh.points[face[i + 1]],
+            );
+            if (hit !== null && hit < nearest) {
+              nearest = hit;
+              found = e.pose.id;
+            }
+          }
     }
     if (found && sceneArgs) {
       for (const wall of ['north', 'south', 'west', 'east'])
@@ -396,10 +431,10 @@ export function createRoomRenderer(canvas) {
   }
   return {
     setScene,
-    highlight: (ids) => {
-      const key = [...ids].sort().join('|');
-      if (key !== [...badIds].sort().join('|')) {
-        badIds = ids;
+    highlight: (issues) => {
+      const next = issues.flatMap((i) => i.surfaces || []);
+      if (JSON.stringify(next) !== JSON.stringify(collisionSurfaces)) {
+        collisionSurfaces = next;
         if (sceneArgs) setScene(...sceneArgs);
       }
     },
@@ -437,7 +472,12 @@ export function createRoomRenderer(canvas) {
       camera.yaw = 0.2;
       schedule();
     },
-    stats: () => ({ builds, triangles, units: entries.length }),
+    stats: () => ({
+      builds,
+      triangles,
+      units: entries.length,
+      collisionSurfaces: collisionSurfaces.length,
+    }),
     dispose: () => {
       if (frame !== null) cancelAnimationFrame(frame);
       for (const g of groups) gl.deleteBuffer(g.buffer);

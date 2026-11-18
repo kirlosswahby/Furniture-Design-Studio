@@ -6,6 +6,7 @@ import {
   isFreeDocument,
 } from '../engine/workspace.js';
 import { resizeFreeDesign } from '../engine/free-layout.js';
+import { roomItems } from '../domain/room-appliances.js';
 export function createProjectRoom(project, id, name) {
   const p = structuredClone(project);
   p.rooms ??= [];
@@ -38,11 +39,17 @@ export function setRoomPose(project, roomId, id, patch) {
   const p = {
       ...project,
       rooms: project.rooms.map((r) =>
-        r.id === roomId ? { ...r, instances: r.instances.map((i) => ({ ...i })) } : r,
+        r.id === roomId
+          ? {
+              ...r,
+              instances: r.instances.map((i) => ({ ...i })),
+              ...(r.appliances ? { appliances: r.appliances.map((a) => ({ ...a })) } : {}),
+            }
+          : r,
       ),
     },
     r = p.rooms.find((r) => r.id === roomId),
-    i = r?.instances.find((i) => i.id === id);
+    i = r && roomItems(r).find((i) => i.id === id);
   if (!i) throw Error('الوحدة الموضوعة غير موجودة.');
   if (Object.keys(patch).some((k) => !['x', 'y', 'z', 'rotation'].includes(k)))
     throw Error('خاصية موضع غير صالحة.');
@@ -98,4 +105,33 @@ export function roomUnits(project, roomId) {
     if (!u) throw Error('مرجع وحدة مفقود.');
     return u;
   });
+}
+export function addRoomAppliance(project, roomId, data) {
+  const p = structuredClone(project),
+    r = p.rooms?.find((r) => r.id === roomId);
+  if (!r) throw Error('المساحة غير موجودة.');
+  r.version = 2;
+  r.appliances ??= [];
+  r.appliances.push(structuredClone(data));
+  validateProjectRooms(p);
+  return p;
+}
+export function updateRoomAppliance(project, roomId, id, patch) {
+  const p = structuredClone(project),
+    r = p.rooms?.find((r) => r.id === roomId),
+    a = r?.appliances?.find((a) => a.id === id);
+  if (!a) throw Error('اختر جهازًا.');
+  if (Object.keys(patch).some((k) => !['W', 'H', 'D', 'name', 'color'].includes(k)))
+    throw Error('خاصية جهاز غير صالحة.');
+  Object.assign(a, patch);
+  validateProjectRooms(p);
+  return p;
+}
+export function removeRoomItem(project, roomId, id) {
+  const r = project.rooms?.find((r) => r.id === roomId);
+  if (!r?.appliances?.some((a) => a.id === id)) return removeRoomUnit(project, roomId, id);
+  const p = structuredClone(project);
+  p.rooms.find((r) => r.id === roomId).appliances = r.appliances.filter((a) => a.id !== id);
+  validateProjectRooms(p);
+  return p;
 }

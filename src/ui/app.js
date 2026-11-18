@@ -1,3 +1,4 @@
+import { roomBackupVersion } from '../domain/room-appliances.js';
 import { createKitchenExample } from '../application/room-example.js';
 import { mountRoomWorkspace } from './room-workspace.js';
 import { needsRailReissue } from '../application/order-review.js';
@@ -2523,7 +2524,7 @@ $('projectExport').onclick = () =>
         projectVersion: projectsStore().some(
           (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
         )
-          ? 8
+          ? roomBackupVersion(projectsStore())
           : projectsStore().some(
                 (p) =>
                   p.units.some((u) =>

@@ -1199,10 +1199,22 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 }
 .room-grid {
   display: grid;
-  grid-template-columns: minmax(230px, 280px) minmax(350px, 1fr) minmax(230px, 280px);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 23vw, 350px);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--room-height, 70vh);
+  gap: 12px;
   direction: ltr;
-  align-items: start;
+  align-items: stretch;
+}
+.room-grid > .room-sidebar {
+  grid-column: 2;
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-inline-end: 4px;
 }
 .room-grid > * {
   direction: rtl;
@@ -1232,8 +1244,14 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   padding: 4px 0 10px;
 }
 .room-stage {
-  position: sticky;
-  top: 10px;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.room-stage > .room-toolbar {
+  flex-shrink: 0;
 }
 .room-toolbar {
   display: flex;
@@ -1260,8 +1278,8 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   padding: 7px;
 }
 .room-canvas-wrap {
-  height: min(69vh, 770px);
-  min-height: 420px;
+  flex: 1;
+  min-height: 180px;
   position: relative;
   overflow: hidden;
   border-radius: 14px;
@@ -1326,52 +1344,51 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   grid-template-columns: 1fr;
 }
 #rooms.room-focused .room-canvas-wrap {
-  height: 82vh;
+  height: auto;
 }
 #roomResizeDialog {
   width: min(650px, 95vw);
 }
-@media (max-width: 1200px) {
-  .room-grid {
-    grid-template-columns: minmax(210px, 250px) minmax(330px, 1fr);
-  }
-  .room-grid > aside:last-child {
-    grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .room-stage {
-    position: static;
-  }
-}
+
 @media (max-width: 750px) {
   .room-grid {
     display: flex;
     flex-direction: column;
+    height: auto;
+    gap: 10px;
   }
   .room-grid > * {
     width: 100%;
   }
   .room-stage {
     order: -1;
+    height: 52dvh;
+    min-height: 330px;
+    position: sticky;
+    top: 4px;
+    z-index: 2;
+    background: #f1f5f9;
   }
-  .room-grid > aside:last-child {
-    display: block;
-  }
-  .room-canvas-wrap {
-    height: 55vh;
-    min-height: 350px;
+  .room-grid > .room-sidebar {
+    height: 42dvh;
+    min-height: 230px;
   }
   .room-bar label {
     min-width: 120px;
   }
+  .room-toolbar {
+    padding: 6px;
+    gap: 4px;
+  }
   .room-toolbar button {
     font-size: 12px;
-    padding: 7px;
+    padding: 6px;
   }
   .room-sidebar .two {
     gap: 8px;
+  }
+  #rooms.room-focused .room-stage {
+    height: 75dvh;
   }
 }
 .room-unit,
@@ -1379,8 +1396,11 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 .room-sidebar p {
   overflow-wrap: anywhere;
 }
-@media (max-height: 950px) {
-  .room-stage {
-    position: static;
-  }
+#roomCanvas:focus-visible {
+  outline: 2px solid #3675d7;
+  outline-offset: -3px;
+}
+#roomFrontControls button[aria-pressed='true'] {
+  background: #e0edff;
+  border-color: #6191d3;
 }

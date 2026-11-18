@@ -278,7 +278,7 @@ try {
   await p.waitForTimeout(400);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.16.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.17.0.jpg'), quality: 85 });
   check((await read()).stats.triangles > 100, 'real meshes drawn');
   await p.locator('#roomInstance').selectOption((await read()).project.rooms[0].instances[0].id);
   await p.locator('#roomX').fill('450');
@@ -315,7 +315,7 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.16.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.17.0.jpg'), quality: 85 });
   check(errors.length === 0, 'no JS errors: ' + errors.join(';'));
   await ctx.close();
   const offline = await browser.newContext({ viewport: { width: 1200, height: 950 } });
@@ -331,7 +331,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_16_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_17_0.html')).href,
     );
   } catch (e) {
     if (
@@ -358,6 +358,24 @@ try {
       'direct-file offline room WebGL and calculation',
     );
     console.log('room file:// WebGL passed');
+    await prod.locator('#roomAppliances > summary').click();
+    await prod.locator('#roomApplianceType').selectOption('fridge');
+    await prod.locator('#roomApplianceW').fill('760');
+    await prod.locator('#roomApplianceAdd').click();
+    check(
+      (await prod.locator('[data-room-unit]').count()) === 2 &&
+        !(await prod.locator('#roomError').isVisible()),
+      'offline device dimensions and rendering',
+    );
+    await prod.reload();
+    await prod.locator('#roomsBtn').click();
+    check(
+      (await prod.locator('[data-room-unit]').count()) === 2 &&
+        offlineErrors.length === 0 &&
+        network.length === 0,
+      'offline device persistence',
+    );
+    console.log('room devices file:// passed');
   }
   await offline.close();
   console.log('PASS', checks, 'room workspace browser checks');

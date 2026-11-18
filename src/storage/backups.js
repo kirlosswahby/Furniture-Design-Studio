@@ -7,7 +7,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 11, library: 6, project: 8, free: 13 });
+export const backupVersions = Object.freeze({ unit: 11, library: 6, project: 9, free: 13 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -70,7 +70,7 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (![1, 2, 3, 4, 5, 6, 7, 8].includes(data.projectVersion) || !Array.isArray(data.projects))
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.projectVersion) || !Array.isArray(data.projects))
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
   const imported = [];
   for (const p of data.projects) {
@@ -84,6 +84,12 @@ export function decodeProjectBackup(
         throw Error('بيانات وحدة مشروع غير صالحة.');
     }
     validateProjectRooms(copy);
+    if (
+      data.projectVersion < 9 &&
+      (copy.rooms?.some((r) => r.version === 2) ||
+        copy.orders.some((o) => o.roomSnapshot?.version === 2))
+    )
+      throw Error('الأجهزة تحتاج نسخة مشاريع9.');
     copy.id = makeId('projimport');
     copy.code = newCode;
     for (const order of copy.orders) {

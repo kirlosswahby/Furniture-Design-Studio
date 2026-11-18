@@ -45,6 +45,96 @@ export function roomBounds(parts, pose, minY) {
     maxY: Math.max(...bs.map((b) => b.y + b.h)),
   };
 }
+export const applianceBox = (a) => ({ x: 0, y: 0, z: 0, w: a.W, h: a.H, d: a.D });
+/** Left/right are viewed facing the nearest wall from inside the room. No forced relocation. */
+export function roomNudge(r, entry, direction, step = r.snap.enabled ? r.snap.step : 1) {
+  if (!entry || ![-1, 1].includes(direction) || !Number.isFinite(step) || step <= 0)
+    throw Error('حركة غير صالحة.');
+  const b = entry.bounds || roomBounds(entry.parts, entry.pose, entry.minY),
+    walls = [
+      ['north', Math.abs(r.depth - b.maxZ), 1, 0],
+      ['south', Math.abs(b.minZ), -1, 0],
+      ['west', Math.abs(b.minX), 0, 1],
+      ['east', Math.abs(r.width - b.maxX), 0, -1],
+    ].sort((a, b) => a[1] - b[1]),
+    wall = walls[0];
+  return {
+    x: entry.pose.x + direction * step * wall[2],
+    z: entry.pose.z + direction * step * wall[3],
+  };
+}
+/** Mark the involved side of each oriented physical box, not every panel of the unit. */
+export function contactSurfaces(a, b, id) {
+  const center = (v) => [
+      v.poly.reduce((n, p) => n + p[0], 0) / 4,
+      v.y + v.h / 2,
+      v.poly.reduce((n, p) => n + p[2], 0) / 4,
+    ],
+    ca = center(a),
+    cb = center(b),
+    axes = [[0, 1, 0]];
+  for (const v of [a, b])
+    for (let i = 0; i < 2; i++) {
+      const p = v.poly[i],
+        q = v.poly[i + 1],
+        dx = q[0] - p[0],
+        dz = q[2] - p[2],
+        len = Math.hypot(dx, dz);
+      axes.push([-dz / len, 0, dx / len]);
+    }
+  const interval = (v, axis) => {
+    const ns = v.poly.flatMap((p) =>
+      [v.y, v.y + v.h].map((y) => p[0] * axis[0] + y * axis[1] + p[2] * axis[2]),
+    );
+    return [Math.min(...ns), Math.max(...ns)];
+  };
+  let normal = axes[0],
+    penetration = Infinity;
+  for (const axis of axes) {
+    const av = interval(a, axis),
+      bv = interval(b, axis),
+      depth = Math.min(av[1] - bv[0], bv[1] - av[0]);
+    if (depth < penetration) {
+      penetration = depth;
+      normal = axis;
+    }
+  }
+  if (normal.reduce((n, v, i) => n + v * (cb[i] - ca[i]), 0) < 0) normal = normal.map((v) => -v);
+  const faces = [];
+  for (let i = 0; i < 4; i++) {
+    const p = a.poly[i],
+      q = a.poly[(i + 1) % 4],
+      dx = q[0] - p[0],
+      dz = q[2] - p[2],
+      len = Math.hypot(dx, dz);
+    faces.push({
+      normal: [-dz / len, 0, dx / len],
+      points: [
+        [p[0], a.y, p[2]],
+        [q[0], a.y, q[2]],
+        [q[0], a.y + a.h, q[2]],
+        [p[0], a.y + a.h, p[2]],
+      ],
+    });
+  }
+  // Correct outward normals independently of polygon winding.
+  for (const f of faces) {
+    const m = f.points[0].map((v, i) => (v + f.points[2][i]) / 2);
+    if (f.normal.reduce((n, v, i) => n + v * (m[i] - ca[i]), 0) < 0)
+      f.normal = f.normal.map((v) => -v);
+  }
+  for (const sign of [-1, 1])
+    faces.push({
+      normal: [0, sign, 0],
+      points: a.poly.map((p) => [p[0], sign < 0 ? a.y : a.y + a.h, p[2]]),
+    });
+  faces.sort(
+    (f, g) =>
+      g.normal.reduce((n, v, i) => n + v * normal[i], 0) -
+      f.normal.reduce((n, v, i) => n + v * normal[i], 0),
+  );
+  return { id, normal: faces[0].normal, points: faces[0].points };
+}
 export function boxesIntersect(a, b, tolerance = 0.1) {
   if (
     Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) <= tolerance ||
@@ -118,19 +208,38 @@ export function roomIssues(r, entries) {
       .map((p) => roomBox(p, e.pose, e.minY)),
     bounds: roomBounds(e.visual?.length ? roomObstructionParts(e.visual) : e.parts, e.pose, e.minY),
   }));
+  const outside = [
+      { x: -100000, y: -100000, z: -100000, w: 100000, h: 200000, d: 200000 },
+      { x: r.width, y: -100000, z: -100000, w: 100000, h: 200000, d: 200000 },
+      { x: -100000, y: -100000, z: -100000, w: 200000, h: 200000, d: 100000 },
+      { x: -100000, y: -100000, z: r.depth, w: 200000, h: 200000, d: 100000 },
+    ].map((p) => roomBox(p, pose0, 0)),
+    vertical = [
+      { x: -100000, y: -100000, z: -100000, w: 200000, h: 100000, d: 200000 },
+      { x: -100000, y: r.height, z: -100000, w: 200000, h: 100000, d: 200000 },
+    ].map((p) => roomBox(p, pose0, 0));
+  const contacts = (a, bs, id) =>
+    a.flatMap((x) => bs.filter((y) => boxesIntersect(x, y)).map((y) => contactSurfaces(x, y, id)));
   for (const e of sets) {
     if (e.bounds.minY < -0.1 || e.bounds.maxY > r.height + 0.1)
       out.push({
         kind: 'height',
         ids: [e.pose.id],
+        surfaces: contacts([...e.boxes, ...e.hardware], vertical, e.pose.id),
         message: 'ارتفاع أو منسوب الوحدة خارج المساحة: ' + e.name,
       });
     if (e.boxes.some((b) => walls.some((w) => boxesIntersect(b, w))))
-      out.push({ kind: 'wall', ids: [e.pose.id], message: 'تداخل فعلي مع حائط: ' + e.name });
+      out.push({
+        kind: 'wall',
+        ids: [e.pose.id],
+        message: 'تداخل فعلي مع حائط: ' + e.name,
+        surfaces: contacts(e.boxes, walls, e.pose.id),
+      });
     if (e.hardware.some((b) => walls.some((w) => boxesIntersect(b, w))))
       out.push({
         kind: 'hardware',
         ids: [e.pose.id],
+        surfaces: contacts(e.hardware, walls, e.pose.id),
         message: 'احتمال تداخل إكسسوارات مع حائط: ' + e.name + '؛ راجع شكل الإكسسوار وخلوصه.',
       });
     if (
@@ -142,6 +251,7 @@ export function roomIssues(r, entries) {
       out.push({
         kind: 'boundary',
         ids: [e.pose.id],
+        surfaces: contacts([...e.boxes, ...e.hardware], outside, e.pose.id),
         message: 'جزء من الوحدة خارج حدود الغرفة: ' + e.name,
       });
   }
@@ -163,6 +273,10 @@ export function roomIssues(r, entries) {
           kind: 'unit',
           ids: [a.pose.id, b.pose.id],
           message: 'تداخل فعلي بين ' + a.name + ' و' + b.name,
+          surfaces: [
+            ...contacts(a.boxes, b.boxes, a.pose.id),
+            ...contacts(b.boxes, a.boxes, b.pose.id),
+          ],
         });
       else if (
         a.hardware.some((x) => [...b.boxes, ...b.hardware].some((y) => boxesIntersect(x, y))) ||
@@ -171,6 +285,12 @@ export function roomIssues(r, entries) {
         out.push({
           kind: 'hardware',
           ids: [a.pose.id, b.pose.id],
+          surfaces: [
+            ...contacts(a.hardware, [...b.boxes, ...b.hardware], a.pose.id),
+            ...contacts(b.hardware, [...a.boxes, ...a.hardware], b.pose.id),
+            ...contacts(a.boxes, b.hardware, a.pose.id),
+            ...contacts(b.boxes, a.hardware, b.pose.id),
+          ],
           message:
             'احتمال تداخل إكسسوارات بين ' +
             a.name +

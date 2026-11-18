@@ -1,4 +1,5 @@
 import { finishById } from './appearance.js';
+import { validateAppliance, roomItems } from './room-appliances.js';
 export const roomWalls = ['north', 'south', 'west', 'east'];
 export function newRoom(id, name = 'مساحة جديدة') {
   return {
@@ -20,7 +21,7 @@ export function validateRoom(r, units) {
   const finite = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
   if (
     !r ||
-    r.version !== 1 ||
+    ![1, 2].includes(r.version) ||
     typeof r.id !== 'string' ||
     !r.id ||
     typeof r.name !== 'string' ||
@@ -45,6 +46,11 @@ export function validateRoom(r, units) {
     r.openings.length > 100
   )
     throw Error('المساحة تقبل حتى100 وحدة و100 فتحة.');
+  if (
+    r.appliances !== undefined &&
+    (!Array.isArray(r.appliances) || r.version !== 2 || roomItems(r).length > 100)
+  )
+    throw Error('قائمة الأجهزة أو إصدار المساحة غير صالح.');
   const ids = new Set(),
     references = new Set();
   for (const i of r.instances) {
@@ -63,6 +69,15 @@ export function validateRoom(r, units) {
     if (!finite(i.rotation, -36000, 36000)) throw Error('زاوية الوحدة غير صالحة.');
     ids.add(i.id);
     references.add(i.unitId);
+  }
+  for (const a of r.appliances || []) {
+    validateAppliance(a);
+    if (ids.has(a.id) || Object.hasOwn(a, 'unitId'))
+      throw Error('معرف جهاز مكرر أو مختلط بوحدة تصنيع.');
+    for (const k of ['x', 'y', 'z'])
+      if (!finite(a[k], -50000, 50000)) throw Error('إحداثيات الجهاز غير صالحة.');
+    if (!finite(a.rotation, -36000, 36000)) throw Error('زاوية الجهاز غير صالحة.');
+    ids.add(a.id);
   }
   const holes = new Set();
   for (const o of r.openings) {

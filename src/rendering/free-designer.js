@@ -1,6 +1,6 @@
 import { appearanceOf, finishById } from '../domain/appearance.js';
 import { paintMaterial, visualGroup } from './material-surface.js';
-import { displayScene, meshGeometry } from './free-scene.js';
+import { displayScene, displayPartMesh } from './free-scene.js';
 export function createFreeRenderer(bindings) {
   const freeCanvas = bindings.canvas,
     freeCtx = freeCanvas.getContext('2d'),
@@ -54,58 +54,8 @@ export function createFreeRenderer(bindings) {
         (view.hideBack && source.layoutKind === 'back')
       )
         continue;
-      const p = { ...source };
-      if (view.explode) {
-        p.x += Math.sign((p.owner || p).x + (p.owner || p).w / 2 - freeState.W / 2) * 30;
-        p.y += Math.sign((p.owner || p).y + (p.owner || p).h / 2 - freeState.H / 2) * 30;
-      }
-      const parent = p.owner || p;
-      const open = view.open || view.openedIds?.has(p.motionGroup || parent.id);
-      const door =
-        !p.fixed &&
-        (p.cellId || p.templatePart) &&
-        p.meta?.role === 'face' &&
-        p.meta.drawer === undefined;
-      if (
-        open &&
-        (p.cellId || p.meta?.role === 'face' || p.meta?.role === 'drawerbox') &&
-        !door &&
-        !p.fixed
-      )
-        p.z -= Math.min(180, freeState.D * 0.4);
-      const x = p.x,
-        y = p.y,
-        z = p.z,
-        w = p.w,
-        h = p.h,
-        d = p.d;
-      const mesh = meshGeometry(p);
-      let v = mesh.points.map((q) => {
-        if (open && door && p.meta?.sliding) {
-          const owner = parent.meta?.sliding ? parent : p,
-            dir = owner.meta.slidingIndex % 2 === 0 ? 1 : -1;
-          let travel = Math.min(owner.w, owner.meta.systemWidth - owner.w);
-          travel = Math.max(
-            0,
-            dir > 0
-              ? Math.min(travel, owner.meta.systemX + owner.meta.systemWidth - owner.x - owner.w)
-              : Math.min(travel, owner.x - owner.meta.systemX),
-          );
-          q = [q[0] + dir * travel, q[1], q[2]];
-        } else if (open && door) {
-          const right = p.meta.hinge !== 'left',
-            hx = (right ? parent.x + parent.w : parent.x) + (p.x - source.x),
-            dx = q[0] - hx,
-            dz = q[2] - parent.z,
-            ang = right ? -Math.PI * 0.42 : Math.PI * 0.42;
-          q = [
-            hx + dx * Math.cos(ang) + dz * Math.sin(ang),
-            q[1],
-            parent.z - dx * Math.sin(ang) + dz * Math.cos(ang),
-          ];
-        }
-        return project(...q);
-      });
+      const { part: p, mesh } = displayPartMesh(source, freeState, view);
+      let v = mesh.points.map((q) => project(...q));
       for (let [idx, ids] of mesh.faces.entries()) {
         let vs = ids.map((i) => v[i]),
           b = vs[1],
@@ -114,7 +64,7 @@ export function createFreeRenderer(bindings) {
         if ((b.x - aa.x) * (cc.y - aa.y) - (b.y - aa.y) * (cc.x - aa.x) <= 0) continue;
         polys.push({
           vs,
-          local: ids.map((i) => mesh.points[i].map((n, k) => n - [p.x, p.y, p.z][k])),
+          local: ids.map((i) => mesh.localPoints[i].map((n, k) => n - [p.x, p.y, p.z][k])),
           depth: vs.reduce((s, z) => s + z.depth, 0) / 4,
           id: p.id,
           idx: mesh.faceSides?.[idx] ?? idx,
