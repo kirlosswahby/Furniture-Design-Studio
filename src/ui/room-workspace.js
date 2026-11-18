@@ -1,0 +1,718 @@
+import { newRoom, validateRoom, validateProjectRooms } from '../domain/room.js';
+import {
+  createProjectRoom,
+  addRoomUnit,
+  setRoomPose,
+  resizeRoomUnit,
+  duplicateRoomUnit,
+  removeRoomUnit,
+  roomUnits,
+} from '../application/room-workspace.js';
+import {
+  roomUnitGeometry,
+  roomBounds,
+  alignRoomUnit,
+  roomIssues,
+} from '../engine/room-geometry.js';
+import { workspaceDimensions } from '../engine/workspace.js';
+import { projectSerial } from '../application/codes.js';
+import { createRoomRenderer } from '../rendering/room-renderer.js';
+import { escapeHtml as esc } from '../rendering/html.js';
+import { finishes } from '../domain/appearance.js';
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+  number = (v) => Number(v.toFixed(2));
+export function mountRoomWorkspace({
+  element: $,
+  readProjects,
+  writeProjects,
+  sources,
+  prepare,
+  show,
+  editUnit,
+  onFactory,
+  repository,
+  download,
+  example,
+}) {
+  const section = document.createElement('section');
+  section.id = 'rooms';
+  section.className = 'screen';
+  section.hidden = true;
+  section.innerHTML = `<div class="nav"><button id="roomHome">⌂ الرئيسية</button><h2>تصميم المساحة والمطبخ</h2><span class="grow"></span><button id="roomUndo">تراجع ↶</button><button id="roomRedo">إعادة ↷</button><button id="roomExport">تصدير المشروع JSON</button><button id="roomManufacture" class="primary">تصنيع وحدات المساحة</button></div>
+ <div class="room-bar card"><label>المشروع<select id="roomProject"></select></label><button id="roomNewProject">＋ مشروع</button><label>المساحة<select id="roomChoice"></select></label><button id="roomNew">＋ مساحة</button><button id="roomExample">مثال مطبخ للتجربة</button><button id="roomDelete">حذف المساحة</button><span id="roomSaveState" role="status">التغييرات المعتمدة تُحفظ تلقائيًا داخل المشروع</span></div>
+ <p id="roomError" role="alert" class="error" hidden></p><div id="roomEmpty" class="card">اختر مشروعًا وأنشئ مساحة للبدء، أو استورد نسخة مشروع من قسم المشاريع.</div>
+ <div id="roomWorkspace" class="room-grid" hidden>
+ <aside class="room-sidebar"><details class="card" open><summary>الغرفة والحوائط</summary><label>اسم المساحة<input id="roomName" maxlength="160"></label><div class="two"><label>العرض X مم<input id="roomWidth" type="number" min="500"></label><label>العمق Z مم<input id="roomDepth" type="number" min="500"></label><label>ارتفاع الحائط مم<input id="roomHeight" type="number" min="500"></label><label>سمك الحائط مم<input id="roomWallThickness" type="number" min="20"></label></div><label>الأرضية<select id="roomFloor"></select></label><label>لون الحوائط<input id="roomWallColor" type="color"></label><button id="roomApplyDimensions">اعتماد إعدادات المساحة</button><p>الأبعاد صافية من الداخل. الأرضية صفر؛ X يمينًا وZ للداخل. تغيير الغرفة لا يصغّر الوحدات تلقائيًا.</p></details>
+ <details class="card" open><summary>إضافة وحدة من المكتبة</summary><input id="roomLibrarySearch" placeholder="ابحث باسم الوحدة"><select id="roomSource" aria-label="الوحدات المتاحة"></select><label>ارتفاع الإضافة عن الأرض مم<input id="roomAddElevation" type="number" value="0" min="0"></label><button id="roomAdd" class="primary">＋ إضافة نسخة مستقلة للمساحة</button><p>المكتبة الأصلية لا تتغير. كل إضافة لها كود وحدة مشروع مستقل.</p></details>
+ <details class="card"><summary>الأبواب والشبابيك</summary><select id="roomOpeningChoice"><option value="">فتحة جديدة</option></select><label>الحائط<select id="roomOpeningWall"><option value="north">الخلفي Z+</option><option value="south">الأمامي Z−</option><option value="west">الأيسر X−</option><option value="east">الأيمن X+</option></select></label><label>النوع<select id="roomOpeningType"><option value="door">باب</option><option value="window">شباك</option></select></label><div class="two"><label>المسافة من بداية الحائط مم<input id="roomOpeningStart" type="number" value="300"></label><label>عرض الفتحة مم<input id="roomOpeningWidth" type="number" value="900"></label><label>ارتفاع الفتحة مم<input id="roomOpeningHeight" type="number" value="2100"></label><label>منسوب أسفل الفتحة مم<input id="roomOpeningSill" type="number" value="0"></label></div><p>المسافة على الحائط الخلفي/الأمامي من X=0، وعلى الأيسر/الأيمن من Z=0. الفتحة صافية؛ لا نضيف تفاصيل تركيب معمارية.</p><button id="roomOpeningApply">اعتماد الفتحة</button><button id="roomOpeningDelete">حذف الفتحة</button></details>
+ </aside>
+ <div class="room-stage"><div class="room-toolbar card"><button id="roomPerspective">منظور ثلاثي</button><button id="roomTop">مسقط علوي</button><button id="roomFit">احتواء المشهد</button><button id="roomFocus">تكبير العرض ⛶</button><label><input id="roomDragMode" type="checkbox"> سحب الوحدات</label><label><input id="roomSnap" type="checkbox" checked> Snap</label><input id="roomSnapStep" type="number" min="1" max="1000" value="50" aria-label="خطوة Snap مم"><span>مم</span></div><div class="room-canvas-wrap"><canvas id="roomCanvas" aria-label="عرض الغرفة ثلاثي الأبعاد"></canvas><div id="roomCanvasCaption">اسحب لتدوير الكاميرا · Shift + سحب لتحريك المنظور · عجلة الماوس للتقريب · انقر وحدة لتحديدها</div></div><div class="card room-visibility"><b>إظهار الحوائط</b>${[
+   ['north', 'الخلفي'],
+   ['south', 'الأمامي'],
+   ['west', 'الأيسر'],
+   ['east', 'الأيمن'],
+ ]
+   .map(
+     ([k, n]) =>
+       `<label><input type="checkbox" data-room-wall="${k}" ${k !== 'south' ? 'checked' : ''}>${n}</label>`,
+   )
+   .join(
+     '',
+   )}<span>إخفاء الحائط للعرض فقط؛ يظل ضمن فحص التداخل.</span></div><div class="card"><h3>مراجعة توزيع الوحدات</h3><div id="roomIssues"></div></div></div>
+ <aside class="room-sidebar"><details class="card" open><summary>الوحدة المحددة</summary><select id="roomInstance" aria-label="اختيار وحدة موضوعة"></select><p id="roomUnitInfo"></p><p id="roomActualBounds"></p><div class="two"><label>X مم<input id="roomX" type="number" step=".1"></label><label>Z مم<input id="roomZ" type="number" step=".1"></label><label>منسوب أسفل الوحدة مم<input id="roomY" type="number" step=".1"></label><label>الدوران درجة<input id="roomRotation" type="number" step="1"></label></div><div class="row"><button id="roomPoseApply">اعتماد الموضع</button><button id="roomRotate90">دوران90°</button></div><details><summary>تغيير مقاس نسخة الوحدة</summary><div class="two"><label>عرض الجسم W مم<input id="roomUnitW" type="number"></label><label>ارتفاع الجسم H مم<input id="roomUnitH" type="number"></label><label>عمق الجسم D مم<input id="roomUnitD" type="number"></label></div><button id="roomResize">معاينة المقاسات الجديدة</button><p>تُعاد الحسابات بالمحرك الأصلي؛ لا تكبير بصري بديلًا عن التصنيع.</p></details><button id="roomEditUnit">فتح الوحدة في المصمم التفصيلي</button><div class="row"><button id="roomDuplicate">نسخ الوحدة</button><button id="roomRemove">حذف النسخة</button></div></details>
+ <details class="card" open><summary>المحاذاة والخلوصات</summary><label>إلى<select id="roomAlignTarget"><option value="">حدود الغرفة</option></select></label><label>الخلوص مم<input id="roomAlignGap" type="number" value="0" min="0"></label><div class="two">${[
+   ['west', 'يسار'],
+   ['east', 'يمين'],
+   ['north', 'خلف'],
+   ['south', 'أمام'],
+ ]
+   .map(([k, n]) => `<button data-room-align="${k}">${n}</button>`)
+   .join(
+     '',
+   )}</div><p>المحاذاة تراعي الظهر والمقابض الفعلية. الإحداثيات الدقيقة لا تُجبر على شبكة Snap.</p></details>
+ <details class="card" open><summary>مكونات المساحة</summary><div id="roomUnitList"></div><p id="roomStats"></p></details></aside></div>
+ <dialog id="roomResizeDialog"><h2>مراجعة تعديل نسخة الوحدة</h2><p id="roomResizeText"></p><p>التعديل يخص هذه الوحدة داخل المشروع. المكتبة وأوامر التصنيع السابقة تحتفظ ببياناتها.</p><button id="roomResizeConfirm" class="primary">اعتماد</button><button id="roomResizeCancel">إلغاء</button></dialog>`;
+  $('home').parentNode.append(section);
+  $('roomFloor').replaceChildren(...finishes.map((f) => new Option(f.name, f.id)));
+  let project = null,
+    roomId = null,
+    selected = null,
+    renderer = null,
+    past = [],
+    future = [],
+    pending = null,
+    sourceItems = [],
+    drag = null,
+    revision = 0;
+  const safe = (fn) => {
+    try {
+      $('roomError').hidden = true;
+      return fn();
+    } catch (e) {
+      $('roomError').textContent = e.message;
+      $('roomError').hidden = false;
+      return null;
+    }
+  };
+  const room = () => project?.rooms?.find((r) => r.id === roomId),
+    pose = () => room()?.instances.find((i) => i.id === selected),
+    unit = () => project?.units.find((u) => u.id === pose()?.unitId);
+  const ids = () => ({
+    unit: uid('unit'),
+    instance: uid('placed'),
+    date: new Date().toISOString(),
+  });
+  function persist(next) {
+    validateProjectRooms(next);
+    const all = readProjects(),
+      at = all.findIndex((p) => p.id === next.id);
+    if (at < 0) throw Error('المشروع حُذف أو لم يعد موجودًا.');
+    const current = { units: all[at].units, rooms: all[at].rooms },
+      expected = { units: project.units, rooms: project.rooms };
+    if (JSON.stringify(current) !== JSON.stringify(expected))
+      throw Error('المشروع اتعدل خارج المساحة. افتح المساحة مجددًا قبل اعتماد التعديل.');
+    next.orders = structuredClone(all[at].orders || []);
+    all[at] = next;
+    writeProjects(all);
+    $('roomSaveState').textContent = '✓ محفوظ داخل ' + next.name;
+  }
+  function commit(next, { remember = true } = {}) {
+    persist(next);
+    if (remember) {
+      past.push(structuredClone(project));
+      if (past.length > 40) past.shift();
+      future = [];
+    }
+    project = next;
+    revision++;
+    render();
+  }
+  function updateRoom(change) {
+    const next = structuredClone(project),
+      r = next.rooms.find((r) => r.id === roomId);
+    change(r);
+    validateRoom(r, next.units);
+    commit(next);
+  }
+  function hiddenWalls() {
+    return new Set(
+      [...section.querySelectorAll('[data-room-wall]')]
+        .filter((e) => !e.checked)
+        .map((e) => e.dataset.roomWall),
+    );
+  }
+  function choose(id) {
+    selected = id;
+    render();
+  }
+  function refreshSources() {
+    const search = $('roomLibrarySearch').value.toLocaleLowerCase(),
+      before = $('roomSource').value;
+    sourceItems = sources();
+    $('roomSource').replaceChildren(
+      ...sourceItems
+        .filter((s) => s.name.toLocaleLowerCase().includes(search))
+        .map((s) => new Option(s.name, s.id)),
+    );
+    if ([...$('roomSource').options].some((o) => o.value === before))
+      $('roomSource').value = before;
+  }
+  function render() {
+    const r = room();
+    $('roomEmpty').hidden = !!r;
+    $('roomWorkspace').hidden = !r;
+    $('roomUndo').disabled = !past.length;
+    $('roomRedo').disabled = !future.length;
+    $('roomChoice').replaceChildren(...(project?.rooms ?? []).map((r) => new Option(r.name, r.id)));
+    $('roomChoice').value = roomId ?? '';
+    if (!r) return;
+    for (const [id, key] of [
+      ['roomName', 'name'],
+      ['roomWidth', 'width'],
+      ['roomDepth', 'depth'],
+      ['roomHeight', 'height'],
+      ['roomWallThickness', 'wallThickness'],
+      ['roomFloor', 'floorFinish'],
+      ['roomWallColor', 'wallColor'],
+    ])
+      $(id).value = r[key];
+    $('roomSnap').checked = r.snap.enabled;
+    $('roomSnapStep').value = r.snap.step;
+    $('roomInstance').replaceChildren(
+      new Option('اختر وحدة', ''),
+      ...r.instances.map((i) => {
+        const u = project.units.find((u) => u.id === i.unitId);
+        return new Option(u.code + ' · ' + u.name, i.id);
+      }),
+    );
+    if (!r.instances.some((i) => i.id === selected)) selected = null;
+    $('roomInstance').value = selected ?? '';
+    const i = pose(),
+      u = unit();
+    for (const key of ['x', 'y', 'z', 'rotation'])
+      $('room' + key[0].toUpperCase() + key.slice(1)).value = i ? number(i[key]) : '';
+    for (const k of ['W', 'H', 'D'])
+      $('roomUnit' + k).value = u ? workspaceDimensions(u.data)[k] : '';
+    $('roomUnitInfo').textContent = u
+      ? u.code + ' · ' + u.name + ' · مراجعة ' + (u.revision || 1)
+      : 'حدد وحدة من المشهد أو القائمة.';
+    for (const id of [
+      'roomPoseApply',
+      'roomRotate90',
+      'roomResize',
+      'roomEditUnit',
+      'roomDuplicate',
+      'roomRemove',
+    ])
+      $(id).disabled = !i;
+    const oldTarget = $('roomAlignTarget').value;
+    $('roomAlignTarget').replaceChildren(
+      new Option('حدود الغرفة', ''),
+      ...r.instances
+        .filter((i) => i.id !== selected)
+        .map((i) => new Option(project.units.find((u) => u.id === i.unitId).code, i.id)),
+    );
+    $('roomAlignTarget').value = oldTarget;
+    $('roomUnitList').innerHTML =
+      r.instances
+        .map((i) => {
+          const u = project.units.find((u) => u.id === i.unitId);
+          return (
+            '<button class="room-unit ' +
+            (i.id === selected ? 'active' : '') +
+            '" data-room-unit="' +
+            esc(i.id) +
+            '"><b>' +
+            esc(u.code) +
+            '</b> ' +
+            esc(u.name) +
+            '<small>X ' +
+            number(i.x) +
+            ' · Z ' +
+            number(i.z) +
+            ' · ' +
+            number(i.rotation) +
+            '°</small></button>'
+          );
+        })
+        .join('') || '<p>أضف أول وحدة من المكتبة.</p>';
+    section
+      .querySelectorAll('[data-room-unit]')
+      .forEach((b) => (b.onclick = () => choose(b.dataset.roomUnit)));
+    const choice = $('roomOpeningChoice').value;
+    $('roomOpeningChoice').replaceChildren(
+      new Option('فتحة جديدة', ''),
+      ...r.openings.map(
+        (o) =>
+          new Option((o.type === 'door' ? 'باب' : 'شباك') + ' · ' + o.wall + ' · ' + o.start, o.id),
+      ),
+    );
+    $('roomOpeningChoice').value = choice;
+    renderer ??= createRoomRenderer($('roomCanvas'));
+    renderer.setScene(project, r, selected, hiddenWalls());
+    const chosen = renderer.entries().find((e) => e.pose.id === selected);
+    $('roomActualBounds').textContent = chosen
+      ? 'الامتداد الفعلي X × Y × Z بعد الدوران، مع الوزرة والإكسسوارات الخارجية: ' +
+        [
+          chosen.bounds.maxX - chosen.bounds.minX,
+          chosen.bounds.maxY - chosen.bounds.minY,
+          chosen.bounds.maxZ - chosen.bounds.minZ,
+        ]
+          .map(number)
+          .join(' × ') +
+        ' مم. مقاسات الجسم بالأسفل هي مقاسات مستند التصميم.'
+      : '';
+    const entries = renderer
+        .entries()
+        .map((e) => ({ ...e, parts: e.visual.filter((p) => !p.hardware) })),
+      issues = roomIssues(r, entries);
+    renderer.highlight(new Set(issues.flatMap((i) => i.ids)));
+    $('roomIssues').innerHTML = issues.length
+      ? issues
+          .map(
+            (o) =>
+              '<button class="room-issue" data-room-issue="' +
+              esc(o.ids[0]) +
+              '">' +
+              esc(o.message) +
+              '</button>',
+          )
+          .join('')
+      : '<p class="good">✓ لا توجد تداخلات خشب أو حوائط مكتشفة في الوضع الحالي.</p>';
+    section
+      .querySelectorAll('[data-room-issue]')
+      .forEach((b) => (b.onclick = () => choose(b.dataset.roomIssue)));
+    $('roomStats').textContent =
+      r.instances.length +
+      ' وحدات · ' +
+      Math.round(renderer.stats().triangles).toLocaleString() +
+      ' مثلث عرض. تحريك الوحدة لا يغير قطعياتها.';
+  }
+  function enter(pid = null, rid = null) {
+    safe(() => {
+      const all = readProjects();
+      let memory = null;
+      try {
+        memory = repository.readJson('furnitureStudioRoomSelectionV1');
+      } catch (e) {
+        $('roomSaveState').textContent = e.message;
+      }
+      const before = project?.id,
+        previous = JSON.stringify(project);
+      project = all.find((p) => p.id === (pid || project?.id || memory?.pid)) || all[0] || null;
+      $('roomProject').replaceChildren(
+        new Option('اختر مشروعًا', ''),
+        ...all.map((p) => new Option(p.code + ' · ' + p.name, p.id)),
+      );
+      $('roomProject').value = project?.id ?? '';
+      if (project) validateProjectRooms(project);
+      roomId =
+        project?.rooms?.find((r) => r.id === (rid || roomId || memory?.rid))?.id ||
+        project?.rooms?.[0]?.id ||
+        null;
+      if (before !== project?.id || previous !== JSON.stringify(project)) {
+        past = [];
+        future = [];
+        selected = null;
+      }
+      refreshSources();
+      render();
+      if (room()) {
+        renderer.fit();
+        repository.writeJson('furnitureStudioRoomSelectionV1', { pid: project.id, rid: roomId });
+      }
+    });
+  }
+  $('roomHome').onclick = () => show('home');
+  $('roomProject').onchange = () => enter($('roomProject').value);
+  $('roomChoice').onchange = () => enter(project.id, $('roomChoice').value);
+  $('roomNewProject').onclick = () =>
+    safe(() => {
+      const name = prompt('اسم المشروع', 'مشروع مطبخ');
+      if (!name?.trim()) return;
+      const all = readProjects(),
+        p = {
+          id: uid('proj'),
+          code: projectSerial(all),
+          name: name.trim(),
+          units: [],
+          orders: [],
+          created: new Date().toISOString(),
+        };
+      writeProjects([...all, p]);
+      enter(p.id);
+    });
+  $('roomExample').onclick = () =>
+    safe(() => {
+      const all = readProjects(),
+        p = example({ id: uid('proj'), code: projectSerial(all) });
+      writeProjects([...all, p]);
+      enter(p.id, p.rooms[0].id);
+    });
+  $('roomNew').onclick = () =>
+    safe(() => {
+      if (!project) throw Error('أنشئ مشروعًا أو اختره أولًا.');
+      const name = prompt('اسم المساحة', 'مطبخ');
+      if (!name?.trim()) return;
+      const id = uid('room');
+      commit(createProjectRoom(project, id, name.trim()));
+      roomId = id;
+      enter(project.id, id);
+    });
+  $('roomDelete').onclick = () =>
+    safe(() => {
+      if (!room()) return;
+      if (!confirm('حذف المساحة ونسخ وحداتها؟ أوامر التصنيع السابقة محفوظة.')) return;
+      const next = structuredClone(project),
+        r = next.rooms.find((r) => r.id === roomId),
+        codes = new Set(r.instances.map((i) => i.unitId));
+      next.rooms = next.rooms.filter((x) => x.id !== roomId);
+      next.units = next.units.filter((u) => !codes.has(u.id));
+      commit(next);
+      roomId = next.rooms[0]?.id ?? null;
+      render();
+    });
+  $('roomApplyDimensions').onclick = () =>
+    safe(() =>
+      updateRoom((r) => {
+        for (const [id, k] of [
+          ['roomName', 'name'],
+          ['roomWidth', 'width'],
+          ['roomDepth', 'depth'],
+          ['roomHeight', 'height'],
+          ['roomWallThickness', 'wallThickness'],
+          ['roomFloor', 'floorFinish'],
+          ['roomWallColor', 'wallColor'],
+        ])
+          r[k] = ['name', 'floorFinish', 'wallColor'].includes(k)
+            ? $(id).value
+            : Number($(id).value);
+      }),
+    );
+  $('roomLibrarySearch').oninput = () => safe(refreshSources);
+  $('roomSource').onchange = () => {
+    $('roomAddElevation').value = $('roomSource').value.startsWith('template:wall') ? 1500 : 0;
+  };
+  $('roomAdd').onclick = () =>
+    safe(() => {
+      if (!room()) throw Error('أنشئ مساحة أولًا.');
+      const source = sourceItems.find((s) => s.id === $('roomSource').value);
+      if (!source) throw Error('اختر وحدة من المكتبة.');
+      const data = prepare(source.data()),
+        next = addRoomUnit(project, roomId, data, source.name, ids()),
+        r = next.rooms.find((r) => r.id === roomId),
+        i = r.instances.at(-1),
+        g = roomUnitGeometry(data),
+        b = roomBounds(g.parts, i, g.minY),
+        existing = renderer
+          .entries()
+          .filter((e) => Math.abs(e.pose.y - Number($('roomAddElevation').value)) < 1);
+      i.y = Number($('roomAddElevation').value);
+      i.x += Math.max(20, ...existing.map((e) => e.bounds.maxX + 20)) - b.minX;
+      i.z += r.depth - b.maxZ;
+      selected = i.id;
+      commit(next);
+    });
+  $('roomInstance').onchange = () => choose($('roomInstance').value);
+  $('roomPoseApply').onclick = () =>
+    safe(() =>
+      commit(
+        setRoomPose(
+          project,
+          roomId,
+          selected,
+          Object.fromEntries(
+            ['x', 'y', 'z', 'rotation'].map((k) => [
+              k,
+              Number($('room' + k[0].toUpperCase() + k.slice(1)).value),
+            ]),
+          ),
+        ),
+      ),
+    );
+  $('roomRotate90').onclick = () =>
+    safe(() =>
+      commit(setRoomPose(project, roomId, selected, { rotation: (pose().rotation + 90) % 360 })),
+    );
+  $('roomResize').onclick = () =>
+    safe(() => {
+      const values = Object.fromEntries(
+        ['W', 'H', 'D'].map((k) => [k, Number($('roomUnit' + k).value)]),
+      );
+      pending = resizeRoomUnit(project, roomId, selected, values, new Date().toISOString());
+      $('roomResizeText').textContent =
+        'المقاسات الجديدة: ' +
+        values.W +
+        ' × ' +
+        values.H +
+        ' × ' +
+        values.D +
+        ' مم. ستتحدث هندسة الوحدة وقطعياتها دون تغيير أصل المكتبة.';
+      $('roomResizeDialog').showModal();
+    });
+  $('roomResizeConfirm').onclick = () =>
+    safe(() => {
+      commit(pending);
+      pending = null;
+      $('roomResizeDialog').close();
+    });
+  $('roomResizeCancel').onclick = () => {
+    pending = null;
+    $('roomResizeDialog').close();
+    render();
+  };
+  $('roomEditUnit').onclick = () =>
+    safe(() => {
+      if (!unit()) throw Error('اختر وحدة.');
+      editUnit(project.id, unit().code, roomId);
+    });
+  $('roomDuplicate').onclick = () =>
+    safe(() => {
+      const next = duplicateRoomUnit(project, roomId, selected, ids());
+      selected = next.rooms.find((r) => r.id === roomId).instances.at(-1).id;
+      commit(next);
+    });
+  $('roomRemove').onclick = () =>
+    safe(() => {
+      commit(removeRoomUnit(project, roomId, selected));
+      selected = null;
+      render();
+    });
+  section.querySelectorAll('[data-room-align]').forEach(
+    (b) =>
+      (b.onclick = () =>
+        safe(() =>
+          commit(
+            setRoomPose(
+              project,
+              roomId,
+              selected,
+              alignRoomUnit(
+                room(),
+                renderer.entries().map((e) => ({ ...e, parts: e.footprint })),
+                selected,
+                b.dataset.roomAlign,
+                Number($('roomAlignGap').value),
+                $('roomAlignTarget').value || null,
+              ),
+            ),
+          ),
+        )),
+  );
+  $('roomOpeningChoice').onchange = () => {
+    const o = room()?.openings.find((o) => o.id === $('roomOpeningChoice').value);
+    if (!o) return;
+    for (const [id, k] of [
+      ['roomOpeningWall', 'wall'],
+      ['roomOpeningType', 'type'],
+      ['roomOpeningStart', 'start'],
+      ['roomOpeningWidth', 'width'],
+      ['roomOpeningHeight', 'height'],
+      ['roomOpeningSill', 'sill'],
+    ])
+      $(id).value = o[k];
+  };
+  $('roomOpeningType').onchange = () => {
+    $('roomOpeningSill').value = $('roomOpeningType').value === 'window' ? 900 : 0;
+    $('roomOpeningHeight').value = $('roomOpeningType').value === 'window' ? 1200 : 2100;
+  };
+  $('roomOpeningApply').onclick = () =>
+    safe(() =>
+      updateRoom((r) => {
+        const id = $('roomOpeningChoice').value || uid('opening'),
+          o = {
+            id,
+            wall: $('roomOpeningWall').value,
+            type: $('roomOpeningType').value,
+            start: Number($('roomOpeningStart').value),
+            width: Number($('roomOpeningWidth').value),
+            height: Number($('roomOpeningHeight').value),
+            sill: Number($('roomOpeningSill').value),
+          };
+        r.openings = r.openings.filter((x) => x.id !== id);
+        r.openings.push(o);
+      }),
+    );
+  $('roomOpeningDelete').onclick = () =>
+    safe(() =>
+      updateRoom(
+        (r) => (r.openings = r.openings.filter((o) => o.id !== $('roomOpeningChoice').value)),
+      ),
+    );
+  const snapSave = () =>
+    safe(() =>
+      updateRoom(
+        (r) => (r.snap = { enabled: $('roomSnap').checked, step: Number($('roomSnapStep').value) }),
+      ),
+    );
+  $('roomSnap').onchange = snapSave;
+  $('roomSnapStep').onchange = snapSave;
+  $('roomUndo').onclick = () =>
+    safe(() => {
+      if (!past.length) return;
+      const next = past.at(-1);
+      persist(next);
+      past.pop();
+      future.push(project);
+      project = next;
+      render();
+    });
+  $('roomRedo').onclick = () =>
+    safe(() => {
+      if (!future.length) return;
+      const next = future.at(-1);
+      persist(next);
+      future.pop();
+      past.push(project);
+      project = next;
+      render();
+    });
+  $('roomManufacture').onclick = () =>
+    safe(() => {
+      if (!room()?.instances.length) throw Error('أضف وحدات أولًا.');
+      const issues = roomIssues(
+        room(),
+        renderer.entries().map((e) => ({ ...e, parts: e.visual.filter((p) => !p.hardware) })),
+      );
+      if (
+        issues.length &&
+        !confirm(
+          'فيه ' +
+            issues.length +
+            ' ملاحظات تداخل أو حدود في المساحة. راجعها قبل التصنيع. الانتقال لمراجعة أمر التصنيع؟',
+        )
+      )
+        return;
+      onFactory(
+        project.id,
+        roomId,
+        roomUnits(project, roomId).map((u) => u.code),
+      );
+    });
+  $('roomExport').onclick = () =>
+    safe(() => {
+      if (!project) throw Error('اختر مشروعًا.');
+      download(
+        'furniture-room-project.json',
+        JSON.stringify({ projectVersion: 8, projects: [project] }, null, 2),
+        'application/json',
+      );
+    });
+  $('roomPerspective').onclick = () => renderer?.perspective();
+  $('roomTop').onclick = () => renderer?.top();
+  $('roomFit').onclick = () => renderer?.fit();
+  $('roomFocus').onclick = () => {
+    section.classList.toggle('room-focused');
+    $('roomFocus').textContent = section.classList.contains('room-focused')
+      ? 'تصغير العرض ⛶'
+      : 'تكبير العرض ⛶';
+    renderer?.schedule();
+  };
+  section.querySelectorAll('[data-room-wall]').forEach((b) => (b.onchange = () => safe(render)));
+  const canvas = $('roomCanvas');
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      renderer?.zoom(e.deltaY);
+    },
+    { passive: false },
+  );
+  canvas.addEventListener('pointerdown', (e) =>
+    safe(() => {
+      if (!renderer) return;
+      const hit = renderer.pick(e.clientX, e.clientY);
+      if (hit) selected = hit;
+      render();
+      const moving = !e.shiftKey && e.button === 0 && $('roomDragMode').checked && hit,
+        point = moving ? renderer.floorPoint(e.clientX, e.clientY, pose().y) : null;
+      drag = {
+        x: e.clientX,
+        y: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: false,
+        before: structuredClone(project),
+        pose: pose() ? { ...pose() } : null,
+        point,
+        moving,
+        pan: e.shiftKey || e.button === 1,
+      };
+      canvas.setPointerCapture(e.pointerId);
+    }),
+  );
+  canvas.addEventListener('pointermove', (e) =>
+    safe(() => {
+      if (!drag) return;
+      const dx = e.clientX - drag.lastX,
+        dy = e.clientY - drag.lastY;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) drag.moved = true;
+      if (drag.moving && drag.point) {
+        const q = renderer.floorPoint(e.clientX, e.clientY, drag.pose.y);
+        if (!q) return;
+        const r = room(),
+          snap = (v) => (r.snap.enabled ? Math.round(v / r.snap.step) * r.snap.step : v);
+        project = setRoomPose(drag.before, roomId, drag.pose.id, {
+          x: snap(drag.pose.x + q[0] - drag.point[0]),
+          z: snap(drag.pose.z + q[2] - drag.point[2]),
+        });
+        renderer.setScene(project, room(), selected, hiddenWalls());
+      } else if (drag.moved) {
+        if (drag.pan) renderer.pan(dx, dy);
+        else renderer.orbit(dx, dy);
+      }
+    }),
+  );
+  canvas.addEventListener('pointerup', () =>
+    safe(() => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (d.moving && d.moved) {
+        const next = project;
+        project = d.before;
+        try {
+          commit(next);
+        } catch (e) {
+          render();
+          throw e;
+        }
+      } else render();
+    }),
+  );
+  canvas.addEventListener('pointercancel', () => {
+    if (drag?.moving) project = drag.before;
+    drag = null;
+    safe(render);
+  });
+  new ResizeObserver(() => renderer?.schedule()).observe(canvas);
+  return {
+    enter,
+    open: (pid, rid) => {
+      enter(pid, rid);
+      show('rooms');
+    },
+    read: () => ({
+      project: structuredClone(project),
+      roomId,
+      selected,
+      stats: renderer?.stats(),
+      revision,
+    }),
+    returnTo: (pid, rid, code) => {
+      past = [];
+      future = [];
+      enter(pid, rid);
+      const u = project?.units.find((u) => u.code === code);
+      selected = room()?.instances.find((i) => i.unitId === u?.id)?.id ?? null;
+      render();
+      show('rooms');
+    },
+    invalidateHistory: () => {
+      past = [];
+      future = [];
+    },
+  };
+}

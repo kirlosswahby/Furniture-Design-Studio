@@ -1,3 +1,4 @@
+import { validateProjectRooms, validateRoom } from '../domain/room.js';
 import { validateAccessoryRows } from '../domain/material-catalog.js';
 import { validateWorkspaceDocument } from '../engine/workspace.js';
 import { clone } from '../domain/numbers.js';
@@ -6,7 +7,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 11, library: 6, project: 7, free: 13 });
+export const backupVersions = Object.freeze({ unit: 11, library: 6, project: 8, free: 13 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -69,7 +70,7 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (![1, 2, 3, 4, 5, 6, 7].includes(data.projectVersion) || !Array.isArray(data.projects))
+  if (![1, 2, 3, 4, 5, 6, 7, 8].includes(data.projectVersion) || !Array.isArray(data.projects))
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
   const imported = [];
   for (const p of data.projects) {
@@ -82,6 +83,7 @@ export function decodeProjectBackup(
       if (typeof u.code !== 'string' || typeof u.name !== 'string')
         throw Error('بيانات وحدة مشروع غير صالحة.');
     }
+    validateProjectRooms(copy);
     copy.id = makeId('projimport');
     copy.code = newCode;
     for (const order of copy.orders) {
@@ -89,6 +91,7 @@ export function decodeProjectBackup(
       order.projectCode = newCode;
       if (!Array.isArray(order.parts) || !order.settings || !Array.isArray(order.units))
         throw Error('أمر تصنيع غير صالح.');
+      if (order.roomSnapshot) validateRoom(order.roomSnapshot, order.units);
       const mapping = new Map();
       for (const part of order.parts) {
         const old = part.code;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { parse } from 'acorn';
+import { parse, tokenizer } from 'acorn';
 for (const folder of ['domain', 'engine'])
   for (const file of readdirSync(new URL(`../../src/${folder}/`, import.meta.url))) {
     if (!file.endsWith('.js')) continue;
@@ -11,8 +11,11 @@ for (const folder of ['domain', 'engine'])
       for (const n of ast.body.filter((n) => n.type === 'ImportDeclaration'))
         assert.ok(!/ui|rendering|storage|platform/.test(n.source.value), n.source.value);
       assert.ok(
-        !/\b(?:window|localStorage|sessionStorage)\b|\bdocument\.(?:getElementById|querySelector)|\balert\(/.test(
-          text,
+        !/\b(?:window|localStorage|sessionStorage)\b|\bdocument\s*\.\s*(?:getElementById|querySelector)|\balert\s*\(/.test(
+          [...tokenizer(text, { ecmaVersion: 'latest', sourceType: 'module' })]
+            .filter((t) => !['string', 'template', 'regexp'].includes(t.type.label))
+            .map((t) => t.value ?? t.type.label)
+            .join(' '),
         ),
       );
     });

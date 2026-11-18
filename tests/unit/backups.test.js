@@ -120,6 +120,6 @@ test('version 3 stock and guillotine tree survive project reindexing', () => {
   broken.projects[0].orders[0].layouts[0].cuts = [];
   assert.throws(() => decodeProjectBackup(JSON.stringify(broken)));
   assert.throws(() =>
-    decodeProjectBackup(JSON.stringify({ ...JSON.parse(text), projectVersion: 8 })),
+    decodeProjectBackup(JSON.stringify({ ...JSON.parse(text), projectVersion: 9 })),
   );
 });

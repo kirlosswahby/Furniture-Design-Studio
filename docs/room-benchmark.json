@@ -1,0 +1,46 @@
+{
+  "environment": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "viewport": "1000x700 CSS px, requestAnimationFrame intervals with pixel readback; synthetic identical 24-part cabinets and mixed-width cupboard/drawer/wall units on 800mm grid; not a guarantee for other machines",
+  "rows": [
+    {
+      "count": 10,
+      "profile": "identical",
+      "triangles": 5448,
+      "uniqueGeometryBuilds": 1,
+      "sceneBuildMs": 352.3,
+      "moveAndDrawMs": 25.7,
+      "animationFrameMedianMs": 16.6,
+      "animationFrameP95Ms": 27.3
+    },
+    {
+      "count": 30,
+      "profile": "identical",
+      "triangles": 16248,
+      "uniqueGeometryBuilds": 1,
+      "sceneBuildMs": 233.9,
+      "moveAndDrawMs": 33.1,
+      "animationFrameMedianMs": 16.8,
+      "animationFrameP95Ms": 21.6
+    },
+    {
+      "count": 60,
+      "profile": "identical",
+      "triangles": 32448,
+      "uniqueGeometryBuilds": 1,
+      "sceneBuildMs": 324.4,
+      "moveAndDrawMs": 114.8,
+      "animationFrameMedianMs": 20.8,
+      "animationFrameP95Ms": 48.7
+    },
+    {
+      "count": 30,
+      "profile": "mixed-widths",
+      "triangles": 15888,
+      "uniqueGeometryBuilds": 30,
+      "sceneBuildMs": 233.2,
+      "moveAndDrawMs": 21.5,
+      "animationFrameMedianMs": 16.5,
+      "animationFrameP95Ms": 29.4
+    }
+  ]
+}

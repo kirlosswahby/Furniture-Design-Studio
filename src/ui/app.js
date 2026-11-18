@@ -1,3 +1,5 @@
+import { createKitchenExample } from '../application/room-example.js';
+import { mountRoomWorkspace } from './room-workspace.js';
 import { needsRailReissue } from '../application/order-review.js';
 import { mountMaterialCatalog } from './material-catalog.js';
 import { catalogDocument } from '../application/catalog-document.js';
@@ -108,9 +110,17 @@ function show(s) {
     alert('تعذر حفظ المسودة تلقائيًا؛ صدّر JSON قبل إغلاق الصفحة.');
   if (s === 'free') activeWorkspace = 'free';
   if (s === 'editor') activeWorkspace = 'cabinet';
-  ['home', 'saved', 'library', 'projects', 'factory', 'editor', 'free', 'materials'].forEach(
-    (id) => ($(id).hidden = id !== s),
-  );
+  [
+    'home',
+    'saved',
+    'library',
+    'projects',
+    'factory',
+    'editor',
+    'free',
+    'materials',
+    'rooms',
+  ].forEach((id) => ($(id).hidden = id !== s));
   if (s === 'materials')
     try {
       catalogPanel.render();
@@ -120,7 +130,11 @@ function show(s) {
   if (s === 'saved') renderSaved();
   if (s === 'library') renderLibrary();
   if (s === 'projects') renderProjects();
-  if (s === 'factory') renderFactory();
+  if (s === 'rooms') roomWorkspace.enter();
+  if (s === 'factory') {
+    factoryRoomScope = null;
+    renderFactory();
+  }
   if (s === 'editor') requestAnimationFrame(render3d);
   if (s === 'free') requestAnimationFrame(freeRender);
 }
@@ -2275,6 +2289,10 @@ function saveProjectUnit() {
     p = a.find((x) => x.id === link.projectId),
     u = p?.units.find((x) => x.code === link.unitCode);
   if (!u) return alert('الوحدة غير موجودة بالمشروع');
+  if (free && Number.isInteger(link.unitRevision) && link.unitRevision !== (u.revision || 1))
+    return alert(
+      'الوحدة اتعدلت في مراجعة أحدث داخل المشروع أو المساحة. مسودتك محفوظة؛ صدّرها JSON للمقارنة، أو افتح النسخة الحالية قبل الحفظ.',
+    );
   const data = free ? { documentType: 'free', state: freeStudio.read().freeState } : snapshot();
   try {
     collectWorkspaceCuts(p, { ...u, data });
@@ -2285,8 +2303,16 @@ function saveProjectUnit() {
   u.revision = (u.revision || 1) + 1;
   u.modified = new Date().toISOString();
   u.name = free ? freeStudio.read().freeState.name : savedName || u.name;
-  persistProjects(a);
+  try {
+    persistProjects(a);
+  } catch (e) {
+    alert(e.message);
+    return false;
+  }
+  if (free) freeStudio.attachProject({ ...link, unitRevision: u.revision }, u.name);
+  roomWorkspace.invalidateHistory();
   alert('تم حفظ مراجعة ' + u.revision + ' داخل ' + p.name + '؛ أوامر التصنيع السابقة لم تتغير.');
+  return true;
 }
 function addCurrentToProject(pid) {
   const free = activeWorkspace === 'free';
@@ -2316,7 +2342,8 @@ function addCurrentToProject(pid) {
     created: new Date().toISOString(),
   });
   persistProjects(a);
-  if (free) freeStudio.attachProject({ projectId: p.id, unitCode: code }, name.trim());
+  if (free)
+    freeStudio.attachProject({ projectId: p.id, unitCode: code, unitRevision: 1 }, name.trim());
   else {
     currentProjectId = p.id;
     currentProjectUnitId = code;
@@ -2334,9 +2361,14 @@ function openProjectUnit(pid, uid) {
     if (isFreeDocument(u.data))
       freeStudio.openSaved(
         { id: null, name: u.name, state: u.data.state },
-        { projectId: pid, unitCode: uid },
+        { projectId: pid, unitCode: uid, unitRevision: u.revision || 1 },
       );
-    else freeStudio.openTemplate(u.data, u.name, { projectId: pid, unitCode: uid });
+    else
+      freeStudio.openTemplate(u.data, u.name, {
+        projectId: pid,
+        unitCode: uid,
+        unitRevision: u.revision || 1,
+      });
   } catch (e) {
     alert('تعذر فتح وحدة المشروع: ' + e.message);
   }
@@ -2352,10 +2384,13 @@ function renderProjects() {
     ? a
         .map(
           (p) =>
-            `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>📁 ${escapeHtml(p.name)} <span class="chip">${p.code}</span></h2><p class="muted">${p.units.length} وحدات · ${(p.orders || []).length} أوامر تصنيع</p></div><div class="row"><button data-addcur="${escapeHtml(p.id)}">إضافة التصميم المفتوح</button><button data-addsaved="${escapeHtml(p.id)}">إضافة وحدة محفوظة</button><button data-build="${escapeHtml(p.id)}" class="primary">الذهاب للتصنيع</button><button data-rmproject="${escapeHtml(p.id)}" class="mini">حذف المشروع</button></div></div><div class="saved-grid">${p.units.map((u) => `<div class="saved-item"><b>${escapeHtml(u.code)} · ${escapeHtml(u.name)}</b><p class="muted">${workspaceDimensions(u.data).W} × ${workspaceDimensions(u.data).H} × ${workspaceDimensions(u.data).D} مم · مراجعة ${u.revision || 1}</p><div class="row"><button class="primary" data-editunit="${escapeHtml(p.id)}|${u.code}">فتح وتعديل</button><button data-copyunit="${escapeHtml(p.id)}|${u.code}">نسخ</button><button data-delunit="${escapeHtml(p.id)}|${u.code}">حذف</button></div></div>`).join('') || '<p class="muted">لا توجد وحدات بعد؛ افتح وحدة من المكتبة وأضفها للمشروع، أو أضف وحدة محفوظة.</p>'}</div></div>`,
+            `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>📁 ${escapeHtml(p.name)} <span class="chip">${p.code}</span></h2><p class="muted">${p.units.length} وحدات · ${(p.orders || []).length} أوامر تصنيع</p></div><div class="row"><button data-roomproject="${escapeHtml(p.id)}">تصميم المساحات</button><button data-addcur="${escapeHtml(p.id)}">إضافة التصميم المفتوح</button><button data-addsaved="${escapeHtml(p.id)}">إضافة وحدة محفوظة</button><button data-build="${escapeHtml(p.id)}" class="primary">الذهاب للتصنيع</button><button data-rmproject="${escapeHtml(p.id)}" class="mini">حذف المشروع</button></div></div><div class="saved-grid">${p.units.map((u) => `<div class="saved-item"><b>${escapeHtml(u.code)} · ${escapeHtml(u.name)}</b><p class="muted">${workspaceDimensions(u.data).W} × ${workspaceDimensions(u.data).H} × ${workspaceDimensions(u.data).D} مم · مراجعة ${u.revision || 1}</p><div class="row"><button class="primary" data-editunit="${escapeHtml(p.id)}|${u.code}">فتح وتعديل</button><button data-copyunit="${escapeHtml(p.id)}|${u.code}">نسخ</button><button data-delunit="${escapeHtml(p.id)}|${u.code}">حذف</button></div></div>`).join('') || '<p class="muted">لا توجد وحدات بعد؛ افتح وحدة من المكتبة وأضفها للمشروع، أو أضف وحدة محفوظة.</p>'}</div></div>`,
         )
         .join('')
     : '<div class="card muted">لا يوجد أي مشروع حالياً. ابدأ بإنشاء مشروع جديد.</div>';
+  out
+    .querySelectorAll('[data-roomproject]')
+    .forEach((b) => (b.onclick = () => roomWorkspace.open(b.dataset.roomproject)));
   out
     .querySelectorAll('[data-addcur]')
     .forEach((b) => (b.onclick = () => addCurrentToProject(b.dataset.addcur)));
@@ -2429,9 +2464,15 @@ function renderProjects() {
     (b) =>
       (b.onclick = () => {
         let [pid, uid] = b.dataset.delunit.split('|');
-        if (!confirm('حذف الوحدة من المشروع؟ أوامر التصنيع المحفوظة لن تتغير.')) return;
+        if (
+          !confirm('حذف الوحدة من المشروع ومواضعها داخل المساحات؟ أوامر التصنيع المحفوظة لن تتغير.')
+        )
+          return;
         let a = projectsStore(),
           p = a.find((x) => x.id === pid);
+        const removed = p.units.find((u) => u.code === uid);
+        for (const r of p.rooms ?? [])
+          r.instances = r.instances.filter((i) => i.unitId !== removed?.id);
         p.units = p.units.filter((u) => u.code !== uid);
         persistProjects(a);
         if (currentProjectId === pid && currentProjectUnitId === uid) {
@@ -2480,29 +2521,34 @@ $('projectExport').onclick = () =>
       {
         app: 'FurnitureDesignStudio',
         projectVersion: projectsStore().some(
-          (p) =>
-            p.units.some((u) => u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding')) ||
-            p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
+          (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
         )
-          ? 7
+          ? 8
           : projectsStore().some(
                 (p) =>
                   p.units.some((u) =>
-                    isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
-                  ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+                    u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                  ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
               )
-            ? 6
-            : projectsStore().some((p) =>
-                  (p.orders || []).some(
-                    (o) =>
-                      o.settings?.engineVersion === 2 ||
-                      o.layouts?.some((sh) => sh.schemaVersion === 2),
-                  ),
+            ? 7
+            : projectsStore().some(
+                  (p) =>
+                    p.units.some((u) =>
+                      isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
+                    ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
                 )
-              ? 3
-              : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-                ? 2
-                : 1,
+              ? 6
+              : projectsStore().some((p) =>
+                    (p.orders || []).some(
+                      (o) =>
+                        o.settings?.engineVersion === 2 ||
+                        o.layouts?.some((sh) => sh.schemaVersion === 2),
+                    ),
+                  )
+                ? 3
+                : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+                  ? 2
+                  : 1,
         projects: projectsStore(),
       },
       null,
@@ -2601,7 +2647,10 @@ function renderFactorySelection() {
   activeOrderId = select.value || null;
   displayOrder();
 }
-$('factoryProject').onchange = renderFactorySelection;
+$('factoryProject').onchange = () => {
+  factoryRoomScope = null;
+  renderFactorySelection();
+};
 $('factoryOrder').onchange = () => {
   activeOrderId = $('factoryOrder').value;
   displayOrder();
@@ -2639,7 +2688,21 @@ $('createOrder').onclick = () => {
         unbound.T +
         ' مم واخترها من ضبط القطعة قبل إنشاء أمر التصنيع.',
     );
+  const scopeRoom =
+    factoryRoomScope?.projectId === p.id
+      ? p.rooms?.find((r) => r.id === factoryRoomScope.roomId)
+      : null;
   const order = {
+    ...(scopeRoom
+      ? {
+          roomSnapshot: {
+            ...clone(scopeRoom),
+            instances: clone(
+              scopeRoom.instances.filter((i) => units.some((u) => u.id === i.unitId)),
+            ),
+          },
+        }
+      : {}),
     id: 'order' + Date.now() + Math.random().toString(36).slice(2, 7),
     code: orderSerial(p.orders || []),
     projectCode: p.code,
@@ -3549,11 +3612,94 @@ const freeStudio = createFreeStudio({
     if (p) addCurrentToProject(p.id);
   },
 });
+let factoryRoomScope = null,
+  roomReturn = null;
+const roomReturnButton = document.createElement('button');
+roomReturnButton.id = 'roomReturn';
+roomReturnButton.textContent = 'حفظ الوحدة والعودة للمساحة';
+roomReturnButton.hidden = true;
+$('workspaceProject').after(roomReturnButton);
+roomReturnButton.onclick = () => {
+  const link = freeStudio.projectIdentity();
+  if (
+    roomReturn &&
+    link?.projectId === roomReturn.pid &&
+    link?.unitCode === roomReturn.code &&
+    saveProjectUnit()
+  )
+    roomWorkspace.returnTo(roomReturn.pid, roomReturn.rid, roomReturn.code);
+};
+const roomWorkspace = mountRoomWorkspace({
+  example: (identity) => createKitchenExample(identity, catalogPanel.store.read()),
+  element: $,
+  repository,
+  show,
+  readProjects: projectsStore,
+  writeProjects: persistProjects,
+  download,
+  sources: () => [
+    ...templates.map((t) => ({
+      id: 'template:' + t[1],
+      name: t[2],
+      data: () => createTemplateDesign(t[1]),
+    })),
+    ...customLibrary().map((t) => ({
+      id: 'custom:' + t.id,
+      name: 'قوالبي · ' + t.name,
+      data: () => clone(t.data),
+    })),
+    ...savedItems().map((t) => ({
+      id: 'saved:' + t.id,
+      name: 'محفوظ · ' + t.name,
+      data: () => clone(t.data),
+    })),
+    ...freeSaved().map((t) => ({
+      id: 'free:' + t.id,
+      name: 'تصميم حر · ' + t.name,
+      data: () => ({ documentType: 'free', state: clone(t.state) }),
+    })),
+    ...projectsStore().flatMap((p) =>
+      p.units.map((u) => ({
+        id: 'project:' + p.id + ':' + u.code,
+        name: p.name + ' · ' + u.code + ' · ' + u.name,
+        data: () => clone(u.data),
+      })),
+    ),
+  ],
+  prepare: (data) => catalogDocument(validateWorkspaceDocument(data), catalogPanel.store.read()),
+  editUnit: (pid, code, rid) => {
+    roomReturn = { pid, code, rid };
+    openProjectUnit(pid, code);
+    roomReturnButton.hidden = false;
+  },
+  onFactory: (pid, rid, codes) => {
+    show('factory');
+    factoryRoomScope = { projectId: pid, roomId: rid };
+    $('factoryProject').value = pid;
+    renderFactorySelection();
+    $('factoryUnits')
+      .querySelectorAll('[data-funit]')
+      .forEach((e) => (e.checked = codes.includes(e.dataset.funit)));
+  },
+});
+const roomHomeButton = document.createElement('button');
+roomHomeButton.id = 'roomsBtn';
+roomHomeButton.className = 'choice';
+roomHomeButton.innerHTML =
+  '▧ تصميم المساحة والمطبخ<span>غرفة ثلاثية الأبعاد · المكتبة · المشاريع والتصنيع</span>';
+$('projectsBtn').after(roomHomeButton);
+roomHomeButton.onclick = () => show('rooms');
 saveWorkspaceDraft = freeStudio.flushDraft;
 function freeRender() {
   try {
     freeStudio.refreshCatalog();
     freeStudio.render();
+    const link = freeStudio.projectIdentity();
+    roomReturnButton.hidden = !(
+      roomReturn &&
+      link?.projectId === roomReturn.pid &&
+      link?.unitCode === roomReturn.code
+    );
   } catch (e) {
     alert(e.message);
   }
@@ -3610,4 +3756,5 @@ if (__FDS_TEST__)
     freeSync,
     freeAdd: freeStudio.add,
     readProjects: projectsStore,
+    readRoom: () => roomWorkspace.read(),
   };

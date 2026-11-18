@@ -1180,3 +1180,207 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 #workshopContent h3 {
   margin-top: 16px;
 }
+
+/* Room workspace keeps spatial editing separate from the furniture designer. */
+.room-bar {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.room-bar label {
+  min-width: 160px;
+  flex: 1;
+}
+.room-bar #roomSaveState {
+  font-size: 12px;
+  color: #346d5a;
+  width: 100%;
+}
+.room-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 280px) minmax(350px, 1fr) minmax(230px, 280px);
+  gap: 14px;
+  direction: ltr;
+  align-items: start;
+}
+.room-grid > * {
+  direction: rtl;
+  min-width: 0;
+}
+.room-sidebar .card {
+  margin-bottom: 12px;
+  padding: 14px;
+}
+.room-sidebar p,
+.room-visibility span {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.7;
+}
+.room-sidebar select,
+.room-sidebar input {
+  max-width: 100%;
+  width: 100%;
+}
+.room-sidebar button {
+  margin-top: 7px;
+}
+.room-sidebar summary {
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px 0 10px;
+}
+.room-stage {
+  position: sticky;
+  top: 10px;
+}
+.room-toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.room-toolbar label,
+.room-visibility label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  margin: 0;
+}
+.room-toolbar input[type='checkbox'],
+.room-visibility input {
+  width: auto;
+}
+.room-toolbar #roomSnapStep {
+  width: 70px;
+  padding: 7px;
+}
+.room-canvas-wrap {
+  height: min(69vh, 770px);
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #d4dce6;
+  background: #edf0f4;
+}
+.room-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.room-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+#roomCanvasCaption {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  left: 12px;
+  font-size: 12px;
+  background: #ffffffd9;
+  padding: 8px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.room-visibility {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 12px;
+}
+.room-unit {
+  display: block;
+  width: 100%;
+  text-align: right;
+  margin: 6px 0;
+}
+.room-unit small {
+  display: block;
+  color: #617386;
+  margin-top: 5px;
+}
+.room-unit.active {
+  border-color: #bf792d;
+  background: #fff5e6;
+}
+.room-issue {
+  display: block;
+  width: 100%;
+  text-align: right;
+  color: #a8442b;
+  background: #fff1eb;
+  margin: 5px 0;
+}
+#rooms.room-focused .room-sidebar {
+  display: none;
+}
+#rooms.room-focused .room-grid {
+  grid-template-columns: 1fr;
+}
+#rooms.room-focused .room-canvas-wrap {
+  height: 82vh;
+}
+#roomResizeDialog {
+  width: min(650px, 95vw);
+}
+@media (max-width: 1200px) {
+  .room-grid {
+    grid-template-columns: minmax(210px, 250px) minmax(330px, 1fr);
+  }
+  .room-grid > aside:last-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .room-stage {
+    position: static;
+  }
+}
+@media (max-width: 750px) {
+  .room-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .room-grid > * {
+    width: 100%;
+  }
+  .room-stage {
+    order: -1;
+  }
+  .room-grid > aside:last-child {
+    display: block;
+  }
+  .room-canvas-wrap {
+    height: 55vh;
+    min-height: 350px;
+  }
+  .room-bar label {
+    min-width: 120px;
+  }
+  .room-toolbar button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .room-sidebar .two {
+    gap: 8px;
+  }
+}
+.room-unit,
+.room-issue,
+.room-sidebar p {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 950px) {
+  .room-stage {
+    position: static;
+  }
+}
