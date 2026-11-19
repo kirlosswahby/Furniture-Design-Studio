@@ -77,6 +77,20 @@ export function decodeFreeBackup(text) {
     throw Error('التجهيز والركنة يحتاجان غلاف تصميم حر14.');
   return s;
 }
+function uniqueUnitIdentities(units) {
+  const codes = new Set(),
+    ids = new Set();
+  for (const u of units) {
+    if (typeof u.code !== 'string' || !u.code.trim() || codes.has(u.code))
+      throw Error('كود وحدة مكرر أو مفقود في المشروع أو الأمر.');
+    codes.add(u.code);
+    if (u.id !== undefined && u.id !== null) {
+      if (typeof u.id !== 'string' || !u.id || ids.has(u.id))
+        throw Error('معرف وحدة مكرر أو غير صالح.');
+      ids.add(u.id);
+    }
+  }
+}
 export function decodeProjectBackup(
   text,
   existing = [],
@@ -99,6 +113,8 @@ export function decodeProjectBackup(
       if (typeof u.code !== 'string' || typeof u.name !== 'string')
         throw Error('بيانات وحدة مشروع غير صالحة.');
     }
+    uniqueUnitIdentities(copy.units);
+    uniqueUnitIdentities(copy.orders.map((o) => ({ code: o.code })));
     validateProjectRooms(copy);
     if (
       (copy.units.some((u) => hasKitchenFeatures(u.data)) ||
@@ -119,6 +135,7 @@ export function decodeProjectBackup(
       order.projectCode = newCode;
       if (!Array.isArray(order.parts) || !order.settings || !Array.isArray(order.units))
         throw Error('أمر تصنيع غير صالح.');
+      uniqueUnitIdentities(order.units);
       for (const u of order.units) validateFitting(u.fitting);
       if (order.roomSnapshot) validateRoom(order.roomSnapshot, order.units);
       const mapping = new Map();

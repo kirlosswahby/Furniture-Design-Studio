@@ -193,7 +193,11 @@ export function wallBoxes(r, wall) {
 }
 /** Internal hinge display plates are illustrative, not external layout obstacles. */
 export const roomObstructionParts = (parts) =>
-  parts.filter((p) => !p.hardware || ['handle', 'knob', 'slide'].includes(p.hardware));
+  parts.filter(
+    (p) =>
+      !p.hardware ||
+      ['handle', 'knob', 'slide', 'slide-fixed', 'slide-moving'].includes(p.hardware),
+  );
 export function roomIssues(r, entries) {
   const out = [],
     pose0 = { x: 0, y: 0, z: 0, rotation: 0 },

@@ -1,3 +1,11 @@
+# v1.18.2 — Full system audit of v1.18.1
+
+Owner approved the full audit, including rooms. See [Arabic engineering/manufacturing report](FULL_SYSTEM_AUDIT_v1_18_1_AR.md) for confirmed defects, repairs, independent numeric examples, decisions and untested limits.
+
+787 Node tests and 725 browser checks passed locally. Additional independent oracles validated39 nesting cases/1091 pieces,567 template dimension changes and16 cell/back/front combinations. Original63 default outputs are byte-for-byte equal as calculated JSON. The user's private v3 free design read and round-tripped with7 pieces; its content is not published. CPU/GPU performance observations are synthetic, not a general frame-rate guarantee.
+
+Direct file:// is locally blocked by managed browser policy; Windows/Linux CI with FDS_REQUIRE_FILE_LAUNCH=1 is a delivery gate. CI outcome is reported with the release. Source and historical distributions remain preserved. No strength, supplier approval or CNC claim.
+
 # v1.18.1 — Room interaction release validation
 
 The owner deferred the comprehensive application audit. This release validates the approved room controls and regression behavior only.

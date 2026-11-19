@@ -1,0 +1,2892 @@
+{
+  "templates": [
+    {
+      "id": "base2",
+      "error": "",
+      "parts": 11,
+      "clashes": []
+    },
+    {
+      "id": "base1",
+      "error": "",
+      "parts": 9,
+      "clashes": []
+    },
+    {
+      "id": "base3",
+      "error": "",
+      "parts": 13,
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "error": "",
+      "parts": 26,
+      "clashes": []
+    },
+    {
+      "id": "drawer4",
+      "error": "",
+      "parts": 32,
+      "clashes": []
+    },
+    {
+      "id": "sink",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "wall2",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "wallOpen",
+      "error": "",
+      "parts": 7,
+      "clashes": []
+    },
+    {
+      "id": "tall",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "oven",
+      "error": "",
+      "parts": 9,
+      "clashes": []
+    },
+    {
+      "id": "corner",
+      "error": "",
+      "parts": 11,
+      "clashes": []
+    },
+    {
+      "id": "baseOpen",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "baseShelves1",
+      "error": "",
+      "parts": 11,
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "error": "",
+      "parts": 13,
+      "clashes": []
+    },
+    {
+      "id": "baseWide",
+      "error": "",
+      "parts": 15,
+      "clashes": []
+    },
+    {
+      "id": "drawer2",
+      "error": "",
+      "parts": 20,
+      "clashes": []
+    },
+    {
+      "id": "drawer5",
+      "error": "",
+      "parts": 38,
+      "clashes": []
+    },
+    {
+      "id": "wall1",
+      "error": "",
+      "parts": 7,
+      "clashes": []
+    },
+    {
+      "id": "wall3",
+      "error": "",
+      "parts": 13,
+      "clashes": []
+    },
+    {
+      "id": "wallTall",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "wallOpenWide",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "tall2",
+      "error": "",
+      "parts": 18,
+      "clashes": []
+    },
+    {
+      "id": "pantryOpen",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "islandDrawer",
+      "error": "",
+      "parts": 26,
+      "clashes": []
+    },
+    {
+      "id": "blindBaseLeft",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "blindBaseRight",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "blindWallLeft",
+      "error": "",
+      "parts": 9,
+      "clashes": []
+    },
+    {
+      "id": "blindWallRight",
+      "error": "",
+      "parts": 9,
+      "clashes": []
+    },
+    {
+      "id": "hood",
+      "error": "",
+      "parts": 6,
+      "clashes": []
+    },
+    {
+      "id": "wardrobe2",
+      "error": "",
+      "parts": 14,
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "error": "",
+      "parts": 19,
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "error": "",
+      "parts": 14,
+      "clashes": []
+    },
+    {
+      "id": "storageDrawer",
+      "error": "",
+      "parts": 29,
+      "clashes": []
+    },
+    {
+      "id": "tvDoor",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "tvDrawer",
+      "error": "",
+      "parts": 43,
+      "clashes": []
+    },
+    {
+      "id": "tvOpen",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "tv4doors",
+      "error": "",
+      "parts": 12,
+      "clashes": []
+    },
+    {
+      "id": "tv4drawers",
+      "error": "",
+      "parts": 30,
+      "clashes": []
+    },
+    {
+      "id": "tvShelf",
+      "error": "",
+      "parts": 13,
+      "clashes": []
+    },
+    {
+      "id": "tv2doors",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "shoe2",
+      "error": "",
+      "parts": 14,
+      "clashes": []
+    },
+    {
+      "id": "shoe4",
+      "error": "",
+      "parts": 20,
+      "clashes": []
+    },
+    {
+      "id": "bookTall",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "files2",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "storage4",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "storageDraw3",
+      "error": "",
+      "parts": 23,
+      "clashes": []
+    },
+    {
+      "id": "wardrobe4",
+      "error": "",
+      "parts": 24,
+      "clashes": []
+    },
+    {
+      "id": "officeDraw3",
+      "error": "",
+      "parts": 23,
+      "clashes": []
+    },
+    {
+      "id": "officeDraw4",
+      "error": "",
+      "parts": 29,
+      "clashes": []
+    },
+    {
+      "id": "officeCred2",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "officeCred4",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "officeCredDraw",
+      "error": "",
+      "parts": 42,
+      "clashes": []
+    },
+    {
+      "id": "officeFiles",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "officeOpen",
+      "error": "",
+      "parts": 14,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskSimple",
+      "error": "",
+      "parts": 4,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskShelf",
+      "error": "",
+      "parts": 9,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDoor",
+      "error": "",
+      "parts": 10,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskWide",
+      "error": "",
+      "parts": 14,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "error": "",
+      "parts": 46,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawDoor",
+      "error": "",
+      "parts": 31,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawShelf",
+      "error": "",
+      "parts": 30,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDoorBoth",
+      "error": "",
+      "parts": 16,
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawOne",
+      "error": "",
+      "parts": 25,
+      "clashes": []
+    }
+  ],
+  "variants": [
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "base2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            269,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "baseShelves2",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            369,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2Front",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            70
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            70
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2Back",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2Front",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            52
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            52
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2Back",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "drawerFace_b0t0c0_2",
+          "penetration": [
+            560,
+            16,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "drawerFace_b0t0c0_2",
+          "penetration": [
+            560,
+            16,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2Front",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            70
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            70
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2Back",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "box_b0t0c0_2Front",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideL",
+          "penetration": [
+            18,
+            4,
+            52
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2SideR",
+          "penetration": [
+            18,
+            4,
+            52
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "box_b0t0c0_2Back",
+          "penetration": [
+            503,
+            4,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "drawerFace_b0t0c0_2",
+          "penetration": [
+            560,
+            16,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "drawer3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "drawerFace_b0t0c0_2",
+          "penetration": [
+            560,
+            16,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b2t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b2t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b2t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "wardrobe3",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b0t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b1t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraFrontRail",
+          "b": "face_b2t0c0_0",
+          "penetration": [
+            472,
+            16,
+            18
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider1",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "bookcase",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": [
+        {
+          "a": "extraFrontRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            100
+          ]
+        },
+        {
+          "a": "extraRearRail",
+          "b": "divider0",
+          "penetration": [
+            18,
+            18,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "sides",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "overlay",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "overlay",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 0,
+      "error": "",
+      "clashes": []
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "assembly": "top",
+      "mount": "inset",
+      "back": "groove",
+      "extraRails": 1,
+      "error": "",
+      "clashes": []
+    }
+  ],
+  "freeParity": [
+    {
+      "id": "base2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 11
+    },
+    {
+      "id": "base1",
+      "issues": [],
+      "collisions": [],
+      "cuts": 9
+    },
+    {
+      "id": "base3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 13
+    },
+    {
+      "id": "drawer3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 26
+    },
+    {
+      "id": "drawer4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 32
+    },
+    {
+      "id": "sink",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "wall2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "wallOpen",
+      "issues": [],
+      "collisions": [],
+      "cuts": 7
+    },
+    {
+      "id": "tall",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "oven",
+      "issues": [],
+      "collisions": [],
+      "cuts": 9
+    },
+    {
+      "id": "corner",
+      "issues": [],
+      "collisions": [],
+      "cuts": 11
+    },
+    {
+      "id": "baseOpen",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "baseShelves1",
+      "issues": [],
+      "collisions": [],
+      "cuts": 11
+    },
+    {
+      "id": "baseShelves2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 13
+    },
+    {
+      "id": "baseWide",
+      "issues": [],
+      "collisions": [],
+      "cuts": 15
+    },
+    {
+      "id": "drawer2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 20
+    },
+    {
+      "id": "drawer5",
+      "issues": [],
+      "collisions": [],
+      "cuts": 38
+    },
+    {
+      "id": "wall1",
+      "issues": [],
+      "collisions": [],
+      "cuts": 7
+    },
+    {
+      "id": "wall3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 13
+    },
+    {
+      "id": "wallTall",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "wallOpenWide",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "tall2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 18
+    },
+    {
+      "id": "pantryOpen",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "islandDrawer",
+      "issues": [],
+      "collisions": [],
+      "cuts": 26
+    },
+    {
+      "id": "blindBaseLeft",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "blindBaseRight",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "blindWallLeft",
+      "issues": [],
+      "collisions": [],
+      "cuts": 9
+    },
+    {
+      "id": "blindWallRight",
+      "issues": [],
+      "collisions": [],
+      "cuts": 9
+    },
+    {
+      "id": "hood",
+      "issues": [],
+      "collisions": [],
+      "cuts": 6
+    },
+    {
+      "id": "wardrobe2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 14
+    },
+    {
+      "id": "wardrobe3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 19
+    },
+    {
+      "id": "bookcase",
+      "issues": [],
+      "collisions": [],
+      "cuts": 14
+    },
+    {
+      "id": "storageDrawer",
+      "issues": [],
+      "collisions": [],
+      "cuts": 29
+    },
+    {
+      "id": "tvDoor",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "tvDrawer",
+      "issues": [],
+      "collisions": [],
+      "cuts": 43
+    },
+    {
+      "id": "tvOpen",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "tv4doors",
+      "issues": [],
+      "collisions": [],
+      "cuts": 12
+    },
+    {
+      "id": "tv4drawers",
+      "issues": [],
+      "collisions": [],
+      "cuts": 30
+    },
+    {
+      "id": "tvShelf",
+      "issues": [],
+      "collisions": [],
+      "cuts": 13
+    },
+    {
+      "id": "tv2doors",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "shoe2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 14
+    },
+    {
+      "id": "shoe4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 20
+    },
+    {
+      "id": "bookTall",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "files2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "storage4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "storageDraw3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 23
+    },
+    {
+      "id": "wardrobe4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 24
+    },
+    {
+      "id": "officeDraw3",
+      "issues": [],
+      "collisions": [],
+      "cuts": 23
+    },
+    {
+      "id": "officeDraw4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 29
+    },
+    {
+      "id": "officeCred2",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "officeCred4",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "officeCredDraw",
+      "issues": [],
+      "collisions": [],
+      "cuts": 42
+    },
+    {
+      "id": "officeFiles",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "officeOpen",
+      "issues": [],
+      "collisions": [],
+      "cuts": 14
+    },
+    {
+      "id": "studyDeskSimple",
+      "issues": [],
+      "collisions": [],
+      "cuts": 4
+    },
+    {
+      "id": "studyDeskShelf",
+      "issues": [],
+      "collisions": [],
+      "cuts": 9
+    },
+    {
+      "id": "studyDeskDoor",
+      "issues": [],
+      "collisions": [],
+      "cuts": 10
+    },
+    {
+      "id": "studyDeskWide",
+      "issues": [],
+      "collisions": [],
+      "cuts": 14
+    },
+    {
+      "id": "studyDeskDrawBoth",
+      "issues": [],
+      "collisions": [],
+      "cuts": 46
+    },
+    {
+      "id": "studyDeskDrawDoor",
+      "issues": [],
+      "collisions": [],
+      "cuts": 31
+    },
+    {
+      "id": "studyDeskDrawShelf",
+      "issues": [],
+      "collisions": [],
+      "cuts": 30
+    },
+    {
+      "id": "studyDeskDoorBoth",
+      "issues": [],
+      "collisions": [],
+      "cuts": 16
+    },
+    {
+      "id": "studyDeskDrawOne",
+      "issues": [],
+      "collisions": [],
+      "cuts": 25
+    }
+  ]
+}

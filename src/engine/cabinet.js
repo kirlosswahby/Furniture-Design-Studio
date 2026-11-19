@@ -113,8 +113,8 @@ export function createCalculationContext(input) {
       isInset = m.mount === 'inset';
     const first = j === 0,
       last = j === tiers.length - 1;
-    const fyL = isInset ? G : first ? G : T / 2 + fg / 2,
-      fyR = isInset ? h - G : last ? h - G : h + T / 2 - fg / 2;
+    const fyL = isInset ? G : first ? G - (m.hasBottom ? T : 0) : -T / 2 + fg / 2,
+      fyR = isInset ? h - G : last ? h + (m.hasTop ? T : 0) - G : h + T / 2 - fg / 2;
     const available = fyR - fyL - (count - 1) * fg;
     if (available <= 0) return Array(count).fill(0);
     let vals = parseNums(c.heights || '');
@@ -1427,6 +1427,41 @@ export function createCalculationContext(input) {
   }
 
   function checkPanels() {
+    // A canonical source assembly is not exempt from physical interference checks.
+    // Only the actual back penetration into a routed frame is an intended solid overlap.
+    for (let i = 0; i < parts.length; i++)
+      for (const b of parts.slice(i + 1)) {
+        const a = parts[i],
+          overlap = ['x', 'y', 'z'].map(
+            (axis, k) =>
+              Math.min(a[axis] + a[['w', 'h', 'd'][k]], b[axis] + b[['w', 'h', 'd'][k]]) -
+              Math.max(a[axis], b[axis]),
+          );
+        if (!overlap.every((v) => v > 0.01)) continue;
+        if (a.meta.role === 'plinth' && b.meta.role === 'plinth') continue; // Retain the existing specific diagnostic below.
+        const back = a.meta.role === 'back' ? a : b.meta.role === 'back' ? b : null,
+          frame = back === a ? b : a;
+        const normal = frame.meta.role === 'side' ? 0 : 1;
+        if (
+          back &&
+          model.hasBack === 'yes' &&
+          model.back === 'groove' &&
+          ['side', 'top', 'bottom', 'rail'].includes(frame.meta.role) &&
+          overlap[normal] <= model.groove + 0.01
+        )
+          continue;
+        throw Error(
+          'تداخل فعلي بين ' +
+            a.name +
+            ' (' +
+            a.id +
+            ') و' +
+            b.name +
+            ' (' +
+            b.id +
+            ')؛ راجع تركيب الشرائح والتقسيمات قبل التصنيع.',
+        );
+      }
     if (isStudyDesk()) {
       const part = (id) => parts.find((p) => p.id === id),
         eps = 0.01;

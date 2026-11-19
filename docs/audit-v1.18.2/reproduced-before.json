@@ -1,0 +1,23 @@
+{
+  "rail": {
+    "issues": [],
+    "collisions": [],
+    "emittedCuts": 10
+  },
+  "mark": "<line x1=\"1.00\" y1=\"3.00\" x2=\"698.00\" y2=\"3.00\" stroke=\"#159447\" stroke-width=\"2.5\" />",
+  "drawer": {
+    "helper": [
+      224.66666666666666,
+      224.66666666666666,
+      224.66666666666666
+    ],
+    "physical": [
+      236.66666666666666,
+      236.66666666666666,
+      236.66666666666666
+    ],
+    "helperSum": 674,
+    "physicalSum": 710
+  },
+  "duplicateUnitCodeImportAccepted": true
+}

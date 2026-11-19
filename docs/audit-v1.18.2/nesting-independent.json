@@ -1,0 +1,275 @@
+[
+  {
+    "name": "مطبخ 8 وحدات",
+    "pass": true,
+    "pieces": 108,
+    "sheets": 12,
+    "ms": 102
+  },
+  {
+    "name": "قطع متكررة",
+    "pass": true,
+    "pieces": 72,
+    "sheets": 4,
+    "ms": 100
+  },
+  {
+    "name": "طويلة وضيقة",
+    "pass": true,
+    "pieces": 35,
+    "sheets": 4,
+    "ms": 42
+  },
+  {
+    "name": "عروق مقيدة",
+    "pass": true,
+    "pieces": 28,
+    "sheets": 4,
+    "ms": 39
+  },
+  {
+    "name": "سماكات وخامات",
+    "pass": true,
+    "pieces": 36,
+    "sheets": 5,
+    "ms": 37
+  },
+  {
+    "name": "حدود اللوح وسلاح3",
+    "pass": true,
+    "pieces": 3,
+    "sheets": 2,
+    "ms": 21
+  },
+  {
+    "name": "عشوائي بذرة 47",
+    "pass": true,
+    "pieces": 35,
+    "sheets": 4,
+    "ms": 44
+  },
+  {
+    "name": "حالة خفض عدد الألواح — بذرة 18 مختارة",
+    "pass": true,
+    "pieces": 22,
+    "sheets": 4,
+    "ms": 23
+  },
+  {
+    "name": "random-1",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 39
+  },
+  {
+    "name": "random-2",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 29
+  },
+  {
+    "name": "random-3",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 21
+  },
+  {
+    "name": "random-4",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 56
+  },
+  {
+    "name": "random-5",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 19
+  },
+  {
+    "name": "random-6",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 27
+  },
+  {
+    "name": "random-7",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 18
+  },
+  {
+    "name": "random-8",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 22
+  },
+  {
+    "name": "random-9",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 17
+  },
+  {
+    "name": "random-10",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 23
+  },
+  {
+    "name": "random-11",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 17
+  },
+  {
+    "name": "random-12",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 32
+  },
+  {
+    "name": "random-13",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 21
+  },
+  {
+    "name": "random-14",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 25
+  },
+  {
+    "name": "random-15",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 18
+  },
+  {
+    "name": "random-16",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 24
+  },
+  {
+    "name": "random-17",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 17
+  },
+  {
+    "name": "random-18",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 23
+  },
+  {
+    "name": "random-19",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 17
+  },
+  {
+    "name": "random-20",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 4,
+    "ms": 23
+  },
+  {
+    "name": "random-21",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 16
+  },
+  {
+    "name": "random-22",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 23
+  },
+  {
+    "name": "random-23",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 18
+  },
+  {
+    "name": "random-24",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 23
+  },
+  {
+    "name": "random-25",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 17
+  },
+  {
+    "name": "random-26",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 2,
+    "ms": 22
+  },
+  {
+    "name": "random-27",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 17
+  },
+  {
+    "name": "random-28",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 23
+  },
+  {
+    "name": "random-29",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 17
+  },
+  {
+    "name": "random-30",
+    "pass": true,
+    "pieces": 25,
+    "sheets": 3,
+    "ms": 22
+  },
+  {
+    "name": "exact-boundaries-3mm",
+    "pass": true,
+    "pieces": 2,
+    "sheets": 1,
+    "ms": 1
+  }
+]

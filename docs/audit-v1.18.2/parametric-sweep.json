@@ -1,0 +1,104 @@
+{
+  "tested": 567,
+  "accepted": 567,
+  "rejected": [],
+  "failures": [],
+  "cells": [
+    {
+      "back": "overlay",
+      "mode": "open",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "open",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "door",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "door",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "drawer",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "drawer",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "sliding",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "overlay",
+      "mode": "sliding",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "open",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "open",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "door",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "door",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "drawer",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "drawer",
+      "mount": "full-overlay",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "sliding",
+      "mount": "inset",
+      "pass": true
+    },
+    {
+      "back": "groove",
+      "mode": "sliding",
+      "mount": "full-overlay",
+      "pass": true
+    }
+  ]
+}
