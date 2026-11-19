@@ -1,3 +1,7 @@
+# v1.18.4 — Manufacturing Preflight phase1
+
+See [Arabic report](MANUFACTURING_PREFLIGHT_v1_18_4_AR.md) for actual test evidence, measured-gap cases and declared scope. New tests preserve cuts/BOM and immutable inputs across original/free templates and567 size variations, reject deliberate dimension/band/grain/geometry/clearance and nesting faults, and exercise production buttons, editing/undo/save and old-order preservation. Strict Windows/Linux offline file gates are required.
+
 # v1.18.3 — PILOT-01 serialization release
 
 794 Node tests and818 browser checks passed locally, including the entire existing suite plus7 Node cases and93 new browser checks. Stronger fixtures exercise individual wood/grain/banding, machining/joints, exclusion and fitting cutout references; identity semantics are explicit. Runtime manufacturing sources in59 engine/domain/rendering files remain byte-identical. See [report](PILOT01_V1_18_3_REPORT_AR.md), [local route evidence](pilot01-v1.18.3/local-route-results.json), and [Preflight proposal only](MANUFACTURING_PREFLIGHT_DESIGN_AR.md).

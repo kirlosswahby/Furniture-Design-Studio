@@ -1,4 +1,6 @@
-# Furniture Design Studio — v1.18.3
+# Furniture Design Studio — v1.18.4
+
+**v1.18.4:** بوابة فحص القطعيات والخلوصات الفعلية قبل إصدار أمر جديد، والتحقق من مخطط القص قبل تصديره. [التقرير والاختبارات](docs/MANUFACTURING_PREFLIGHT_v1_18_4_AR.md). لا تغيير في معادلات التصنيع أو بيانات الأوامر القديمة. [v1.18.3 محفوظة](furniture_design_studio_v1_18_3.html).
 
 **v1.18.3:** إصلاح أغلفة النسخ الاحتياطي للوحدات، مع اختباراتRound-trip كاملة. [التقرير](docs/PILOT01_V1_18_3_REPORT_AR.md) · [تصميمPreflight المقترح فقط](docs/MANUFACTURING_PREFLIGHT_DESIGN_AR.md) · [حالة عينات الورشة](pilot/v1.18.3/STATUS_AR.md).
 
@@ -10,11 +12,11 @@
 
 ## تنزيل البرنامج وتشغيله
 
-1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_18_3.html).
+1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_18_4.html).
 2. اضغط **Download raw file ⬇️** أعلى محتوى الملف.
 3. افتح ملف HTML بعد تنزيله في Chrome حديث. لا يحتاج تثبيت Node.js أو خادم أو اتصال بالإنترنت.
 
-يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_18_3.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
+يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_18_4.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
 
 المستودع خاص؛ يجب تسجيل الدخول بحسابك للوصول إليه. [النسخة السابقة v1.17.0](./furniture_design_studio_v1_17_0.html)، و[مرجع v1.0.13](./furniture_design_studio_v1_0_13.html) محفوظة دون تغيير.
 

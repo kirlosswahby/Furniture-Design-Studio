@@ -1,3 +1,5 @@
+import { prepareManufacturing, preflightMessage } from '../application/manufacturing-preflight.js';
+import { preflightNesting, sameCutSettings } from '../engine/cutting-preflight.js';
 import { manufacturingPieceMarks } from '../rendering/manufacturing-marks.js';
 import { hasKitchenFeatures, fittingOf } from '../domain/fittings.js';
 import { createCatalogTemplate } from '../domain/kitchen.js';
@@ -2679,35 +2681,15 @@ $('createOrder').onclick = () => {
   let a = projectsStore(),
     p = a.find((x) => x.id === $('factoryProject').value);
   if (!p) return alert('اختر مشروعاً');
+  const observedProjectStore = JSON.stringify(a);
   let ids = [...$('factoryUnits').querySelectorAll('input:checked')].map((x) => x.dataset.funit),
     units = p.units.filter((x) => ids.includes(x.code));
   if (!units.length) return alert('اختر وحدة واحدة على الأقل');
-  let rows = [],
-    accessories = [];
-  try {
-    for (let u of units) {
-      const data = catalogDocument(u.data, catalogPanel.store.read());
-      rows.push(...collectWorkspaceCuts(p, { ...u, data }));
-      const state = isFreeDocument(data) ? data.state : data.model,
-        parts = isFreeDocument(data)
-          ? calculateFreeDesign(data.state).parts
-          : calculateDesign(data).parts;
-      accessories.push(
-        ...accessoryBill(state, parts).map((a) => ({ ...a, unitCode: u.code, unitName: u.name })),
-      );
-    }
-  } catch (e) {
-    return alert('لم يتم إنشاء الأمر: ' + e.message);
-  }
-  const unbound = rows.find((p) => p.cut && !p.materialId);
-  if (unbound)
-    return alert(
-      'القطعة ' +
-        unbound.name +
-        ' غير مرتبطة بخامة مسجلة. سجّل خامة بسمك ' +
-        unbound.T +
-        ' مم واخترها من ضبط القطعة قبل إنشاء أمر التصنيع.',
-    );
+  const checked = prepareManufacturing(p, units, catalogPanel.store.read());
+  if (!checked.ok) return alert(preflightMessage(checked));
+  const rows = checked.rows,
+    accessories = checked.accessories;
+  units = checked.units;
   if (
     units.some((u) => fittingOf(u.data.state || u.data)) &&
     !confirm(
@@ -2761,6 +2743,8 @@ $('createOrder').onclick = () => {
     layouts: [],
     layoutSummary: null,
   };
+  if (JSON.stringify(projectsStore()) !== observedProjectStore)
+    return alert('تغيّرت بيانات المشروع أثناء الفحص؛ أعد إصدار الأمر من النسخة الحالية.');
   p.orders ??= [];
   p.orders.push(order);
   try {
@@ -2768,16 +2752,20 @@ $('createOrder').onclick = () => {
   } catch (e) {
     return alert('تعذر حفظ أمر التصنيع: ' + e.message);
   }
-  activeOrderId = order.id;
   renderFactorySelection();
   $('factoryOrder').value = order.id;
+  activeOrderId = order.id;
   displayOrder();
   alert(
     'تم إنشاء ' +
       order.code +
       ' بعدد ' +
       rows.length +
-      ' قطعة. عدّل إعدادات الألواح واضغط توزيع القطع.',
+      ' قطعة. عدّل إعدادات الألواح واضغط توزيع القطع.' +
+      checked.issues
+        .filter((e) => e.severity === 'warning' && e.code !== 'FITTING_ADVISORY')
+        .map((e) => '\nملاحظة ' + e.unitCode + ': ' + e.message)
+        .join(''),
   );
 };
 function activeOrder() {
@@ -3533,6 +3521,16 @@ $('factoryPrint').onclick = () => {
 $('factorySheetPrint').onclick = () => {
   let o = activeOrder();
   if (!o?.layouts?.length) return alert('وزع القطع أولاً.');
+  const checked = preflightNesting(o);
+  if (!checked.ok)
+    return alert('لا يمكن تصدير خطة القص: ' + checked.issues.map((e) => e.message).join(' | '));
+  try {
+    if (!sameCutSettings(saveOrderSettings(), o.settings))
+      return alert('إعدادات القص تغيّرت؛ أعد توزيع الألواح قبل تصدير الخطة.');
+  } catch (e) {
+    return alert(e.message);
+  }
+
   const partByCode = new Map(o.parts.map((p) => [p.code, p]));
   let html =
     `<h1>مخططات قص ${escapeHtml(o.projectName)} — ${o.code}</h1><p>هام: يجب مراجعة ترتيب القص الفعلي، والهوامش واتجاه العروق قبل التشغيل.</p>` +
