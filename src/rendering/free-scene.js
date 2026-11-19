@@ -1,3 +1,4 @@
+import { fittingMeshes } from './fittings.js';
 import {
   effectiveHardware,
   hingeCount,
@@ -44,13 +45,14 @@ export function displayScene(state, derive, view = {}) {
     mesh.push({
       ...p,
       owner: p,
+      fixed: !!p.meta?.blindFixed,
       wood: !p.legRef,
       ...(p.legRef ? { color: p.legRef.color } : {}),
       ...(pieces.length > 1 ? { geometry: unionSurface(pieces) } : {}),
     });
     const add = (kind, x, y, z, w, h, d, color = '#aeb9c4', fixed = false) =>
       mesh.push({ ...p, x, y, z, w, h, d, color, owner: p, hardware: kind, fixed, wood: false });
-    if (view.hardware === false) continue;
+    if (view.hardware === false || p.meta?.blindFixed) continue;
     if (p.meta?.sliding && p.meta.slidingIndex === 0) {
       for (const y of [p.meta.systemY, p.meta.systemY + p.meta.systemHeight - 1])
         add(
@@ -133,6 +135,7 @@ export function displayScene(state, derive, view = {}) {
       add('slide-moving', xx - 1, yy + 5, p.z, 6, 10, len, '#dbe3eb');
     }
   }
+  mesh.push(...fittingMeshes(state));
   return mesh;
 }
 
@@ -268,6 +271,7 @@ export function displayPartMesh(source, state, view = {}) {
     (isDrawer ? view.drawersOpen : view.doorsOpen);
   const door =
     !p.fixed &&
+    !p.meta?.blindFixed &&
     (p.cellId || p.templatePart) &&
     p.meta?.role === 'face' &&
     p.meta.drawer === undefined;

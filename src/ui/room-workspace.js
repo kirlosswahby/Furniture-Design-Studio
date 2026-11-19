@@ -1,3 +1,10 @@
+import { createUnitPicker } from './unit-picker.js';
+import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
+import { kitchenKind, kitchenElevation, validateBlind } from '../domain/kitchen.js';
+import { mountFittingControls } from './fitting-controls.js';
+import { withFitting } from '../domain/fittings.js';
+import { resolveFreeLayout } from '../engine/free-layout.js';
+import { collectWorkspaceCuts, validateWorkspaceDocument } from '../engine/workspace.js';
 import { applianceTypes, roomItems, roomBackupVersion } from '../domain/room-appliances.js';
 import { newRoom, validateRoom, validateProjectRooms } from '../domain/room.js';
 import {
@@ -388,6 +395,7 @@ export function mountRoomWorkspace({
         .map((e) => ({ ...e, parts: e.appliance ? e.parts : e.visual.filter((p) => !p.hardware) })),
       issues = roomIssues(r, entries);
     renderer.highlight(issues);
+    fittingPanel.sync();
     $('roomIssues').innerHTML = issues.length
       ? issues
           .map(
@@ -447,6 +455,53 @@ export function mountRoomWorkspace({
       }
     });
   }
+  const picker = createUnitPicker('roomUnitPicker', sources),
+    browse = document.createElement('button');
+  browse.id = 'roomBrowseUnits';
+  browse.className = 'primary';
+  browse.textContent = '＋ إضافة وحدة بالصور';
+  const libraryPanel = $('roomSource').closest('details');
+  libraryPanel.append(browse);
+  for (const e of [
+    $('roomSource'),
+    $('roomLibrarySearch'),
+    $('roomAdd'),
+    $('roomAddElevation').parentElement,
+  ])
+    e.hidden = true;
+  browse.onclick = () =>
+    safe(() => {
+      if (!room()) throw Error('أنشئ مساحة أولًا.');
+      picker.open((source, data) => addChosen(source, data));
+    });
+  mountKitchenControls(libraryPanel, repository);
+  const fittingPanel = mountFittingControls($('roomInstance').closest('details'), {
+    read: () => unit()?.data,
+    parts: () => renderer?.entries().find((e) => e.pose.id === selected)?.parts || [],
+    commit: (patch) =>
+      safe(() => {
+        const next = structuredClone(project),
+          u = next.units.find((u) => u.id === pose()?.unitId);
+        if (!u) throw Error('اختر وحدة خشبية.');
+        if ('fitting' in patch) {
+          if (u.data.documentType === 'free')
+            u.data.state = withFitting(u.data.state, patch.fitting);
+          else u.data = withFitting(u.data, patch.fitting);
+        }
+        if (patch.blindCorner) {
+          const m = u.data.model || u.data.state.sourceDocument?.model;
+          if (!m?.blindCorner) throw Error('اختر ركنة مرتبطة.');
+          m.blindCorner = patch.blindCorner;
+          validateBlind(m);
+        }
+        if (u.data.documentType === 'free') u.data.state = resolveFreeLayout(u.data.state);
+        u.data = validateWorkspaceDocument(u.data);
+        collectWorkspaceCuts(next, u);
+        u.revision = (u.revision || 1) + 1;
+        u.modified = new Date().toISOString();
+        commit(next);
+      }),
+  });
   $('roomHome').onclick = () => show('home');
   $('roomProject').onchange = () => enter($('roomProject').value);
   $('roomChoice').onchange = () => enter(project.id, $('roomChoice').value);
@@ -517,26 +572,37 @@ export function mountRoomWorkspace({
   $('roomSource').onchange = () => {
     $('roomAddElevation').value = $('roomSource').value.startsWith('template:wall') ? 1500 : 0;
   };
-  $('roomAdd').onclick = () =>
-    safe(() => {
+  function addChosen(source, chosenData) {
+    return safe(() => {
       if (!room()) throw Error('أنشئ مساحة أولًا.');
-      const source = sourceItems.find((s) => s.id === $('roomSource').value);
       if (!source) throw Error('اختر وحدة من المكتبة.');
-      const data = prepare(source.data()),
+      const data = prepare(chosenData || source.data()),
         next = addRoomUnit(project, roomId, data, source.name, ids()),
         r = next.rooms.find((r) => r.id === roomId),
         i = r.instances.at(-1),
         g = roomUnitGeometry(data),
         b = roomBounds(g.parts, i, g.minY),
+        elevation =
+          source.id.startsWith('template:') &&
+          source.category === 'kitchen' &&
+          kitchenKind(source.template) === 'wall'
+            ? kitchenElevation(readKitchen(repository))
+            : Number($('roomAddElevation').value),
         existing = renderer
           .entries()
-          .filter((e) => Math.abs(e.pose.y - Number($('roomAddElevation').value)) < 1);
-      i.y = Number($('roomAddElevation').value);
+          .filter(
+            (e) =>
+              e.bounds.maxY > elevation + 0.1 &&
+              e.bounds.minY < elevation + Math.max(...g.parts.map((p) => p.y + p.h)) - g.minY - 0.1,
+          );
+      i.y = elevation;
       i.x += Math.max(20, ...existing.map((e) => e.bounds.maxX + 20)) - b.minX;
       i.z += r.depth - b.maxZ;
       selected = i.id;
       commit(next);
     });
+  }
+  $('roomAdd').onclick = () => addChosen(sourceItems.find((s) => s.id === $('roomSource').value));
   $('roomInstance').onchange = () => choose($('roomInstance').value);
   $('roomPoseApply').onclick = () =>
     safe(() =>

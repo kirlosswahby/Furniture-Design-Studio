@@ -1,3 +1,4 @@
+import { hasKitchenFeatures, validateFitting } from '../domain/fittings.js';
 import { validateProjectRooms, validateRoom } from '../domain/room.js';
 import { validateAccessoryRows } from '../domain/material-catalog.js';
 import { validateWorkspaceDocument } from '../engine/workspace.js';
@@ -7,7 +8,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 11, library: 6, project: 9, free: 13 });
+export const backupVersions = Object.freeze({ unit: 12, library: 7, project: 10, free: 14 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -28,17 +29,21 @@ export function decodeUnitBackup(text, filename = 'design.json') {
   return incoming.map((item) => {
     if (!item?.data) throw Error('بيانات وحدة ناقصة.');
     validateDesignData(item.data);
+    if (hasKitchenFeatures(item.data) && data.version !== 12)
+      throw Error('التجهيز والركنة يحتاجان غلاف وحدات12.');
     return clone(item);
   });
 }
 export function decodeLibraryBackup(text) {
   const data = JSON.parse(text);
-  if (data.libraryVersion !== undefined && ![1, 2, 3, 4, 5, 6].includes(data.libraryVersion))
+  if (data.libraryVersion !== undefined && ![1, 2, 3, 4, 5, 6, 7].includes(data.libraryVersion))
     throw Error('إصدار مكتبة غير مدعوم.');
   if (!Array.isArray(data.templates) || (!data.templates.length && !data.freeDesigns?.length))
     throw Error('المكتبة فارغة أو غير صالحة.');
   const regular = data.templates.map((item) => {
     validateDesignData(item?.data);
+    if (hasKitchenFeatures(item.data) && data.libraryVersion !== 7)
+      throw Error('التجهيز والركنة يحتاجان غلاف مكتبة7.');
     return clone(item);
   });
   if (data.freeDesigns !== undefined && !Array.isArray(data.freeDesigns))
@@ -53,16 +58,24 @@ export function decodeLibraryBackup(text) {
       inLibrary: true,
     };
   });
+  if (
+    free.some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state })) &&
+    data.libraryVersion !== 7
+  )
+    throw Error('التجهيز والركنة يحتاجان غلاف مكتبة7.');
   return [...regular, ...free];
 }
 export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(data.freeDesignerVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(data.freeDesignerVersion)
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
-  return validateFreeData(data.item?.state || data.state);
+  const s = validateFreeData(data.item?.state || data.state);
+  if (hasKitchenFeatures({ documentType: 'free', state: s }) && data.freeDesignerVersion !== 14)
+    throw Error('التجهيز والركنة يحتاجان غلاف تصميم حر14.');
+  return s;
 }
 export function decodeProjectBackup(
   text,
@@ -70,7 +83,10 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.projectVersion) || !Array.isArray(data.projects))
+  if (
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.projectVersion) ||
+    !Array.isArray(data.projects)
+  )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
   const imported = [];
   for (const p of data.projects) {
@@ -85,6 +101,12 @@ export function decodeProjectBackup(
     }
     validateProjectRooms(copy);
     if (
+      (copy.units.some((u) => hasKitchenFeatures(u.data)) ||
+        copy.orders.some((o) => o.units?.some((u) => u.fitting || u.blindCorner))) &&
+      data.projectVersion < 10
+    )
+      throw Error('التجهيز والركنة يحتاجان نسخة مشاريع10.');
+    if (
       data.projectVersion < 9 &&
       (copy.rooms?.some((r) => r.version === 2) ||
         copy.orders.some((o) => o.roomSnapshot?.version === 2))
@@ -97,6 +119,7 @@ export function decodeProjectBackup(
       order.projectCode = newCode;
       if (!Array.isArray(order.parts) || !order.settings || !Array.isArray(order.units))
         throw Error('أمر تصنيع غير صالح.');
+      for (const u of order.units) validateFitting(u.fitting);
       if (order.roomSnapshot) validateRoom(order.roomSnapshot, order.units);
       const mapping = new Map();
       for (const part of order.parts) {

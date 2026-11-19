@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -42,8 +43,7 @@ try {
   await p.locator('[data-screen=home]:visible').first().click();
   await p.locator('#newBtn').click();
   await expand();
-  await p.locator('#workspaceCatalog').selectOption('studyDeskDrawBoth');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'studyDeskDrawBoth');
   await p.locator('#freePlanConfirm').click();
   let s = await read();
   const areas = freeSpaces(s),
@@ -257,8 +257,7 @@ try {
   await p.locator('[data-catalog-home]').click();
   await p.locator('#newBtn').click();
   await expand();
-  await p.locator('#workspaceCatalog').selectOption('base2');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'base2');
   await p.locator('#freePlanConfirm').click();
   await p.locator('#accessoryGroup_hinge').selectOption('ACC-0006');
   await p.locator('#accessoryGroup_bar').selectOption('ACC-0007');
@@ -278,7 +277,7 @@ try {
   await p.locator('[data-workshop-tab=drawings]').click();
   await p
     .locator('#workshopDialog')
-    .screenshot({ path: path.join(root, 'docs/workshop-v1.14.0.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/workshop-v1.18.0.jpg'), quality: 80 });
   await p.locator('#workshopClose').click();
   await p.setViewportSize({ width: 420, height: 900 });
   check(

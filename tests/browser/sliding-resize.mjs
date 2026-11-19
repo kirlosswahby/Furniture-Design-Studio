@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -35,8 +36,7 @@ try {
   await p.locator('[data-screen=home]:visible').first().click();
   await p.locator('#newBtn').click();
   await expand();
-  await p.locator('#workspaceCatalog').selectOption('studyDeskDrawBoth');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'studyDeskDrawBoth');
   await p.locator('#freePlanConfirm').click();
   let s = await read();
   const rail = s.panels.find((p) => p.templateId === 'deskRearRail');
@@ -53,8 +53,7 @@ try {
   );
   assert.deepEqual(changed.edges, rail.edges);
   count++;
-  await p.locator('#workspaceCatalog').selectOption('baseShelves2');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'baseShelves2');
   await p.locator('#freePlanConfirm').click();
   s = await read();
   const region = freeRegions(s)[0],
@@ -129,7 +128,7 @@ try {
   await p.locator('#workshopClose').click();
   await p
     .locator('#free')
-    .screenshot({ path: path.join(root, 'docs/sliding-v1.15.0.jpg'), quality: 75 });
+    .screenshot({ path: path.join(root, 'docs/sliding-v1.18.0.jpg'), quality: 75 });
   answers.push('1', 'Synthetic sliding unit');
   await p.locator('#workspaceProject').click();
   await p.locator('[data-screen=factory]:visible').first().click();

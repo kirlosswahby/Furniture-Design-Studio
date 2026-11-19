@@ -1,3 +1,10 @@
+import { createUnitPicker } from './unit-picker.js';
+import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
+import { createCatalogTemplate } from '../domain/kitchen.js';
+import { mountFittingControls } from './fitting-controls.js';
+import { withFitting } from '../domain/fittings.js';
+import { validateBlind } from '../domain/kitchen.js';
+import { calculateFreeDesign } from '../engine/free-designer.js';
 import { defaultMaterialSet } from '../domain/material-catalog.js';
 import { mountCatalogBindings } from './catalog-bindings.js';
 import {
@@ -21,6 +28,7 @@ import { escapeHtml } from '../rendering/html.js';
 /** Additional workspace controls depend on a document API, never on the legacy active model. */
 export function mountWorkspaceTools({
   element: $,
+  pickerSources,
   repository,
   read,
   preview,
@@ -59,7 +67,10 @@ export function mountWorkspaceTools({
       preview(
         resolveFreeLayout({
           ...fromCabinetDocument(
-            defaultBindCabinet(createTemplateDesign(t[1]), catalogStore.read()),
+            defaultBindCabinet(
+              createCatalogTemplate(t[1], readKitchen(repository)),
+              catalogStore.read(),
+            ),
             t[2],
           ),
           autoEdgeVersion: 1,
@@ -67,6 +78,49 @@ export function mountWorkspaceTools({
         'تحميل القالب المرتبط بمحركه الأصلي',
       );
     });
+  const loadCard = (item, data) => {
+    const n =
+      data.documentType === 'free'
+        ? structuredClone(data.state)
+        : fromCabinetDocument(defaultBindCabinet(data, catalogStore.read()), item.name);
+    preview(
+      resolveFreeLayout({ ...n, autoEdgeVersion: n.autoEdgeVersion || 1 }),
+      'فتح الوحدة المختارة',
+    );
+  };
+  if (pickerSources) {
+    const picker = createUnitPicker('designerUnitPicker', pickerSources);
+    const button = document.createElement('button');
+    button.id = 'workspaceBrowseUnits';
+    button.className = 'primary';
+    button.textContent = 'اختيار علبة بالصور';
+    $('workspaceCatalog').parentElement.before(button);
+    $('workspaceCatalog').parentElement.hidden = true;
+    $('workspaceLoadTemplate').hidden = true;
+    button.onclick = () => act(() => picker.open(loadCard));
+  }
+  mountKitchenControls(
+    $('workspaceCatalog').closest('details') || $('workspaceCatalog').parentElement.parentElement,
+    repository,
+  );
+  const fittings = mountFittingControls(
+    $('workspaceCatalog').closest('details') || $('workspaceCatalog').parentElement.parentElement,
+    {
+      read: () => ({ documentType: 'free', state: read() }),
+      parts: () => calculateFreeDesign(read()).parts,
+      commit: (patch) => {
+        let n = read();
+        if ('fitting' in patch) n = withFitting(n, patch.fitting);
+        if (patch.blindCorner) {
+          n = structuredClone(n);
+          if (!n.sourceDocument) throw Error('إعداد الركنة يخص قالب ركنة مرتبط.');
+          n.sourceDocument.model.blindCorner = patch.blindCorner;
+          validateBlind(n.sourceDocument.model);
+        }
+        preview(resolveFreeLayout(n), 'مراجعة تجهيز الوحدة أو الركنة');
+      },
+    },
+  );
   $('workspaceTemplateOptions').onclick = () => onTemplateOptions?.(read().sourceDocument);
   const fields = {
     assembly: 'bodyAssembly',
@@ -265,6 +319,7 @@ export function mountWorkspaceTools({
     });
   return {
     render() {
+      fittings.sync();
       const s = read(),
         p = s.panels.find((p) => p.id === selected()),
         m = s.sourceDocument?.model || s.bodyConfig || {};

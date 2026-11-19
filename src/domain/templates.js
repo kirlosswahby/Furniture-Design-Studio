@@ -34,6 +34,11 @@ export const templates = [
     'drawer3',
     true,
   ],
+  ['kitchen', 'blindBaseLeft', 'ركنة سفلية عمياء — مخفي يسار', 1100, 720, 560, 1, 1, 'open', true],
+  ['kitchen', 'blindBaseRight', 'ركنة سفلية عمياء — مخفي يمين', 1100, 720, 560, 1, 1, 'open', true],
+  ['kitchen', 'blindWallLeft', 'ركنة علوية عمياء — مخفي يسار', 900, 800, 350, 1, 1, 'open', false],
+  ['kitchen', 'blindWallRight', 'ركنة علوية عمياء — مخفي يمين', 900, 800, 350, 1, 1, 'open', false],
+  ['kitchen', 'hood', 'وحدة شفاط علوي — تجهيز اختياري', 600, 800, 350, 1, 0, 'door', false],
   ['storage', 'wardrobe2', 'دولاب — ضلفتين', 1000, 2200, 600, 2, 3, 'door', false],
   ['storage', 'wardrobe3', 'دولاب — 3 ضلف', 1500, 2200, 600, 3, 3, 'door', false],
   ['storage', 'bookcase', 'مكتبة أرفف مفتوحة', 900, 1800, 350, 2, 4, 'open', false],
@@ -164,4 +169,5 @@ export const defaults = {
   deskShelfPositionsRight: [],
   deskCells: null,
 };
-export const tmpl = (id) => templates.find((t) => t[1] === id) || templates[0];
+export const tmpl = (id) =>
+  templates.find((t) => t[1] === id) || templates.find((t) => t[1] === 'base2');

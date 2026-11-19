@@ -1,3 +1,6 @@
+import { hasKitchenFeatures, fittingOf } from '../domain/fittings.js';
+import { createCatalogTemplate } from '../domain/kitchen.js';
+import { readKitchen } from './kitchen-controls.js';
 import { roomBackupVersion } from '../domain/room-appliances.js';
 import { createKitchenExample } from '../application/room-example.js';
 import { mountRoomWorkspace } from './room-workspace.js';
@@ -276,7 +279,7 @@ function loadTemplate(id, clear) {
   if (clear) {
     detachDocument();
   }
-  applyDesign(createTemplateDesign(id));
+  applyDesign(createCatalogTemplate(id, readKitchen(repository)));
   hiddenIds.clear();
   openedIds.clear();
   selectedId = null;
@@ -1871,7 +1874,7 @@ function renderLibrary() {
       if (search && !t[2].toLowerCase().includes(search)) continue;
       html += libraryCard(
         t[2],
-        `${t[3]} × ${t[4]} × ${t[5]} مم${['sink', 'oven', 'corner'].includes(t[1]) ? ' · قالب مبدئي، لا يشمل فتحات الأجهزة أو هندسة الركنة' : t[1].startsWith('studyDesk') ? ' · مكتب بمساحة جلوس مفتوحة وإعدادات تصميم مستقلة' : ''}`,
+        `${createCatalogTemplate(t[1], readKitchen(repository)).model.W} × ${createCatalogTemplate(t[1], readKitchen(repository)).model.H} × ${createCatalogTemplate(t[1], readKitchen(repository)).model.D} مم${['sink', 'oven', 'corner'].includes(t[1]) ? ' · قالب مبدئي، لا يشمل فتحات الأجهزة أو هندسة الركنة' : t[1].startsWith('studyDesk') ? ' · مكتب بمساحة جلوس مفتوحة وإعدادات تصميم مستقلة' : ''}`,
         cats[t[0]],
         t[1],
         false,
@@ -1956,7 +1959,12 @@ function renderLibrary() {
             }
           } else {
             const id = b.dataset.useTemplate;
-            freeStudio.openTemplate(createTemplateDesign(id), tmpl(id)[2], null, true);
+            freeStudio.openTemplate(
+              createCatalogTemplate(id, readKitchen(repository)),
+              tmpl(id)[2],
+              null,
+              true,
+            );
           }
         }),
     );
@@ -2026,8 +2034,13 @@ $('addToLibrary').onclick = () => {
       'furniture-template-' + item.id + '.json',
       JSON.stringify(
         {
-          libraryVersion:
-            item.data.model.materialSet?.version === 2 ? 5 : item.data.model.materialSet ? 3 : 1,
+          libraryVersion: hasKitchenFeatures(item.data)
+            ? 7
+            : item.data.model.materialSet?.version === 2
+              ? 5
+              : item.data.model.materialSet
+                ? 3
+                : 1,
           templates: [item],
         },
         null,
@@ -2045,11 +2058,13 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: freeSaved().some((f) =>
-          f.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-        )
-          ? 6
-          : 5,
+        libraryVersion:
+          customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
+          freeSaved().some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state }))
+            ? 7
+            : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
+              ? 6
+              : 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2118,7 +2133,13 @@ $('jsonBtn').onclick = () =>
     'furniture-design.json',
     JSON.stringify(
       {
-        version: model.materialSet?.version === 2 ? 11 : model.materialSet ? 9 : 8,
+        version: hasKitchenFeatures(snapshot())
+          ? 12
+          : model.materialSet?.version === 2
+            ? 11
+            : model.materialSet
+              ? 9
+              : 8,
         data: snapshot(),
       },
       null,
@@ -2521,35 +2542,40 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: projectsStore().some(
-          (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
-        )
-          ? roomBackupVersion(projectsStore())
-          : projectsStore().some(
-                (p) =>
-                  p.units.some((u) =>
-                    u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-                  ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
-              )
-            ? 7
+        projectVersion:
+          roomBackupVersion(projectsStore()) === 10
+            ? 10
             : projectsStore().some(
-                  (p) =>
-                    p.units.some((u) =>
-                      isFreeDocument(u.data) ? u.data.state.materialSet : u.data.model.materialSet,
-                    ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+                  (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
                 )
-              ? 6
-              : projectsStore().some((p) =>
-                    (p.orders || []).some(
-                      (o) =>
-                        o.settings?.engineVersion === 2 ||
-                        o.layouts?.some((sh) => sh.schemaVersion === 2),
-                    ),
+              ? roomBackupVersion(projectsStore())
+              : projectsStore().some(
+                    (p) =>
+                      p.units.some((u) =>
+                        u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                      ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
                   )
-                ? 3
-                : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-                  ? 2
-                  : 1,
+                ? 7
+                : projectsStore().some(
+                      (p) =>
+                        p.units.some((u) =>
+                          isFreeDocument(u.data)
+                            ? u.data.state.materialSet
+                            : u.data.model.materialSet,
+                        ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+                    )
+                  ? 6
+                  : projectsStore().some((p) =>
+                        (p.orders || []).some(
+                          (o) =>
+                            o.settings?.engineVersion === 2 ||
+                            o.layouts?.some((sh) => sh.schemaVersion === 2),
+                        ),
+                      )
+                    ? 3
+                    : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+                      ? 2
+                      : 1,
         projects: projectsStore(),
       },
       null,
@@ -2689,6 +2715,13 @@ $('createOrder').onclick = () => {
         unbound.T +
         ' مم واخترها من ضبط القطعة قبل إنشاء أمر التصنيع.',
     );
+  if (
+    units.some((u) => fittingOf(u.data.state || u.data)) &&
+    !confirm(
+      'تجهيز الحوض أو الشفاط معروض ببيانات تركيب للمراجعة؛ لا يضيف هذا الأمر فتحات قص في الجسم أو الرخامة. هل راجعت توافق التجهيز ومواصفات فتحاته قبل إصدار قطعيات الخشب؟',
+    )
+  )
+    return;
   const scopeRoom =
     factoryRoomScope?.projectId === p.id
       ? p.rooms?.find((r) => r.id === factoryRoomScope.roomId)
@@ -2709,7 +2742,18 @@ $('createOrder').onclick = () => {
     projectCode: p.code,
     projectName: p.name,
     date: new Date().toISOString(),
-    units: units.map((x) => ({ id: x.id, code: x.code, name: x.name, revision: x.revision || 1 })),
+    units: units.map((x) => ({
+      id: x.id,
+      code: x.code,
+      name: x.name,
+      revision: x.revision || 1,
+      ...(fittingOf(x.data.state || x.data)
+        ? { fitting: clone(fittingOf(x.data.state || x.data)) }
+        : {}),
+      ...((x.data.model || x.data.state?.sourceDocument?.model)?.blindCorner
+        ? { blindCorner: clone((x.data.model || x.data.state.sourceDocument.model).blindCorner) }
+        : {}),
+    })),
     parts: rows,
     accessories,
     settings: {
@@ -3594,6 +3638,7 @@ const templateDialog = createTemplateDialog({
   getError: () => error,
 });
 const freeStudio = createFreeStudio({
+  pickerSources: catalogSources,
   element: $,
   show,
   repository,
@@ -3630,43 +3675,57 @@ roomReturnButton.onclick = () => {
   )
     roomWorkspace.returnTo(roomReturn.pid, roomReturn.rid, roomReturn.code);
 };
-const roomWorkspace = mountRoomWorkspace({
-  example: (identity) => createKitchenExample(identity, catalogPanel.store.read()),
-  element: $,
-  repository,
-  show,
-  readProjects: projectsStore,
-  writeProjects: persistProjects,
-  download,
-  sources: () => [
+function catalogSources() {
+  return [
     ...templates.map((t) => ({
       id: 'template:' + t[1],
       name: t[2],
-      data: () => createTemplateDesign(t[1]),
+      category: t[0],
+      template: t[1],
+      data: () => createCatalogTemplate(t[1], readKitchen(repository)),
     })),
     ...customLibrary().map((t) => ({
       id: 'custom:' + t.id,
       name: 'قوالبي · ' + t.name,
+      category: t.category || t.data.category,
+      template: t.data.template,
       data: () => clone(t.data),
     })),
     ...savedItems().map((t) => ({
       id: 'saved:' + t.id,
       name: 'محفوظ · ' + t.name,
+      category: t.data.category,
+      template: t.data.template,
       data: () => clone(t.data),
     })),
     ...freeSaved().map((t) => ({
       id: 'free:' + t.id,
       name: 'تصميم حر · ' + t.name,
+      category: t.category || t.state.sourceDocument?.category,
+      template: t.state.sourceDocument?.template,
       data: () => ({ documentType: 'free', state: clone(t.state) }),
     })),
     ...projectsStore().flatMap((p) =>
       p.units.map((u) => ({
         id: 'project:' + p.id + ':' + u.code,
         name: p.name + ' · ' + u.code + ' · ' + u.name,
+        category: u.data.category || u.data.state?.sourceDocument?.category,
+        template: u.data.template || u.data.state?.sourceDocument?.template,
         data: () => clone(u.data),
       })),
     ),
-  ],
+  ].map((s) => ({ ...s, data: () => catalogDocument(s.data(), catalogPanel.store.read()) }));
+}
+const roomWorkspace = mountRoomWorkspace({
+  example: (identity) =>
+    createKitchenExample(identity, catalogPanel.store.read(), readKitchen(repository)),
+  element: $,
+  repository,
+  show,
+  readProjects: projectsStore,
+  writeProjects: persistProjects,
+  download,
+  sources: catalogSources,
   prepare: (data) => catalogDocument(validateWorkspaceDocument(data), catalogPanel.store.read()),
   editUnit: (pid, code, rid) => {
     roomReturn = { pid, code, rid };

@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -29,8 +30,7 @@ try {
     await p.locator('#freePlanConfirm').click();
   };
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
-  await p.locator('#workspaceCatalog').selectOption('base1');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'base1');
   await apply();
   check(await p.locator('#bodyAssembly').isVisible(), 'body assembly immediately visible');
   await p.locator('#contextCellChoice').selectOption('SOURCE_0');
@@ -58,7 +58,7 @@ try {
     !(await p.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
     'replacement has no physical overlap',
   );
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, await p.locator('#workspaceCatalog').inputValue());
   await apply();
   s = await read();
   const side = s.panels.find((p) => p.layoutKind === 'sideL');

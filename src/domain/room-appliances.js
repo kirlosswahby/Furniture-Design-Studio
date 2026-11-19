@@ -1,3 +1,4 @@
+import { hasKitchenFeatures } from './fittings.js';
 /** Nominal layout envelopes, not vendor installation or manufacturing specifications. */
 export const applianceTypes = Object.freeze([
   { id: 'fridge', name: 'ثلاجة', W: 700, H: 1800, D: 700 },
@@ -25,7 +26,14 @@ export const roomItems = (r) => [...r.instances, ...(r.appliances || [])];
 export const roomBackupVersion = (projects) =>
   projects.some(
     (p) =>
-      p.rooms?.some((r) => r.version === 2) || p.orders?.some((o) => o.roomSnapshot?.version === 2),
+      p.units?.some((u) => hasKitchenFeatures(u.data)) ||
+      p.orders?.some((o) => o.units?.some((u) => u.fitting || u.blindCorner)),
   )
-    ? 9
-    : 8;
+    ? 10
+    : projects.some(
+          (p) =>
+            p.rooms?.some((r) => r.version === 2) ||
+            p.orders?.some((o) => o.roomSnapshot?.version === 2),
+        )
+      ? 9
+      : 8;

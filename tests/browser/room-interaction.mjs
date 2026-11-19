@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
@@ -44,8 +45,7 @@ try {
     return p.locator('#roomCanvas').evaluate((c) => c.toDataURL());
   };
   await expand();
-  await p.locator('#roomSource').selectOption('template:base2');
-  await p.locator('#roomAdd').click();
+  await chooseTemplate(p, 'base2', true);
   let s = await read();
   const baseId = s.selected,
     cuts = collectWorkspaceCuts(s.project, s.project.units[0]),
@@ -73,8 +73,7 @@ try {
     'front controls visible in enlarged scene',
   );
   await p.locator('#roomFocus').click();
-  await p.locator('#roomSource').selectOption('template:drawer3');
-  await p.locator('#roomAdd').click();
+  await chooseTemplate(p, 'drawer3', true);
   s = await read();
   const drawerId = s.selected,
     beforeDrawer = await pixels();
@@ -291,7 +290,7 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-interaction-v1.17.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-interaction-v1.18.0.jpg'), quality: 85 });
   console.log('PASS', checks, 'room interaction and appliance browser checks');
 } finally {
   await browser.close();

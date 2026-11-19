@@ -1404,3 +1404,57 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   background: #e0edff;
   border-color: #6191d3;
 }
+.unit-picker {
+  width: min(760px, 94vw);
+  max-height: 85dvh;
+  padding: 16px;
+  overflow-y: auto;
+}
+.unit-picker::backdrop {
+  background: #14233177;
+}
+.unit-picker > .row {
+  position: sticky;
+  top: -16px;
+  background: white;
+  padding: 8px 0;
+  z-index: 1;
+}
+.unit-picker h2 {
+  flex: 1;
+  font-size: 18px;
+  margin: 0;
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.picker-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  min-width: 0;
+}
+.picker-unit img {
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+}
+.picker-unit small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.picker-category {
+  min-height: 85px;
+}
+.fitting-controls input[type='checkbox'] {
+  width: auto;
+}
+.fitting-controls p {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

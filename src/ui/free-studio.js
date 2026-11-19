@@ -1,3 +1,4 @@
+import { hasKitchenFeatures } from '../domain/fittings.js';
 import { slidingDefaults } from '../engine/sliding-front.js';
 import { resizePiece } from '../engine/piece-resize.js';
 import { mountWorkshop } from './workshop.js';
@@ -69,6 +70,7 @@ export function createFreeStudio({
   repository,
   download,
   onTemplateOptions,
+  pickerSources,
   onProject,
   onSaveProject,
   catalogStore,
@@ -1126,13 +1128,15 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: state.layout?.cells?.some((c) => c.mode === 'sliding')
-              ? 13
-              : state.materialSet?.version === 2
-                ? 12
-                : state.materialSet
-                  ? 10
-                  : 9,
+            freeDesignerVersion: hasKitchenFeatures({ documentType: 'free', state })
+              ? 14
+              : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                ? 13
+                : state.materialSet?.version === 2
+                  ? 12
+                  : state.materialSet
+                    ? 10
+                    : 9,
             item,
           },
           null,
@@ -1298,6 +1302,7 @@ export function createFreeStudio({
     },
   });
   const tools = mountWorkspaceTools({
+    pickerSources,
     element: $,
     repository,
     catalogStore,

@@ -77,7 +77,9 @@ export function accessoryBill(state, parts) {
     add(p.legRef, 1, p, p.h);
   }
   for (const p of (set ? parts : []).filter(
-    (p) => p.meta?.role === 'face' || p.kind === 'face' || p.layoutKind === 'face',
+    (p) =>
+      !p.meta?.blindFixed &&
+      (p.meta?.role === 'face' || p.kind === 'face' || p.layoutKind === 'face'),
   )) {
     const h = effectiveHardware(state, p);
     if (h.handle !== 'none') {

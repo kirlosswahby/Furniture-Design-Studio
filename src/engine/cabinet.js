@@ -1,3 +1,5 @@
+import { validateBlind } from '../domain/kitchen.js';
+import { blindFronts } from './blind-corner.js';
 import { machiningForPart, jointForPart } from './machining.js';
 import { allocateDrawerHeights } from './drawer-allocation.js';
 import { woodFor, woodLabel, woodOrderFields, decorateWood } from '../domain/material-catalog.js';
@@ -239,6 +241,7 @@ export function createCalculationContext(input) {
 
   function valid() {
     const m = model;
+    validateBlind(m);
     for (let k of [
       'W',
       'H',
@@ -1369,6 +1372,11 @@ export function createCalculationContext(input) {
     try {
       valid();
       generatePanels();
+      if (model.blindCorner) {
+        parts = parts.filter((p) => p.kind !== 'face' && p.kind !== 'drawerbox');
+        for (const p of blindFronts(model))
+          addPanel(p.id, p.name, p.x, p.y, p.z, p.w, p.h, p.d, p.kind, 0, 0, p.meta);
+      }
       parts = parts.filter((p) => !deletedParts.has(p.id));
       checkPanels();
     } catch (e) {
@@ -1541,7 +1549,7 @@ export function createCalculationContext(input) {
     if (Object.values(sides).some(Boolean)) ops.push('لصق شريط الحواف حسب المخطط');
     if (p.kind === 'back') ops.push('مراجعة طريقة تثبيت الظهر');
     if (p.kind === 'drawerbox') ops.push('فحص تجميع صندوق الدرج وقاعه');
-    if (p.kind === 'face' && p.meta.drawer === undefined)
+    if (p.kind === 'face' && !p.meta.blindFixed && p.meta.drawer === undefined)
       ops.push('تحديد ثقوب المفصلات بعد اختيار الموديل');
     if (model.back === 'groove' && ['body', 'divider'].includes(p.kind))
       ops.push('مراجعة مجرى الظهر');

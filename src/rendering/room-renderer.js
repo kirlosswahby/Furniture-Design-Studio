@@ -24,7 +24,7 @@ import {
 } from './room-math.js';
 const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255),
   zero = { x: 0, y: 0, z: 0, rotation: 0 };
-export function createRoomRenderer(canvas) {
+export function createRoomRenderer(canvas, options = {}) {
   const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
   if (!gl)
     throw Error('عرض المساحة يحتاج WebGL في Chrome. فعّل تسريع الرسوم أو جرّب متصفحًا حديثًا.');
@@ -132,6 +132,21 @@ export function createRoomRenderer(canvas) {
           b = points[face[1]],
           c = points[face[2]],
           normal = norm(cross(sub(b, a), sub(c, a)));
+        if (options.edges && p.wood) {
+          const lines = batches.get('edges') || [];
+          batches.set('edges', lines);
+          for (let i = 0; i < face.length; i++)
+            for (const at of [face[i], face[(i + 1) % face.length]])
+              lines.push(
+                ...points[at].map((v, k) => v + normal[k] * 0.8),
+                ...normal,
+                0,
+                0,
+                0.35,
+                0.35,
+                0.35,
+              );
+        }
         for (let i = 1; i < face.length - 1; i++)
           for (const at of [face[0], face[i], face[i + 1]]) {
             const q = points[at],
@@ -150,22 +165,23 @@ export function createRoomRenderer(canvas) {
       }
       return { points, faces: mesh.faces };
     };
-    emit(
-      {
-        x: 0,
-        y: -40,
-        z: 0,
-        w: r.width,
-        h: 40,
-        d: r.depth,
-        role: 'horizontal',
-        meta: { role: 'bottom' },
-      },
-      zero,
-      0,
-      r.floorFinish,
-      [1, 1, 1],
-    );
+    if (options.floor !== false)
+      emit(
+        {
+          x: 0,
+          y: -40,
+          z: 0,
+          w: r.width,
+          h: 40,
+          d: r.depth,
+          role: 'horizontal',
+          meta: { role: 'bottom' },
+        },
+        zero,
+        0,
+        r.floorFinish,
+        [1, 1, 1],
+      );
     for (const wall of ['north', 'south', 'west', 'east'])
       if (!hidden.has(wall))
         for (const p of wallBoxes(r, wall))
@@ -294,7 +310,7 @@ export function createRoomRenderer(canvas) {
       canvas.height = height;
     }
     gl.viewport(0, 0, width, height);
-    gl.clearColor(0.91, 0.93, 0.95, 1);
+    gl.clearColor(...(options.background || [0.91, 0.93, 0.95]), 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(program);
     target = [
@@ -325,8 +341,8 @@ export function createRoomRenderer(canvas) {
         gl.vertexAttribPointer(attrs[i], size, gl.FLOAT, false, 44, offset);
         offset += size * 4;
       }
-      gl.uniform1f(textured, ['plain', 'outline', 'collision'].includes(g.key) ? 0 : 1);
-      if (!['plain', 'outline', 'collision'].includes(g.key))
+      gl.uniform1f(textured, ['plain', 'outline', 'collision', 'edges'].includes(g.key) ? 0 : 1);
+      if (!['plain', 'outline', 'collision', 'edges'].includes(g.key))
         gl.bindTexture(gl.TEXTURE_2D, texture(g.key));
       if (g.key === 'outline') gl.disable(gl.DEPTH_TEST);
       if (g.key === 'collision') {
@@ -334,7 +350,7 @@ export function createRoomRenderer(canvas) {
         gl.enable(gl.POLYGON_OFFSET_FILL);
         gl.polygonOffset(-2, -2);
       }
-      gl.drawArrays(g.key === 'outline' ? gl.LINES : gl.TRIANGLES, 0, g.count);
+      gl.drawArrays(['outline', 'edges'].includes(g.key) ? gl.LINES : gl.TRIANGLES, 0, g.count);
       gl.enable(gl.DEPTH_TEST);
       if (g.key === 'collision') {
         gl.enable(gl.CULL_FACE);
@@ -477,6 +493,7 @@ export function createRoomRenderer(canvas) {
       triangles,
       units: entries.length,
       collisionSurfaces: collisionSurfaces.length,
+      fixtures: entries.reduce((n, e) => n + e.visual.filter((p) => p.fixture).length, 0),
     }),
     dispose: () => {
       if (frame !== null) cancelAnimationFrame(frame);

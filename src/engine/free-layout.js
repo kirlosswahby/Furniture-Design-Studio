@@ -1192,6 +1192,7 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
     B: m.B,
     E: m.E,
     sourceDocument: clone(document),
+    ...(m.fitting ? { fitting: clone(m.fitting) } : {}),
     ...(m.materialSet ? { materialSet: clone(m.materialSet) } : {}),
     ...(m.accessorySet ? { accessorySet: clone(m.accessorySet) } : {}),
     ...(m.appearance ? { appearance: clone(m.appearance) } : {}),

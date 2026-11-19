@@ -25,6 +25,13 @@ export function createTemplateDesign(id) {
     shelves: t[7],
     openTop: t[9],
   };
+  if (id.startsWith('blind'))
+    model.blindCorner = {
+      version: 1,
+      side: id.endsWith('Right') ? 'right' : 'left',
+      hidden: id.startsWith('blindWall') ? 350 : 550,
+      filler: 50,
+    };
   if (isStudyDesk()) {
     model.hasBack = 'no';
     model.hasBottom = false;

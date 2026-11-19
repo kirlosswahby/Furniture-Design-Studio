@@ -1,3 +1,4 @@
+import { validateFitting } from '../domain/fittings.js';
 import { machiningForPart, jointForPart } from './machining.js';
 import { accessoryBill } from './accessories.js';
 import {
@@ -19,6 +20,7 @@ export function freeRound(v) {
   return Math.round(v * 100) / 100;
 }
 export function validateFreeData(state) {
+  validateFitting(state?.fitting);
   if (
     !state ||
     !Array.isArray(state.panels) ||

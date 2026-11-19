@@ -8,7 +8,7 @@ export function machiningForPart(state, p, dimensions) {
   const ops = structuredClone(manual),
     [L, W, T] = dimensions,
     set = state.accessorySet || state.model?.accessorySet,
-    face = p.meta?.role === 'face';
+    face = p.meta?.role === 'face' && !p.meta?.blindFixed;
   if (face && p.meta.drawer !== undefined && set?.slide?.mounting) {
     const model = state.sourceDocument?.model || state.model || state,
       side = p.id.match(/deskPed([LR])/),

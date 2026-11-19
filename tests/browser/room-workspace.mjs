@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import { pathToFileURL } from 'node:url';
 import { decodeProjectBackup } from '../../src/storage/backups.js';
 import { roomUnitGeometry, roomBounds } from '../../src/engine/room-geometry.js';
@@ -50,8 +51,7 @@ try {
     !(await p.locator('#roomError').isVisible()),
     'no render error: ' + (await p.locator('#roomError').textContent()),
   );
-  await p.locator('#roomSource').selectOption('template:base2');
-  await p.locator('#roomAdd').click();
+  await chooseTemplate(p, 'base2', true);
   s = await read();
   check(s.project.rooms[0].instances.length === 1, 'library copy placed');
   check(!(await p.locator('#roomError').isVisible()), 'valid furniture scene');
@@ -278,7 +278,7 @@ try {
   await p.waitForTimeout(400);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.17.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.18.0.jpg'), quality: 85 });
   check((await read()).stats.triangles > 100, 'real meshes drawn');
   await p.locator('#roomInstance').selectOption((await read()).project.rooms[0].instances[0].id);
   await p.locator('#roomX').fill('450');
@@ -315,7 +315,7 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.17.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.18.0.jpg'), quality: 85 });
   check(errors.length === 0, 'no JS errors: ' + errors.join(';'));
   await ctx.close();
   const offline = await browser.newContext({ viewport: { width: 1200, height: 950 } });
@@ -331,7 +331,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_17_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_18_0.html')).href,
     );
   } catch (e) {
     if (
@@ -346,8 +346,7 @@ try {
     await prod.locator('#roomsBtn').click();
     await prod.locator('#roomNewProject').click();
     await prod.locator('#roomNew').click();
-    await prod.locator('#roomSource').selectOption('template:base2');
-    await prod.locator('#roomAdd').click();
+    await chooseTemplate(prod, 'base2', true);
     await prod.waitForTimeout(150);
     check(
       (await prod.locator('[data-room-unit]').count()) === 1 &&

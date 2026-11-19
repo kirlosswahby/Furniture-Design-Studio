@@ -39,3 +39,15 @@ export async function launchBrowser() {
     args: ['--no-sandbox'],
   });
 }
+/** Exercise the public illustrated chooser, including its immediate selection/close behavior. */
+export async function chooseTemplate(page, id, room = false) {
+  const value = room ? 'template:' + id : id;
+  const select = room ? '#roomSource' : '#workspaceCatalog';
+  const name = await page
+    .locator(select + ' option')
+    .evaluateAll((options, value) => options.find((o) => o.value === value)?.textContent, value);
+  await page.locator(room ? '#roomBrowseUnits' : '#workspaceBrowseUnits').click();
+  const dialog = page.locator(room ? '#roomUnitPicker' : '#designerUnitPicker');
+  await dialog.locator('[data-search]').fill(name || id);
+  await dialog.locator('[data-picker-id="template:' + id + '"]').click();
+}

@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -112,8 +113,7 @@ try {
   await p
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-  await p.locator('#workspaceCatalog').selectOption('drawer3');
-  await p.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(p, 'drawer3');
   await p.locator('#freePlanConfirm').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState),
     before = await read(),
@@ -190,8 +190,8 @@ try {
   validateSheetPlan(order.layouts, order.parts, order.settings);
   count++;
   check(
-    order.parts.length === 24 &&
-      new Set(order.layouts.flatMap((s) => s.placements.map((p) => p.code))).size === 24,
+    order.parts.length === 26 &&
+      new Set(order.layouts.flatMap((s) => s.placements.map((p) => p.code))).size === 26,
     'every required piece appears once',
   );
   check(

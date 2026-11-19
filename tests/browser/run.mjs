@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -93,8 +94,8 @@ try {
         side: document.getElementById('side2d').innerHTML,
       };
     }, id);
-    const current = await p.evaluate((id) => {
-      __fdsTest.loadTemplate(id, true);
+    const current = await p.evaluate((input) => {
+      __fdsTest.restore(input);
       __fdsTest.show('editor');
       __fdsTest.rebuild();
       return {
@@ -102,7 +103,7 @@ try {
         front: document.getElementById('front2d').innerHTML,
         side: document.getElementById('side2d').innerHTML,
       };
-    }, id);
+    }, fixture(id));
     assert.deepEqual(current, legacy, 'rendering parity ' + id);
     check('Canvas and SVG parity / ' + id, true);
   }
@@ -264,22 +265,21 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_17_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_18_0.html');
   await release
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   check('no production diagnostics', await release.evaluate(() => !('__fdsTest' in globalThis)));
   await production.setOffline(true);
   await release.locator('#newBtn').click();
-  await release.locator('#workspaceCatalog').selectOption('base2');
-  await release.locator('#workspaceLoadTemplate').click();
+  await chooseTemplate(release, 'base2');
   await release.locator('#freePlanConfirm').click();
   await release.locator('#freeW').fill('800');
   await release.locator('#freeW').dispatchEvent('change');
   await release.locator('#freePlanConfirm').click();
   check(
     'offline unified recalculation',
-    (await release.locator('#freeMetricParts').textContent()) === '9' &&
+    (await release.locator('#freeMetricParts').textContent()) === '11' &&
       !(await release.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
   );
   check('single document only, no external asset requests', requests.length === 1);
@@ -288,17 +288,17 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_17_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_18_0.html', import.meta.url).href,
     );
     await local
       .locator('#free details[data-section]')
       .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
     await local.locator('#newBtn').click();
-    await local.locator('#workspaceLoadTemplate').click();
+    await chooseTemplate(local, 'base2');
     await local.locator('#freePlanConfirm').click();
     check(
       'direct file:// unified launch',
-      (await local.locator('#freeMetricParts').textContent()) === '9',
+      (await local.locator('#freeMetricParts').textContent()) === '11',
     );
     diagnostics.push('file:// passed');
   } catch (e) {

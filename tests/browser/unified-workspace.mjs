@@ -1,3 +1,4 @@
+import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -35,8 +36,7 @@ try {
     await p.locator('#freePlanConfirm').click();
   };
   const template = async (id) => {
-    await p.locator('#workspaceCatalog').selectOption(id);
-    await p.locator('#workspaceLoadTemplate').click();
+    await chooseTemplate(p, id);
     await confirm();
   };
   const download = async (selector) => {
@@ -51,7 +51,7 @@ try {
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#newBtn').click();
   check(await p.locator('#free').isVisible(), 'new design uses unified workspace');
-  check((await p.locator('#workspaceCatalog option').count()) === 58, 'all 58 templates available');
+  check((await p.locator('#workspaceCatalog option').count()) === 63, 'all 63 templates available');
   await template('drawer3');
   check((await read()).sourceDocument.template === 'drawer3', 'template keeps original source');
   check(
