@@ -1,0 +1,1089 @@
+{
+  "version": "1.18.3",
+  "testedCommit": "93f085fc595ededa48f2f1999158d473cc9f41c1",
+  "run": {
+    "id": 44587415823,
+    "head_sha": "93f085fc595ededa48f2f1999158d473cc9f41c1",
+    "conclusion": "success",
+    "html_url": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/44587415823",
+    "run_started_at": "2026-11-19T18:24:14Z",
+    "updated_at": "2026-11-19T18:29:04Z"
+  },
+  "runtimeScope": "Chromium headless on GitHub Actions Windows Server 2022 and Ubuntu 24.04; actual file:// launch with offline browser contexts; not a physical workshop trial or all desktop/hardware combinations.",
+  "html": {
+    "path": "furniture_design_studio_v1_18_3.html",
+    "gitBlob": "4fbd580c2778707106b06bec793266e3f214fe39",
+    "sha256": "bfa77ced87075d6f6b35f69fcd165df3df039e9c96f119b7c48b6e4c004ea256"
+  },
+  "results": [
+    {
+      "os": "ubuntu-24.04",
+      "jobId": 135784010549,
+      "jobUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/44587415823/job/135784010549",
+      "status": "success",
+      "node": {
+        "tests": 794,
+        "passed": 794,
+        "failed": 0
+      },
+      "browser": {
+        "checks": 883,
+        "jsonRoundTripChecks": 151,
+        "failed": 0,
+        "suites": [
+          {
+            "count": 128,
+            "description": "browser checks"
+          },
+          {
+            "count": 39,
+            "description": "Free Studio browser checks"
+          },
+          {
+            "count": 28,
+            "description": "free cell browser checks"
+          },
+          {
+            "count": 28,
+            "description": "group and unified save browser checks"
+          },
+          {
+            "count": 18,
+            "description": "hardware, clearance and toolbar browser checks"
+          },
+          {
+            "count": 18,
+            "description": "nested design and thumbnail browser checks"
+          },
+          {
+            "count": 50,
+            "description": "unified workspace, project revision, manufacturing and persistence browser checks"
+          },
+          {
+            "count": 14,
+            "description": "contextual cell and edge browser checks"
+          },
+          {
+            "count": 20,
+            "description": "folding, depth, redistribution and front split browser checks"
+          },
+          {
+            "count": 23,
+            "description": "draft, batch, category, fixed piece and focus view browser checks"
+          },
+          {
+            "count": 15,
+            "description": "nesting browser checks"
+          },
+          {
+            "count": 25,
+            "description": "appearance browser checks"
+          },
+          {
+            "count": 31,
+            "description": "catalog integration browser checks"
+          },
+          {
+            "count": 20,
+            "description": "plinth material, migration and manufacturing browser checks"
+          },
+          {
+            "count": 36,
+            "description": "desk, drawer planner, workshop, hardware and machining browser checks"
+          },
+          {
+            "count": 19,
+            "description": "sliding and anchored resize browser checks"
+          },
+          {
+            "count": 49,
+            "description": "room workspace browser checks"
+          },
+          {
+            "count": 48,
+            "description": "room interaction and appliance browser checks"
+          },
+          {
+            "count": 37,
+            "description": "kitchen catalog defaults, blind corner and fitting browser checks"
+          },
+          {
+            "count": 19,
+            "description": "room magnet and clipboard browser checks"
+          },
+          {
+            "count": 67,
+            "description": "full system public engineering workflow checks"
+          },
+          {
+            "count": 151,
+            "description": "JSON producer and full round-trip browser checks"
+          }
+        ]
+      },
+      "offlineFileGates": [
+        {
+          "gate": "file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "nesting file:// Worker passed",
+          "pass": true
+        },
+        {
+          "gate": "materials file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "room file:// WebGL passed",
+          "pass": true
+        },
+        {
+          "gate": "room devices file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "kitchen file:// picker and fitting passed",
+          "pass": true
+        },
+        {
+          "gate": "JSON round-trip file:// all five cases passed",
+          "pass": true
+        }
+      ],
+      "evidenceLines": [
+        "2026-11-19T18:24:59.9613018Z # tests 794",
+        "2026-11-19T18:24:59.9614006Z # pass 794",
+        "2026-11-19T18:24:59.9614485Z # fail 0",
+        "2026-11-19T18:25:13.0720188Z CHECK direct file:// unified launch",
+        "2026-11-19T18:25:13.0829348Z file:// passed",
+        "2026-11-19T18:26:20.5515924Z nesting file:// Worker passed",
+        "2026-11-19T18:26:30.1047455Z materials file:// passed",
+        "2026-11-19T18:27:10.9927583Z room file:// WebGL passed",
+        "2026-11-19T18:27:12.0640986Z room devices file:// passed",
+        "2026-11-19T18:27:30.9719798Z kitchen file:// picker and fitting passed",
+        "2026-11-19T18:28:09.1360322Z JSON round-trip file:// all five cases passed"
+      ],
+      "independent": {
+        "nesting": {
+          "cases": 39,
+          "passed": 39,
+          "results": [
+            {
+              "name": "مطبخ 8 وحدات",
+              "pass": true,
+              "pieces": 108,
+              "sheets": 12,
+              "ms": 104
+            },
+            {
+              "name": "قطع متكررة",
+              "pass": true,
+              "pieces": 72,
+              "sheets": 4,
+              "ms": 107
+            },
+            {
+              "name": "طويلة وضيقة",
+              "pass": true,
+              "pieces": 35,
+              "sheets": 4,
+              "ms": 108
+            },
+            {
+              "name": "عروق مقيدة",
+              "pass": true,
+              "pieces": 28,
+              "sheets": 4,
+              "ms": 100
+            },
+            {
+              "name": "سماكات وخامات",
+              "pass": true,
+              "pieces": 36,
+              "sheets": 5,
+              "ms": 106
+            },
+            {
+              "name": "حدود اللوح وسلاح3",
+              "pass": true,
+              "pieces": 3,
+              "sheets": 2,
+              "ms": 13
+            },
+            {
+              "name": "عشوائي بذرة 47",
+              "pass": true,
+              "pieces": 35,
+              "sheets": 4,
+              "ms": 100
+            },
+            {
+              "name": "حالة خفض عدد الألواح — بذرة 18 مختارة",
+              "pass": true,
+              "pieces": 22,
+              "sheets": 4,
+              "ms": 38
+            },
+            {
+              "name": "random-1",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 99
+            },
+            {
+              "name": "random-2",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 104
+            },
+            {
+              "name": "random-3",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 29
+            },
+            {
+              "name": "random-4",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 40
+            },
+            {
+              "name": "random-5",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 50
+            },
+            {
+              "name": "random-6",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 32
+            },
+            {
+              "name": "random-7",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 23
+            },
+            {
+              "name": "random-8",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 32
+            },
+            {
+              "name": "random-9",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 23
+            },
+            {
+              "name": "random-10",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 31
+            },
+            {
+              "name": "random-11",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 23
+            },
+            {
+              "name": "random-12",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 40
+            },
+            {
+              "name": "random-13",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 63
+            },
+            {
+              "name": "random-14",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 74
+            },
+            {
+              "name": "random-15",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 48
+            },
+            {
+              "name": "random-16",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 30
+            },
+            {
+              "name": "random-17",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 22
+            },
+            {
+              "name": "random-18",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 33
+            },
+            {
+              "name": "random-19",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 23
+            },
+            {
+              "name": "random-20",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 4,
+              "ms": 31
+            },
+            {
+              "name": "random-21",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 23
+            },
+            {
+              "name": "random-22",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 30
+            },
+            {
+              "name": "random-23",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 23
+            },
+            {
+              "name": "random-24",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 30
+            },
+            {
+              "name": "random-25",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 30
+            },
+            {
+              "name": "random-26",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 29
+            },
+            {
+              "name": "random-27",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 22
+            },
+            {
+              "name": "random-28",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 30
+            },
+            {
+              "name": "random-29",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 22
+            },
+            {
+              "name": "random-30",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 40
+            },
+            {
+              "name": "exact-boundaries-3mm",
+              "pass": true,
+              "pieces": 2,
+              "sheets": 1,
+              "ms": 2
+            }
+          ]
+        },
+        "parametric": {
+          "tested": 567,
+          "accepted": 567,
+          "rejected": [],
+          "failures": [],
+          "cells": [
+            {
+              "back": "overlay",
+              "mode": "open",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "open",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "door",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "door",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "drawer",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "drawer",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "sliding",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "sliding",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "open",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "open",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "door",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "door",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "drawer",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "drawer",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "sliding",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "sliding",
+              "mount": "full-overlay",
+              "pass": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "os": "windows-2022",
+      "jobId": 135784011424,
+      "jobUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/44587415823/job/135784011424",
+      "status": "success",
+      "node": {
+        "tests": 794,
+        "passed": 794,
+        "failed": 0
+      },
+      "browser": {
+        "checks": 883,
+        "jsonRoundTripChecks": 151,
+        "failed": 0,
+        "suites": [
+          {
+            "count": 128,
+            "description": "browser checks"
+          },
+          {
+            "count": 39,
+            "description": "Free Studio browser checks"
+          },
+          {
+            "count": 28,
+            "description": "free cell browser checks"
+          },
+          {
+            "count": 28,
+            "description": "group and unified save browser checks"
+          },
+          {
+            "count": 18,
+            "description": "hardware, clearance and toolbar browser checks"
+          },
+          {
+            "count": 18,
+            "description": "nested design and thumbnail browser checks"
+          },
+          {
+            "count": 50,
+            "description": "unified workspace, project revision, manufacturing and persistence browser checks"
+          },
+          {
+            "count": 14,
+            "description": "contextual cell and edge browser checks"
+          },
+          {
+            "count": 20,
+            "description": "folding, depth, redistribution and front split browser checks"
+          },
+          {
+            "count": 23,
+            "description": "draft, batch, category, fixed piece and focus view browser checks"
+          },
+          {
+            "count": 15,
+            "description": "nesting browser checks"
+          },
+          {
+            "count": 25,
+            "description": "appearance browser checks"
+          },
+          {
+            "count": 31,
+            "description": "catalog integration browser checks"
+          },
+          {
+            "count": 20,
+            "description": "plinth material, migration and manufacturing browser checks"
+          },
+          {
+            "count": 36,
+            "description": "desk, drawer planner, workshop, hardware and machining browser checks"
+          },
+          {
+            "count": 19,
+            "description": "sliding and anchored resize browser checks"
+          },
+          {
+            "count": 49,
+            "description": "room workspace browser checks"
+          },
+          {
+            "count": 48,
+            "description": "room interaction and appliance browser checks"
+          },
+          {
+            "count": 37,
+            "description": "kitchen catalog defaults, blind corner and fitting browser checks"
+          },
+          {
+            "count": 19,
+            "description": "room magnet and clipboard browser checks"
+          },
+          {
+            "count": 67,
+            "description": "full system public engineering workflow checks"
+          },
+          {
+            "count": 151,
+            "description": "JSON producer and full round-trip browser checks"
+          }
+        ]
+      },
+      "offlineFileGates": [
+        {
+          "gate": "file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "nesting file:// Worker passed",
+          "pass": true
+        },
+        {
+          "gate": "materials file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "room file:// WebGL passed",
+          "pass": true
+        },
+        {
+          "gate": "room devices file:// passed",
+          "pass": true
+        },
+        {
+          "gate": "kitchen file:// picker and fitting passed",
+          "pass": true
+        },
+        {
+          "gate": "JSON round-trip file:// all five cases passed",
+          "pass": true
+        }
+      ],
+      "evidenceLines": [
+        "2026-11-19T18:25:24.8879666Z # tests 794",
+        "2026-11-19T18:25:24.8880336Z # pass 794",
+        "2026-11-19T18:25:24.8880681Z # fail 0",
+        "2026-11-19T18:25:39.3665046Z CHECK direct file:// unified launch",
+        "2026-11-19T18:25:39.3738593Z file:// passed",
+        "2026-11-19T18:26:48.5445514Z nesting file:// Worker passed",
+        "2026-11-19T18:26:58.7519478Z materials file:// passed",
+        "2026-11-19T18:27:42.3692533Z room file:// WebGL passed",
+        "2026-11-19T18:27:43.4977066Z room devices file:// passed",
+        "2026-11-19T18:28:06.2453957Z kitchen file:// picker and fitting passed",
+        "2026-11-19T18:28:48.8189082Z JSON round-trip file:// all five cases passed"
+      ],
+      "independent": {
+        "nesting": {
+          "cases": 39,
+          "passed": 39,
+          "results": [
+            {
+              "name": "مطبخ 8 وحدات",
+              "pass": true,
+              "pieces": 108,
+              "sheets": 12,
+              "ms": 115
+            },
+            {
+              "name": "قطع متكررة",
+              "pass": true,
+              "pieces": 72,
+              "sheets": 4,
+              "ms": 107
+            },
+            {
+              "name": "طويلة وضيقة",
+              "pass": true,
+              "pieces": 35,
+              "sheets": 4,
+              "ms": 100
+            },
+            {
+              "name": "عروق مقيدة",
+              "pass": true,
+              "pieces": 28,
+              "sheets": 4,
+              "ms": 103
+            },
+            {
+              "name": "سماكات وخامات",
+              "pass": true,
+              "pieces": 36,
+              "sheets": 5,
+              "ms": 101
+            },
+            {
+              "name": "حدود اللوح وسلاح3",
+              "pass": true,
+              "pieces": 3,
+              "sheets": 2,
+              "ms": 10
+            },
+            {
+              "name": "عشوائي بذرة 47",
+              "pass": true,
+              "pieces": 35,
+              "sheets": 4,
+              "ms": 131
+            },
+            {
+              "name": "حالة خفض عدد الألواح — بذرة 18 مختارة",
+              "pass": true,
+              "pieces": 22,
+              "sheets": 4,
+              "ms": 78
+            },
+            {
+              "name": "random-1",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 100
+            },
+            {
+              "name": "random-2",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 102
+            },
+            {
+              "name": "random-3",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 62
+            },
+            {
+              "name": "random-4",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 64
+            },
+            {
+              "name": "random-5",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 37
+            },
+            {
+              "name": "random-6",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 36
+            },
+            {
+              "name": "random-7",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 26
+            },
+            {
+              "name": "random-8",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 34
+            },
+            {
+              "name": "random-9",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 27
+            },
+            {
+              "name": "random-10",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 33
+            },
+            {
+              "name": "random-11",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 25
+            },
+            {
+              "name": "random-12",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 73
+            },
+            {
+              "name": "random-13",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 31
+            },
+            {
+              "name": "random-14",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 60
+            },
+            {
+              "name": "random-15",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 88
+            },
+            {
+              "name": "random-16",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 32
+            },
+            {
+              "name": "random-17",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 24
+            },
+            {
+              "name": "random-18",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 34
+            },
+            {
+              "name": "random-19",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 24
+            },
+            {
+              "name": "random-20",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 4,
+              "ms": 33
+            },
+            {
+              "name": "random-21",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 24
+            },
+            {
+              "name": "random-22",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 37
+            },
+            {
+              "name": "random-23",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 25
+            },
+            {
+              "name": "random-24",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 32
+            },
+            {
+              "name": "random-25",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 25
+            },
+            {
+              "name": "random-26",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 2,
+              "ms": 31
+            },
+            {
+              "name": "random-27",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 25
+            },
+            {
+              "name": "random-28",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 33
+            },
+            {
+              "name": "random-29",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 25
+            },
+            {
+              "name": "random-30",
+              "pass": true,
+              "pieces": 25,
+              "sheets": 3,
+              "ms": 35
+            },
+            {
+              "name": "exact-boundaries-3mm",
+              "pass": true,
+              "pieces": 2,
+              "sheets": 1,
+              "ms": 2
+            }
+          ]
+        },
+        "parametric": {
+          "tested": 567,
+          "accepted": 567,
+          "rejected": [],
+          "failures": [],
+          "cells": [
+            {
+              "back": "overlay",
+              "mode": "open",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "open",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "door",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "door",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "drawer",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "drawer",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "sliding",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "overlay",
+              "mode": "sliding",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "open",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "open",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "door",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "door",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "drawer",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "drawer",
+              "mount": "full-overlay",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "sliding",
+              "mount": "inset",
+              "pass": true
+            },
+            {
+              "back": "groove",
+              "mode": "sliding",
+              "mount": "full-overlay",
+              "pass": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+
