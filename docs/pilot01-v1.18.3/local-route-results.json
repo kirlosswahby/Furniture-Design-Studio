@@ -1,0 +1,90 @@
+{
+  "checks": 93,
+  "findings": [
+    {
+      "route": "production units",
+      "case": "plain",
+      "version": 8,
+      "items": 1,
+      "roundTrip": "PASS",
+      "identity": "export preserves IDs; UI reimport intentionally generates new local collection IDs"
+    },
+    {
+      "route": "production units",
+      "case": "modern",
+      "version": 11,
+      "items": 1,
+      "roundTrip": "PASS",
+      "identity": "export preserves IDs; UI reimport intentionally generates new local collection IDs"
+    },
+    {
+      "route": "production units",
+      "case": "blind",
+      "version": 12,
+      "items": 1,
+      "roundTrip": "PASS",
+      "identity": "export preserves IDs; UI reimport intentionally generates new local collection IDs"
+    },
+    {
+      "route": "production units",
+      "case": "fitting",
+      "version": 12,
+      "items": 1,
+      "roundTrip": "PASS",
+      "identity": "export preserves IDs; UI reimport intentionally generates new local collection IDs"
+    },
+    {
+      "route": "production units",
+      "case": "mixed",
+      "version": 12,
+      "items": 4,
+      "roundTrip": "PASS",
+      "identity": "export preserves IDs; UI reimport intentionally generates new local collection IDs"
+    },
+    {
+      "route": "retained native editor automatic/single save",
+      "case": "plain",
+      "version": 8,
+      "roundTrip": "PASS",
+      "setup": "test diagnostics load native editor; public export/save buttons execute"
+    },
+    {
+      "route": "retained native editor automatic/single save",
+      "case": "modern",
+      "version": 11,
+      "roundTrip": "PASS",
+      "setup": "test diagnostics load native editor; public export/save buttons execute"
+    },
+    {
+      "route": "retained native editor automatic/single save",
+      "case": "blind",
+      "version": 12,
+      "roundTrip": "PASS",
+      "setup": "test diagnostics load native editor; public export/save buttons execute"
+    },
+    {
+      "route": "retained native editor automatic/single save",
+      "case": "fitting",
+      "version": 12,
+      "roundTrip": "PASS",
+      "setup": "test diagnostics load native editor; public export/save buttons execute"
+    },
+    {
+      "route": "library aggregate",
+      "version": 7,
+      "roundTrip": "PASS"
+    },
+    {
+      "route": "free designer save/reimport",
+      "version": 14,
+      "roundTrip": "PASS"
+    },
+    {
+      "route": "projects and room project export",
+      "version": 10,
+      "roundTrip": "PASS",
+      "identity": "project/order IDs and project/part-code prefixes reindexed; unit/part IDs and captured dimensions retained"
+    }
+  ],
+  "directFile": "LOCAL_POLICY_BLOCKED_NOT_COUNTED"
+}

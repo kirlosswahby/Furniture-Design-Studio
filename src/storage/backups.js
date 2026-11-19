@@ -13,6 +13,13 @@ function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
 }
+/** Select only the envelope version; retain every stored item and design field verbatim. */
+export function unitBackupVersion(items) {
+  if (items.some((x) => hasKitchenFeatures(x.data))) return 12;
+  if (items.some((x) => x.data.model.materialSet?.version === 2)) return 11;
+  if (items.some((x) => x.data.model.materialSet)) return 9;
+  return 8;
+}
 export function decodeUnitBackup(text, filename = 'design.json') {
   const data = JSON.parse(text);
   if (

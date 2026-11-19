@@ -1,4 +1,6 @@
-# Furniture Design Studio — v1.18.2
+# Furniture Design Studio — v1.18.3
+
+**v1.18.3:** إصلاح أغلفة النسخ الاحتياطي للوحدات، مع اختباراتRound-trip كاملة. [التقرير](docs/PILOT01_V1_18_3_REPORT_AR.md) · [تصميمPreflight المقترح فقط](docs/MANUFACTURING_PREFLIGHT_DESIGN_AR.md) · [حالة عينات الورشة](pilot/v1.18.3/STATUS_AR.md).
 
 **v1.18.2 — نتائج التدقيق والإصلاحات:** [التقرير العربي الشامل](docs/FULL_SYSTEM_AUDIT_v1_18_1_AR.md) · [تغييرات الإصدار](RELEASE_NOTES_v1_18_2.md).
 
@@ -8,11 +10,11 @@
 
 ## تنزيل البرنامج وتشغيله
 
-1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_18_2.html).
+1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_18_3.html).
 2. اضغط **Download raw file ⬇️** أعلى محتوى الملف.
 3. افتح ملف HTML بعد تنزيله في Chrome حديث. لا يحتاج تثبيت Node.js أو خادم أو اتصال بالإنترنت.
 
-يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_18_2.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
+يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_18_3.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
 
 المستودع خاص؛ يجب تسجيل الدخول بحسابك للوصول إليه. [النسخة السابقة v1.17.0](./furniture_design_studio_v1_17_0.html)، و[مرجع v1.0.13](./furniture_design_studio_v1_0_13.html) محفوظة دون تغيير.
 
@@ -96,4 +98,4 @@ npm run format:check
 
 تفاصيل تحديث تحريك المساحة: [v1.18.1](RELEASE_NOTES_v1_18_1.md).
 
-[Manufacturing Pilot Readiness — نتائج البوابات وخطة العينات](pilot/v1.18.2/READINESS_AR.md): حزمة مراجعة مستقلة غير معتمدة للورشة، تتضمن مانع النسخ الاحتياطي PILOT-01 وتصحيحًا مقترحًا غير مطبق؛ مصدر البرنامج ومعادلاته لم يتغيرا.
+[Manufacturing Pilot Readiness — نتائج البوابات وخطة العينات](pilot/v1.18.2/READINESS_AR.md): مرجع مرحلةv1.18.2 التاريخية قبل إصلاح الغلاف. [حالةالإصلاح والعينات الحالية](pilot/v1.18.3/STATUS_AR.md)؛ عينات الورشة تظل غير مطلقة.

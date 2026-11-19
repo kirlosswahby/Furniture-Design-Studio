@@ -28,6 +28,7 @@ import { createTemplateDesign } from '../application/templates.js';
 import { projectSerial, unitSerial, orderSerial } from '../application/codes.js';
 import {
   decodeUnitBackup,
+  unitBackupVersion,
   decodeLibraryBackup,
   decodeProjectBackup,
   decodeFreeBackup,
@@ -1697,8 +1698,7 @@ $('saveForm').addEventListener('submit', (e) => {
       'furniture-' + name.replace(/[\\/:*?"<>|]/g, '-') + '.json',
       JSON.stringify(
         {
-          version:
-            entry.data.model.materialSet?.version === 2 ? 11 : entry.data.model.materialSet ? 9 : 8,
+          version: unitBackupVersion([entry]),
           items: [entry],
         },
         null,
@@ -2101,16 +2101,14 @@ $('libraryFile').onchange = async (e) => {
   }
 };
 
-$('backupBtn').onclick = () =>
+$('backupBtn').onclick = () => {
+  const items = savedItems();
   download(
     'furniture-units-backup.json',
-    JSON.stringify(
-      { version: savedItems().some((x) => x.data.model.materialSet) ? 9 : 8, items: savedItems() },
-      null,
-      2,
-    ),
+    JSON.stringify({ version: unitBackupVersion(items), items }, null, 2),
     'application/json',
   );
+};
 $('importBtn').onclick = () => $('importInput').click();
 $('importInput').onchange = async (e) => {
   const file = e.target.files[0];
@@ -2134,13 +2132,7 @@ $('jsonBtn').onclick = () =>
     'furniture-design.json',
     JSON.stringify(
       {
-        version: hasKitchenFeatures(snapshot())
-          ? 12
-          : model.materialSet?.version === 2
-            ? 11
-            : model.materialSet
-              ? 9
-              : 8,
+        version: unitBackupVersion([{ data: snapshot() }]),
         data: snapshot(),
       },
       null,

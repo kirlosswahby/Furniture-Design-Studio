@@ -1,0 +1,23 @@
+[
+  {
+    "sample": "01-grooved-back",
+    "parts": 7,
+    "unchangedExpectedDimensions": true,
+    "rearShelfClearance": 2,
+    "pilotRelease": "NOT_RELEASED"
+  },
+  {
+    "sample": "02-three-drawers",
+    "parts": 23,
+    "unchangedExpectedDimensions": true,
+    "rearShelfClearance": null,
+    "pilotRelease": "NOT_RELEASED"
+  },
+  {
+    "sample": "03-blind-corner",
+    "parts": 9,
+    "unchangedExpectedDimensions": true,
+    "rearShelfClearance": 0,
+    "pilotRelease": "NOT_RELEASED"
+  }
+]

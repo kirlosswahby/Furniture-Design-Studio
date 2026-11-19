@@ -1,3 +1,13 @@
+# v1.18.3 — PILOT-01 serialization release
+
+794 Node tests and818 browser checks passed locally, including the entire existing suite plus7 Node cases and93 new browser checks. Stronger fixtures exercise individual wood/grain/banding, machining/joints, exclusion and fitting cutout references; identity semantics are explicit. Runtime manufacturing sources in59 engine/domain/rendering files remain byte-identical. See [report](PILOT01_V1_18_3_REPORT_AR.md), [local route evidence](pilot01-v1.18.3/local-route-results.json), and [Preflight proposal only](MANUFACTURING_PREFLIGHT_DESIGN_AR.md).
+
+The direct-file offline JSON test runs all5 producer scenarios underCI's FDS_REQUIRE_FILE_LAUNCH gate. Local managed-policy file blocking is not counted as success. Actual Windows/Linux release results are provided at delivery. v1.18.2 and its pilot inputs remain immutable; pilot approval is engineering-only and workshop release remains on hold.
+
+# v1.18.3 — PILOT-01 JSON producer and round-trip validation
+
+See [Arabic report](PILOT01_V1_18_3_REPORT_AR.md). Full local suite passed:794 Node tests,818 browser checks, plus existing independent nesting/parametric audit oracles. New regressions cover five native unit sets, native editor automatic and single exports, library/free/project/room writers, intentional import identity remapping, geometry/cuts/materials/BOM and preserved captured orders. Local file:// is policy blocked and is not counted; Windows/Linux strict file-launch CI is a release gate, including the new five-case JSON offline flow. CI outcomes accompany delivery.59 manufacturing/domain/rendering source files and v1.18.2 HTML remain byte-identical. No Preflight integration, tolerance approval or pilot workshop release.
+
 # v1.18.2 — Full system audit of v1.18.1
 
 Owner approved the full audit, including rooms. See [Arabic engineering/manufacturing report](FULL_SYSTEM_AUDIT_v1_18_1_AR.md) for confirmed defects, repairs, independent numeric examples, decisions and untested limits.
