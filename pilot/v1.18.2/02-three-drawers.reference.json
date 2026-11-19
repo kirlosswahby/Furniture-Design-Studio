@@ -1,0 +1,3641 @@
+{
+  "status": "DRAFT_NOT_RELEASED",
+  "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+  "inputSHA256": "523633ce01f8a992117d9beb8cf484400ec3404ecb136261396d701bcbd0d6c7",
+  "inputs": {
+    "model": {
+      "W": 600,
+      "H": 720,
+      "D": 560,
+      "T": 18,
+      "FT": 18,
+      "B": 8,
+      "E": 1,
+      "G": 2,
+      "mount": "overlay",
+      "assembly": "sides",
+      "back": "overlay",
+      "groove": 8,
+      "setback": 10,
+      "rail": 100,
+      "openTop": false,
+      "bays": 1,
+      "shelves": 0,
+      "ratios": "",
+      "hinge": "right",
+      "slideClearance": 12.5,
+      "drawerT": 18,
+      "drawerTopOffset": 30,
+      "drawerBottomOffset": 30,
+      "faceGap": 3,
+      "doorGap": 2,
+      "finish": "wood",
+      "baseType": "none",
+      "baseHeight": 150,
+      "baseRecess": 50,
+      "shelfRecess": 0,
+      "shelfType": "adjustable",
+      "hasBack": "yes",
+      "hasLeft": true,
+      "hasRight": true,
+      "hasTop": true,
+      "hasBottom": true,
+      "bayExact": "",
+      "drawerDepth": 500,
+      "drawerRearClearance": 30,
+      "drawerBottomT": 8,
+      "drawerBottomMode": "inside",
+      "drawerBottomRise": 10,
+      "backSections": 1,
+      "extraRails": 0,
+      "deskPedWidth": 350,
+      "deskPedSide": "left",
+      "deskShelfDepth": 0,
+      "deskRearRailHeight": 110,
+      "deskShelvesLeft": 2,
+      "deskShelvesRight": 2,
+      "deskShelfPositionsLeft": [],
+      "deskShelfPositionsRight": [],
+      "deskCells": null,
+      "kitchenProfile": {
+        "version": 1,
+        "baseH": 720,
+        "baseD": 560,
+        "plinth": 150,
+        "worktopT": 30,
+        "worktopD": 600,
+        "wallH": 800,
+        "wallD": 350,
+        "gap": 600
+      },
+      "materialSet": {
+        "version": 2,
+        "body": {
+          "code": "MAT-0004",
+          "name": "كونتر HPL أبيض 18 مم",
+          "core": "كونتر HPL",
+          "T": 18,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "front": {
+          "code": "MAT-0001",
+          "name": "كونتر HPL بني 18 مم",
+          "core": "كونتر HPL",
+          "T": 18,
+          "finishId": "walnut",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "L",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "back": {
+          "code": "MAT-0005",
+          "name": "MDF أبيض 8 مم",
+          "core": "MDF",
+          "T": 8,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "bottom": {
+          "code": "MAT-0005",
+          "name": "MDF أبيض 8 مم",
+          "core": "MDF",
+          "T": 8,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        }
+      },
+      "appearance": {
+        "version": 1,
+        "body": "solid-white",
+        "front": "walnut",
+        "grainScale": 1
+      },
+      "accessorySet": {
+        "version": 1,
+        "bar": {
+          "code": "ACC-0001",
+          "name": "مقبض معدني",
+          "kind": "bar",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "knob": {
+          "code": "ACC-0002",
+          "name": "مقبض زرار معدني",
+          "kind": "knob",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "hinge": {
+          "code": "ACC-0003",
+          "name": "مفصلة عادية",
+          "kind": "hinge",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "slide": {
+          "code": "ACC-0004",
+          "name": "مجرى درج عادي — حسب مقاس الصندوق",
+          "kind": "slide",
+          "price": null,
+          "unit": "pair",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        }
+      }
+    },
+    "bayModes": [
+      "drawer"
+    ],
+    "bayShelves": [
+      0
+    ],
+    "bayDrawers": [
+      3
+    ],
+    "bayZones": [
+      null
+    ],
+    "bayDrawerHeights": [
+      ""
+    ],
+    "bayTiers": [
+      [
+        {
+          "height": null,
+          "columns": [
+            {
+              "mode": "drawer",
+              "shelves": 0,
+              "drawers": 3,
+              "heights": "200,240,270",
+              "shelfPositions": "",
+              "shelfDepth": "",
+              "doorCount": 1,
+              "hinge": "right",
+              "shelfSlots": null
+            }
+          ]
+        }
+      ]
+    ],
+    "partConfig": {},
+    "template": "drawer3",
+    "category": "kitchen",
+    "overrides": {},
+    "cutExcluded": [],
+    "deletedParts": []
+  },
+  "expectedFinalDimensions": {
+    "left": [
+      720,
+      560,
+      18
+    ],
+    "right": [
+      720,
+      560,
+      18
+    ],
+    "top": [
+      564,
+      560,
+      18
+    ],
+    "bottom": [
+      564,
+      560,
+      18
+    ],
+    "back": [
+      720,
+      600,
+      8
+    ],
+    "drawerFace_b0t0c0_0": [
+      200,
+      596,
+      18
+    ],
+    "box_b0t0c0_0SideL": [
+      500,
+      140,
+      18
+    ],
+    "box_b0t0c0_0SideR": [
+      500,
+      140,
+      18
+    ],
+    "box_b0t0c0_0Front": [
+      503,
+      140,
+      18
+    ],
+    "box_b0t0c0_0Back": [
+      503,
+      140,
+      18
+    ],
+    "box_b0t0c0_0Bottom": [
+      503,
+      464,
+      8
+    ],
+    "drawerFace_b0t0c0_1": [
+      240,
+      596,
+      18
+    ],
+    "box_b0t0c0_1SideL": [
+      500,
+      180,
+      18
+    ],
+    "box_b0t0c0_1SideR": [
+      500,
+      180,
+      18
+    ],
+    "box_b0t0c0_1Front": [
+      503,
+      180,
+      18
+    ],
+    "box_b0t0c0_1Back": [
+      503,
+      180,
+      18
+    ],
+    "box_b0t0c0_1Bottom": [
+      503,
+      464,
+      8
+    ],
+    "drawerFace_b0t0c0_2": [
+      270,
+      596,
+      18
+    ],
+    "box_b0t0c0_2SideL": [
+      500,
+      210,
+      18
+    ],
+    "box_b0t0c0_2SideR": [
+      500,
+      210,
+      18
+    ],
+    "box_b0t0c0_2Front": [
+      503,
+      210,
+      18
+    ],
+    "box_b0t0c0_2Back": [
+      503,
+      210,
+      18
+    ],
+    "box_b0t0c0_2Bottom": [
+      503,
+      464,
+      8
+    ]
+  },
+  "partsGeometry": [
+    {
+      "id": "left",
+      "name": "جنب شمال",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 18,
+      "h": 720,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "side"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "right",
+      "name": "جنب يمين",
+      "x": 582,
+      "y": 0,
+      "z": 0,
+      "w": 18,
+      "h": 720,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "side"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "bottom",
+      "name": "قاعدة الجسم",
+      "x": 18,
+      "y": 0,
+      "z": 0,
+      "w": 564,
+      "h": 18,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "bottom"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "top",
+      "name": "رأس الجسم",
+      "x": 18,
+      "y": 702,
+      "z": 0,
+      "w": 564,
+      "h": 18,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "top"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "drawerFace_b0t0c0_0",
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 1",
+      "x": 2,
+      "y": 2,
+      "z": -18,
+      "w": 596,
+      "h": 200,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "bay": 0,
+        "drawer": 0,
+        "boxPrefix": "box_b0t0c0_0"
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    },
+    {
+      "id": "box_b0t0c0_0SideL",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — جانب شمال",
+      "x": 30.5,
+      "y": 32,
+      "z": 0,
+      "w": 18,
+      "h": 140,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_0SideR",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — جانب يمين",
+      "x": 551.5,
+      "y": 32,
+      "z": 0,
+      "w": 18,
+      "h": 140,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_0Front",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — مقدمة الصندوق",
+      "x": 48.5,
+      "y": 32,
+      "z": 0,
+      "w": 503,
+      "h": 140,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_0Back",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — ظهر الصندوق",
+      "x": 48.5,
+      "y": 32,
+      "z": 482,
+      "w": 503,
+      "h": 140,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_0Bottom",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — قاع داخلي",
+      "x": 48.5,
+      "y": 42,
+      "z": 18,
+      "w": 503,
+      "h": 8,
+      "d": 464,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerBottom"
+      },
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "drawerFace_b0t0c0_1",
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 2",
+      "x": 2,
+      "y": 205,
+      "z": -18,
+      "w": 596,
+      "h": 240,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "bay": 0,
+        "drawer": 1,
+        "boxPrefix": "box_b0t0c0_1"
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    },
+    {
+      "id": "box_b0t0c0_1SideL",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — جانب شمال",
+      "x": 30.5,
+      "y": 235,
+      "z": 0,
+      "w": 18,
+      "h": 180,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_1SideR",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — جانب يمين",
+      "x": 551.5,
+      "y": 235,
+      "z": 0,
+      "w": 18,
+      "h": 180,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_1Front",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — مقدمة الصندوق",
+      "x": 48.5,
+      "y": 235,
+      "z": 0,
+      "w": 503,
+      "h": 180,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_1Back",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — ظهر الصندوق",
+      "x": 48.5,
+      "y": 235,
+      "z": 482,
+      "w": 503,
+      "h": 180,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_1Bottom",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — قاع داخلي",
+      "x": 48.5,
+      "y": 245,
+      "z": 18,
+      "w": 503,
+      "h": 8,
+      "d": 464,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerBottom"
+      },
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "drawerFace_b0t0c0_2",
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 3",
+      "x": 2,
+      "y": 448,
+      "z": -18,
+      "w": 596,
+      "h": 270,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "bay": 0,
+        "drawer": 2,
+        "boxPrefix": "box_b0t0c0_2"
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    },
+    {
+      "id": "box_b0t0c0_2SideL",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — جانب شمال",
+      "x": 30.5,
+      "y": 478,
+      "z": 0,
+      "w": 18,
+      "h": 210,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_2SideR",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — جانب يمين",
+      "x": 551.5,
+      "y": 478,
+      "z": 0,
+      "w": 18,
+      "h": 210,
+      "d": 500,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerSide"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_2Front",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — مقدمة الصندوق",
+      "x": 48.5,
+      "y": 478,
+      "z": 0,
+      "w": 503,
+      "h": 210,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_2Back",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — ظهر الصندوق",
+      "x": 48.5,
+      "y": 478,
+      "z": 482,
+      "w": 503,
+      "h": 210,
+      "d": 18,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerEnd"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "box_b0t0c0_2Bottom",
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — قاع داخلي",
+      "x": 48.5,
+      "y": 488,
+      "z": 18,
+      "w": 503,
+      "h": 8,
+      "d": 464,
+      "kind": "drawerbox",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "drawerbox",
+        "orient": "drawerBottom"
+      },
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "back",
+      "name": "لوح ظهر خلفي",
+      "x": 0,
+      "y": 0,
+      "z": 560,
+      "w": 600,
+      "h": 720,
+      "d": 8,
+      "kind": "back",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "back"
+      },
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    }
+  ],
+  "cuttingList": [
+    {
+      "code": "P902-U01-B02",
+      "id": "left",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "جنب شمال",
+      "kind": "body",
+      "cut": true,
+      "L": 718,
+      "W": 558,
+      "T": 18,
+      "finalL": 720,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-B01",
+      "id": "right",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "جنب يمين",
+      "kind": "body",
+      "cut": true,
+      "L": 718,
+      "W": 558,
+      "T": 18,
+      "finalL": 720,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-B04",
+      "id": "bottom",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "قاعدة الجسم",
+      "kind": "body",
+      "cut": true,
+      "L": 564,
+      "W": 558,
+      "T": 18,
+      "finalL": 564,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-B03",
+      "id": "top",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "رأس الجسم",
+      "kind": "body",
+      "cut": true,
+      "L": 564,
+      "W": 558,
+      "T": 18,
+      "finalL": 564,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-F",
+      "id": "drawerFace_b0t0c0_0",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 1",
+      "kind": "face",
+      "cut": true,
+      "L": 198,
+      "W": 594,
+      "T": 18,
+      "finalL": 200,
+      "finalW": 596,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-L",
+      "id": "box_b0t0c0_0SideL",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — جانب شمال",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 140,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 140,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-R",
+      "id": "box_b0t0c0_0SideR",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — جانب يمين",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 140,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 140,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-FR",
+      "id": "box_b0t0c0_0Front",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — مقدمة الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 140,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 140,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-BK",
+      "id": "box_b0t0c0_0Back",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — ظهر الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 140,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 140,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-01-BT",
+      "id": "box_b0t0c0_0Bottom",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 1 — قاع داخلي",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 464,
+      "T": 8,
+      "finalL": 503,
+      "finalW": 464,
+      "material": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-F",
+      "id": "drawerFace_b0t0c0_1",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 2",
+      "kind": "face",
+      "cut": true,
+      "L": 238,
+      "W": 594,
+      "T": 18,
+      "finalL": 240,
+      "finalW": 596,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-L",
+      "id": "box_b0t0c0_1SideL",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — جانب شمال",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 180,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 180,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-R",
+      "id": "box_b0t0c0_1SideR",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — جانب يمين",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 180,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 180,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-FR",
+      "id": "box_b0t0c0_1Front",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — مقدمة الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 180,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 180,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-BK",
+      "id": "box_b0t0c0_1Back",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — ظهر الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 180,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 180,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-02-BT",
+      "id": "box_b0t0c0_1Bottom",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 2 — قاع داخلي",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 464,
+      "T": 8,
+      "finalL": 503,
+      "finalW": 464,
+      "material": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-F",
+      "id": "drawerFace_b0t0c0_2",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "واجهة درج فتحة 1 / مستوى 1 / خلية 1 رقم 3",
+      "kind": "face",
+      "cut": true,
+      "L": 268,
+      "W": 594,
+      "T": 18,
+      "finalL": 270,
+      "finalW": 596,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-L",
+      "id": "box_b0t0c0_2SideL",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — جانب شمال",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 210,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 210,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-R",
+      "id": "box_b0t0c0_2SideR",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — جانب يمين",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 500,
+      "W": 210,
+      "T": 18,
+      "finalL": 500,
+      "finalW": 210,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-FR",
+      "id": "box_b0t0c0_2Front",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — مقدمة الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 210,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 210,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-BK",
+      "id": "box_b0t0c0_2Back",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — ظهر الصندوق",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 210,
+      "T": 18,
+      "finalL": 503,
+      "finalW": 210,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-D-B01T01C01-03-BT",
+      "id": "box_b0t0c0_2Bottom",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "صندوق درج فتحة 1 / مستوى 1 / خلية 1 رقم 3 — قاع داخلي",
+      "kind": "drawerbox",
+      "cut": true,
+      "L": 503,
+      "W": 464,
+      "T": 8,
+      "finalL": 503,
+      "finalW": 464,
+      "material": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "فحص تجميع صندوق الدرج وقاعه"
+      ]
+    },
+    {
+      "code": "P902-U01-BK01",
+      "id": "back",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "unitRevision": 1,
+      "name": "لوح ظهر خلفي",
+      "kind": "back",
+      "cut": true,
+      "L": 720,
+      "W": 600,
+      "T": 8,
+      "finalL": 720,
+      "finalW": 600,
+      "material": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "مراجعة طريقة تثبيت الظهر"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "code": "MAT-0004",
+      "name": "كونتر HPL أبيض 18 مم",
+      "core": "كونتر HPL",
+      "T": 18,
+      "finishId": "solid-white",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "free",
+      "price": null,
+      "active": true,
+      "revision": 1
+    },
+    {
+      "code": "MAT-0001",
+      "name": "كونتر HPL بني 18 مم",
+      "core": "كونتر HPL",
+      "T": 18,
+      "finishId": "walnut",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "L",
+      "price": null,
+      "active": true,
+      "revision": 1
+    },
+    {
+      "code": "MAT-0005",
+      "name": "MDF أبيض 8 مم",
+      "core": "MDF",
+      "T": 8,
+      "finishId": "solid-white",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "free",
+      "price": null,
+      "active": true,
+      "revision": 1
+    }
+  ],
+  "accessories": [
+    {
+      "code": "ACC-0001",
+      "name": "مقبض معدني",
+      "unit": "piece",
+      "quantity": 3,
+      "lengthMm": 96,
+      "price": null,
+      "reference": {
+        "code": "ACC-0001",
+        "name": "مقبض معدني",
+        "kind": "bar",
+        "price": null,
+        "unit": "piece",
+        "lengthMm": null,
+        "color": "#53616e",
+        "active": true,
+        "revision": 1
+      },
+      "parts": [
+        "drawerFace_b0t0c0_0",
+        "drawerFace_b0t0c0_1",
+        "drawerFace_b0t0c0_2"
+      ],
+      "sizing": "specified",
+      "total": null
+    },
+    {
+      "code": "ACC-0004",
+      "name": "مجرى درج عادي — حسب مقاس الصندوق",
+      "unit": "pair",
+      "quantity": 3,
+      "lengthMm": 500,
+      "price": null,
+      "reference": {
+        "code": "ACC-0004",
+        "name": "مجرى درج عادي — حسب مقاس الصندوق",
+        "kind": "slide",
+        "price": null,
+        "unit": "pair",
+        "lengthMm": null,
+        "color": "#53616e",
+        "active": true,
+        "revision": 1
+      },
+      "parts": [
+        "drawerFace_b0t0c0_0",
+        "drawerFace_b0t0c0_1",
+        "drawerFace_b0t0c0_2"
+      ],
+      "sizing": "represented",
+      "total": null
+    }
+  ],
+  "nesting": {
+    "status": "REFERENCE_NOT_AUTHORIZED_FOR_CUTTING",
+    "settings": {
+      "stock": [
+        {
+          "id": "MAT-0004-0",
+          "L": 2440,
+          "W": 1220,
+          "grain": "free",
+          "T": 18,
+          "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+          "materialId": "MAT-0004",
+          "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+          "quantity": null,
+          "cost": null
+        },
+        {
+          "id": "MAT-0001-1",
+          "L": 2440,
+          "W": 1220,
+          "grain": "L",
+          "T": 18,
+          "material": "MAT-0001 · كونتر HPL بني 18 مم",
+          "materialId": "MAT-0001",
+          "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+          "quantity": null,
+          "cost": null
+        },
+        {
+          "id": "MAT-0005-2",
+          "L": 2440,
+          "W": 1220,
+          "grain": "free",
+          "T": 8,
+          "material": "MAT-0005 · MDF أبيض 8 مم",
+          "materialId": "MAT-0005",
+          "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+          "quantity": null,
+          "cost": null
+        }
+      ],
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "kerf": 3,
+      "trim": 10,
+      "grainLock": false,
+      "mode": "workshop",
+      "quality": "fast",
+      "seed": 1901
+    },
+    "layouts": [
+      {
+        "id": 1,
+        "material": "MAT-0005 · MDF أبيض 8 مم",
+        "materialId": "MAT-0005",
+        "T": 8,
+        "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+        "stockId": "MAT-0005-2",
+        "L": 2440,
+        "W": 1220,
+        "grain": "free",
+        "cost": null,
+        "free": [
+          {
+            "x": 1239,
+            "y": 10,
+            "w": 1191,
+            "h": 1200,
+            "node": 10
+          },
+          {
+            "x": 516,
+            "y": 613,
+            "w": 214,
+            "h": 597,
+            "node": 6
+          },
+          {
+            "x": 733,
+            "y": 944,
+            "w": 503,
+            "h": 266,
+            "node": 14
+          },
+          {
+            "x": 10,
+            "y": 1080,
+            "w": 503,
+            "h": 130,
+            "node": 8
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 730,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 720,
+              "h": 1200,
+              "axis": "H",
+              "at": 610,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 733,
+              "y": 10,
+              "w": 1697,
+              "h": 1200,
+              "axis": "V",
+              "at": 1236,
+              "children": [
+                9,
+                10
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 720,
+              "h": 600,
+              "partCode": "P902-U01-BK01"
+            },
+            {
+              "x": 10,
+              "y": 613,
+              "w": 720,
+              "h": 597,
+              "axis": "V",
+              "at": 513,
+              "children": [
+                5,
+                6
+              ]
+            },
+            {
+              "x": 10,
+              "y": 613,
+              "w": 503,
+              "h": 597,
+              "axis": "H",
+              "at": 1077,
+              "children": [
+                7,
+                8
+              ]
+            },
+            {
+              "x": 516,
+              "y": 613,
+              "w": 214,
+              "h": 597
+            },
+            {
+              "x": 10,
+              "y": 613,
+              "w": 503,
+              "h": 464,
+              "partCode": "P902-U01-D-B01T01C01-01-BT"
+            },
+            {
+              "x": 10,
+              "y": 1080,
+              "w": 503,
+              "h": 130
+            },
+            {
+              "x": 733,
+              "y": 10,
+              "w": 503,
+              "h": 1200,
+              "axis": "H",
+              "at": 474,
+              "children": [
+                11,
+                12
+              ]
+            },
+            {
+              "x": 1239,
+              "y": 10,
+              "w": 1191,
+              "h": 1200
+            },
+            {
+              "x": 733,
+              "y": 10,
+              "w": 503,
+              "h": 464,
+              "partCode": "P902-U01-D-B01T01C01-02-BT"
+            },
+            {
+              "x": 733,
+              "y": 477,
+              "w": 503,
+              "h": 733,
+              "axis": "H",
+              "at": 941,
+              "children": [
+                13,
+                14
+              ]
+            },
+            {
+              "x": 733,
+              "y": 477,
+              "w": 503,
+              "h": 464,
+              "partCode": "P902-U01-D-B01T01C01-03-BT"
+            },
+            {
+              "x": 733,
+              "y": 944,
+              "w": 503,
+              "h": 266
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P902-U01-BK01",
+            "x": 10,
+            "y": 10,
+            "L": 720,
+            "W": 600,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-01-BT",
+            "x": 10,
+            "y": 613,
+            "L": 503,
+            "W": 464,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-BT",
+            "x": 733,
+            "y": 10,
+            "L": 503,
+            "W": 464,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-BT",
+            "x": 733,
+            "y": 477,
+            "L": 503,
+            "W": 464,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 730,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 610,
+            "x": 10,
+            "y": 10,
+            "length": 720,
+            "step": 2
+          },
+          {
+            "axis": "V",
+            "at": 513,
+            "x": 10,
+            "y": 613,
+            "length": 597,
+            "step": 3
+          },
+          {
+            "axis": "H",
+            "at": 1077,
+            "x": 10,
+            "y": 613,
+            "length": 503,
+            "step": 4
+          },
+          {
+            "axis": "V",
+            "at": 1236,
+            "x": 733,
+            "y": 10,
+            "length": 1200,
+            "step": 5
+          },
+          {
+            "axis": "H",
+            "at": 474,
+            "x": 733,
+            "y": 10,
+            "length": 503,
+            "step": 6
+          },
+          {
+            "axis": "H",
+            "at": 941,
+            "x": 733,
+            "y": 477,
+            "length": 503,
+            "step": 7
+          }
+        ],
+        "schemaVersion": 2
+      },
+      {
+        "id": 2,
+        "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+        "materialId": "MAT-0004",
+        "T": 18,
+        "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+        "stockId": "MAT-0004-0",
+        "L": 2440,
+        "W": 1220,
+        "grain": "free",
+        "cost": null,
+        "free": [
+          {
+            "x": 2307,
+            "y": 10,
+            "w": 123,
+            "h": 1200,
+            "node": 28
+          },
+          {
+            "x": 1298,
+            "y": 1088,
+            "w": 503,
+            "h": 122,
+            "node": 26
+          },
+          {
+            "x": 1804,
+            "y": 1088,
+            "w": 500,
+            "h": 122,
+            "node": 40
+          },
+          {
+            "x": 10,
+            "y": 1132,
+            "w": 718,
+            "h": 78,
+            "node": 6
+          },
+          {
+            "x": 731,
+            "y": 1132,
+            "w": 564,
+            "h": 78,
+            "node": 12
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 728,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 718,
+              "h": 1200,
+              "axis": "H",
+              "at": 568,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 731,
+              "y": 10,
+              "w": 1699,
+              "h": 1200,
+              "axis": "V",
+              "at": 1295,
+              "children": [
+                7,
+                8
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 718,
+              "h": 558,
+              "partCode": "P902-U01-B02"
+            },
+            {
+              "x": 10,
+              "y": 571,
+              "w": 718,
+              "h": 639,
+              "axis": "H",
+              "at": 1129,
+              "children": [
+                5,
+                6
+              ]
+            },
+            {
+              "x": 10,
+              "y": 571,
+              "w": 718,
+              "h": 558,
+              "partCode": "P902-U01-B01"
+            },
+            {
+              "x": 10,
+              "y": 1132,
+              "w": 718,
+              "h": 78
+            },
+            {
+              "x": 731,
+              "y": 10,
+              "w": 564,
+              "h": 1200,
+              "axis": "H",
+              "at": 568,
+              "children": [
+                9,
+                10
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 10,
+              "w": 1132,
+              "h": 1200,
+              "axis": "V",
+              "at": 1801,
+              "children": [
+                13,
+                14
+              ]
+            },
+            {
+              "x": 731,
+              "y": 10,
+              "w": 564,
+              "h": 558,
+              "partCode": "P902-U01-B04"
+            },
+            {
+              "x": 731,
+              "y": 571,
+              "w": 564,
+              "h": 639,
+              "axis": "H",
+              "at": 1129,
+              "children": [
+                11,
+                12
+              ]
+            },
+            {
+              "x": 731,
+              "y": 571,
+              "w": 564,
+              "h": 558,
+              "partCode": "P902-U01-B03"
+            },
+            {
+              "x": 731,
+              "y": 1132,
+              "w": 564,
+              "h": 78
+            },
+            {
+              "x": 1298,
+              "y": 10,
+              "w": 503,
+              "h": 1200,
+              "axis": "H",
+              "at": 150,
+              "children": [
+                15,
+                16
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 10,
+              "w": 626,
+              "h": 1200,
+              "axis": "V",
+              "at": 2304,
+              "children": [
+                27,
+                28
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 10,
+              "w": 503,
+              "h": 140,
+              "partCode": "P902-U01-D-B01T01C01-01-FR"
+            },
+            {
+              "x": 1298,
+              "y": 153,
+              "w": 503,
+              "h": 1057,
+              "axis": "H",
+              "at": 293,
+              "children": [
+                17,
+                18
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 153,
+              "w": 503,
+              "h": 140,
+              "partCode": "P902-U01-D-B01T01C01-01-BK"
+            },
+            {
+              "x": 1298,
+              "y": 296,
+              "w": 503,
+              "h": 914,
+              "axis": "H",
+              "at": 476,
+              "children": [
+                19,
+                20
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 296,
+              "w": 503,
+              "h": 180,
+              "partCode": "P902-U01-D-B01T01C01-02-FR"
+            },
+            {
+              "x": 1298,
+              "y": 479,
+              "w": 503,
+              "h": 731,
+              "axis": "H",
+              "at": 659,
+              "children": [
+                21,
+                22
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 479,
+              "w": 503,
+              "h": 180,
+              "partCode": "P902-U01-D-B01T01C01-02-BK"
+            },
+            {
+              "x": 1298,
+              "y": 662,
+              "w": 503,
+              "h": 548,
+              "axis": "H",
+              "at": 872,
+              "children": [
+                23,
+                24
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 662,
+              "w": 503,
+              "h": 210,
+              "partCode": "P902-U01-D-B01T01C01-03-FR"
+            },
+            {
+              "x": 1298,
+              "y": 875,
+              "w": 503,
+              "h": 335,
+              "axis": "H",
+              "at": 1085,
+              "children": [
+                25,
+                26
+              ]
+            },
+            {
+              "x": 1298,
+              "y": 875,
+              "w": 503,
+              "h": 210,
+              "partCode": "P902-U01-D-B01T01C01-03-BK"
+            },
+            {
+              "x": 1298,
+              "y": 1088,
+              "w": 503,
+              "h": 122
+            },
+            {
+              "x": 1804,
+              "y": 10,
+              "w": 500,
+              "h": 1200,
+              "axis": "H",
+              "at": 150,
+              "children": [
+                29,
+                30
+              ]
+            },
+            {
+              "x": 2307,
+              "y": 10,
+              "w": 123,
+              "h": 1200
+            },
+            {
+              "x": 1804,
+              "y": 10,
+              "w": 500,
+              "h": 140,
+              "partCode": "P902-U01-D-B01T01C01-01-L"
+            },
+            {
+              "x": 1804,
+              "y": 153,
+              "w": 500,
+              "h": 1057,
+              "axis": "H",
+              "at": 293,
+              "children": [
+                31,
+                32
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 153,
+              "w": 500,
+              "h": 140,
+              "partCode": "P902-U01-D-B01T01C01-01-R"
+            },
+            {
+              "x": 1804,
+              "y": 296,
+              "w": 500,
+              "h": 914,
+              "axis": "H",
+              "at": 476,
+              "children": [
+                33,
+                34
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 296,
+              "w": 500,
+              "h": 180,
+              "partCode": "P902-U01-D-B01T01C01-02-L"
+            },
+            {
+              "x": 1804,
+              "y": 479,
+              "w": 500,
+              "h": 731,
+              "axis": "H",
+              "at": 659,
+              "children": [
+                35,
+                36
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 479,
+              "w": 500,
+              "h": 180,
+              "partCode": "P902-U01-D-B01T01C01-02-R"
+            },
+            {
+              "x": 1804,
+              "y": 662,
+              "w": 500,
+              "h": 548,
+              "axis": "H",
+              "at": 872,
+              "children": [
+                37,
+                38
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 662,
+              "w": 500,
+              "h": 210,
+              "partCode": "P902-U01-D-B01T01C01-03-L"
+            },
+            {
+              "x": 1804,
+              "y": 875,
+              "w": 500,
+              "h": 335,
+              "axis": "H",
+              "at": 1085,
+              "children": [
+                39,
+                40
+              ]
+            },
+            {
+              "x": 1804,
+              "y": 875,
+              "w": 500,
+              "h": 210,
+              "partCode": "P902-U01-D-B01T01C01-03-R"
+            },
+            {
+              "x": 1804,
+              "y": 1088,
+              "w": 500,
+              "h": 122
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P902-U01-B02",
+            "x": 10,
+            "y": 10,
+            "L": 718,
+            "W": 558,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-B01",
+            "x": 10,
+            "y": 571,
+            "L": 718,
+            "W": 558,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-B04",
+            "x": 731,
+            "y": 10,
+            "L": 564,
+            "W": 558,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-B03",
+            "x": 731,
+            "y": 571,
+            "L": 564,
+            "W": 558,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-01-FR",
+            "x": 1298,
+            "y": 10,
+            "L": 503,
+            "W": 140,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-01-BK",
+            "x": 1298,
+            "y": 153,
+            "L": 503,
+            "W": 140,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-FR",
+            "x": 1298,
+            "y": 296,
+            "L": 503,
+            "W": 180,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-BK",
+            "x": 1298,
+            "y": 479,
+            "L": 503,
+            "W": 180,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-FR",
+            "x": 1298,
+            "y": 662,
+            "L": 503,
+            "W": 210,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-BK",
+            "x": 1298,
+            "y": 875,
+            "L": 503,
+            "W": 210,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-01-L",
+            "x": 1804,
+            "y": 10,
+            "L": 500,
+            "W": 140,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-01-R",
+            "x": 1804,
+            "y": 153,
+            "L": 500,
+            "W": 140,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-L",
+            "x": 1804,
+            "y": 296,
+            "L": 500,
+            "W": 180,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-R",
+            "x": 1804,
+            "y": 479,
+            "L": 500,
+            "W": 180,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-L",
+            "x": 1804,
+            "y": 662,
+            "L": 500,
+            "W": 210,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-R",
+            "x": 1804,
+            "y": 875,
+            "L": 500,
+            "W": 210,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 728,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 568,
+            "x": 10,
+            "y": 10,
+            "length": 718,
+            "step": 2
+          },
+          {
+            "axis": "H",
+            "at": 1129,
+            "x": 10,
+            "y": 571,
+            "length": 718,
+            "step": 3
+          },
+          {
+            "axis": "V",
+            "at": 1295,
+            "x": 731,
+            "y": 10,
+            "length": 1200,
+            "step": 4
+          },
+          {
+            "axis": "H",
+            "at": 568,
+            "x": 731,
+            "y": 10,
+            "length": 564,
+            "step": 5
+          },
+          {
+            "axis": "H",
+            "at": 1129,
+            "x": 731,
+            "y": 571,
+            "length": 564,
+            "step": 6
+          },
+          {
+            "axis": "V",
+            "at": 1801,
+            "x": 1298,
+            "y": 10,
+            "length": 1200,
+            "step": 7
+          },
+          {
+            "axis": "H",
+            "at": 150,
+            "x": 1298,
+            "y": 10,
+            "length": 503,
+            "step": 8
+          },
+          {
+            "axis": "H",
+            "at": 293,
+            "x": 1298,
+            "y": 153,
+            "length": 503,
+            "step": 9
+          },
+          {
+            "axis": "H",
+            "at": 476,
+            "x": 1298,
+            "y": 296,
+            "length": 503,
+            "step": 10
+          },
+          {
+            "axis": "H",
+            "at": 659,
+            "x": 1298,
+            "y": 479,
+            "length": 503,
+            "step": 11
+          },
+          {
+            "axis": "H",
+            "at": 872,
+            "x": 1298,
+            "y": 662,
+            "length": 503,
+            "step": 12
+          },
+          {
+            "axis": "H",
+            "at": 1085,
+            "x": 1298,
+            "y": 875,
+            "length": 503,
+            "step": 13
+          },
+          {
+            "axis": "V",
+            "at": 2304,
+            "x": 1804,
+            "y": 10,
+            "length": 1200,
+            "step": 14
+          },
+          {
+            "axis": "H",
+            "at": 150,
+            "x": 1804,
+            "y": 10,
+            "length": 500,
+            "step": 15
+          },
+          {
+            "axis": "H",
+            "at": 293,
+            "x": 1804,
+            "y": 153,
+            "length": 500,
+            "step": 16
+          },
+          {
+            "axis": "H",
+            "at": 476,
+            "x": 1804,
+            "y": 296,
+            "length": 500,
+            "step": 17
+          },
+          {
+            "axis": "H",
+            "at": 659,
+            "x": 1804,
+            "y": 479,
+            "length": 500,
+            "step": 18
+          },
+          {
+            "axis": "H",
+            "at": 872,
+            "x": 1804,
+            "y": 662,
+            "length": 500,
+            "step": 19
+          },
+          {
+            "axis": "H",
+            "at": 1085,
+            "x": 1804,
+            "y": 875,
+            "length": 500,
+            "step": 20
+          }
+        ],
+        "schemaVersion": 2
+      },
+      {
+        "id": 3,
+        "material": "MAT-0001 · كونتر HPL بني 18 مم",
+        "materialId": "MAT-0001",
+        "T": 18,
+        "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+        "stockId": "MAT-0001-1",
+        "L": 2440,
+        "W": 1220,
+        "grain": "L",
+        "cost": null,
+        "free": [
+          {
+            "x": 723,
+            "y": 10,
+            "w": 1707,
+            "h": 1200,
+            "node": 10
+          },
+          {
+            "x": 10,
+            "y": 607,
+            "w": 198,
+            "h": 603,
+            "node": 4
+          },
+          {
+            "x": 211,
+            "y": 607,
+            "w": 238,
+            "h": 603,
+            "node": 8
+          },
+          {
+            "x": 452,
+            "y": 607,
+            "w": 268,
+            "h": 603,
+            "node": 12
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 208,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 198,
+              "h": 1200,
+              "axis": "H",
+              "at": 604,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 211,
+              "y": 10,
+              "w": 2219,
+              "h": 1200,
+              "axis": "V",
+              "at": 449,
+              "children": [
+                5,
+                6
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 198,
+              "h": 594,
+              "partCode": "P902-U01-D-B01T01C01-01-F"
+            },
+            {
+              "x": 10,
+              "y": 607,
+              "w": 198,
+              "h": 603
+            },
+            {
+              "x": 211,
+              "y": 10,
+              "w": 238,
+              "h": 1200,
+              "axis": "H",
+              "at": 604,
+              "children": [
+                7,
+                8
+              ]
+            },
+            {
+              "x": 452,
+              "y": 10,
+              "w": 1978,
+              "h": 1200,
+              "axis": "V",
+              "at": 720,
+              "children": [
+                9,
+                10
+              ]
+            },
+            {
+              "x": 211,
+              "y": 10,
+              "w": 238,
+              "h": 594,
+              "partCode": "P902-U01-D-B01T01C01-02-F"
+            },
+            {
+              "x": 211,
+              "y": 607,
+              "w": 238,
+              "h": 603
+            },
+            {
+              "x": 452,
+              "y": 10,
+              "w": 268,
+              "h": 1200,
+              "axis": "H",
+              "at": 604,
+              "children": [
+                11,
+                12
+              ]
+            },
+            {
+              "x": 723,
+              "y": 10,
+              "w": 1707,
+              "h": 1200
+            },
+            {
+              "x": 452,
+              "y": 10,
+              "w": 268,
+              "h": 594,
+              "partCode": "P902-U01-D-B01T01C01-03-F"
+            },
+            {
+              "x": 452,
+              "y": 607,
+              "w": 268,
+              "h": 603
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P902-U01-D-B01T01C01-01-F",
+            "x": 10,
+            "y": 10,
+            "L": 198,
+            "W": 594,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-02-F",
+            "x": 211,
+            "y": 10,
+            "L": 238,
+            "W": 594,
+            "rotated": false
+          },
+          {
+            "code": "P902-U01-D-B01T01C01-03-F",
+            "x": 452,
+            "y": 10,
+            "L": 268,
+            "W": 594,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 208,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 604,
+            "x": 10,
+            "y": 10,
+            "length": 198,
+            "step": 2
+          },
+          {
+            "axis": "V",
+            "at": 449,
+            "x": 211,
+            "y": 10,
+            "length": 1200,
+            "step": 3
+          },
+          {
+            "axis": "H",
+            "at": 604,
+            "x": 211,
+            "y": 10,
+            "length": 238,
+            "step": 4
+          },
+          {
+            "axis": "V",
+            "at": 720,
+            "x": 452,
+            "y": 10,
+            "length": 1200,
+            "step": 5
+          },
+          {
+            "axis": "H",
+            "at": 604,
+            "x": 452,
+            "y": 10,
+            "length": 268,
+            "step": 6
+          }
+        ],
+        "schemaVersion": 2
+      }
+    ]
+  },
+  "preflight": {
+    "status": "DRAFT_NOT_RELEASED",
+    "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+    "inputSHA256": "523633ce01f8a992117d9beb8cf484400ec3404ecb136261396d701bcbd0d6c7",
+    "case": "02-three-drawers",
+    "designErrors": [],
+    "checks": {
+      "calculation": "PASS",
+      "independentFinalDimensions": "PASS",
+      "rawBandDeductionOnce": "PASS",
+      "uniquePartCodes": "PASS",
+      "nativeVsUnifiedCuts": "PASS",
+      "jsonRead": "PASS",
+      "nestingEngineValidation": "PASS",
+      "pieces": 23
+    },
+    "warnings": [
+      {
+        "code": "W01",
+        "message": "إكسسوارات عامة بلا مرجع تركيب/تخريم معتمد"
+      },
+      {
+        "code": "W02",
+        "message": "لم تُعتمد بعد الوصلات وتثبيت الرف/القاع/الظهر"
+      },
+      {
+        "code": "W03",
+        "message": "خريطة شريط المصدر مجمدة؛ بعض حواف خلف الإطار تظل معلّمة حتى مع ظهر خارجي. راجعها صراحة قبل أي اعتماد."
+      }
+    ],
+    "pilotHoldPoints": [
+      "موافقة صاحب المشروع على مدخلات وبصمة العينة وخريطة الشريط",
+      "تعيين الموردين والمنتجات ومواصفات التركيب",
+      "قياس الخامات والشريط والقاطع وضبط الماكينة",
+      "اعتماد السماحيات وخطة القياس والوصلات",
+      "توقيع مسؤول الورشة ومسؤول الفحص"
+    ],
+    "workflowBlocker": "PILOT-01: تصدير مجموعة الوحدات المحفوظة التي تشمل الركنة يصدر غلاف9 بدل12 ولا يمكن إعادة استيراده؛ يحتاج تصحيحًا محدودًا واختبارًا قبل اعتماد هذا المسار.",
+    "releaseApproval": null
+  },
+  "inspectionPoints": [
+    [
+      "الجسم W",
+      600,
+      "±1.0 مقترح"
+    ],
+    [
+      "الجسم H",
+      720,
+      "±1.0 مقترح"
+    ],
+    [
+      "عمق الجسم وحده",
+      560,
+      "±0.5 مقترح"
+    ],
+    [
+      "عمق الألواح بالظهر والواجهات دون المقابض",
+      586,
+      "مرجع فقط"
+    ],
+    [
+      "الصافي بين الجانبين",
+      564,
+      "±0.5 مقترح"
+    ],
+    [
+      "عرض صندوق كل درج من الخارج",
+      539,
+      "حسب سماحيات المجرى المعتمد؛ غير محددة الآن"
+    ],
+    [
+      "عمق صندوق كل درج",
+      500,
+      "±0.3 مقترح لحالة القص فقط"
+    ],
+    [
+      "عرض مقدمة/مؤخرة الصندوق",
+      503,
+      "±0.3 مقترح"
+    ],
+    [
+      "قاع الصندوق L",
+      503,
+      "±0.3 مقترح"
+    ],
+    [
+      "قاع الصندوق W",
+      464,
+      "±0.3 مقترح"
+    ],
+    [
+      "واجهة الدرج السفلي H",
+      200,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "واجهة الأوسط H",
+      240,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "واجهة العلوي H",
+      270,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "المسافة بين الواجهات",
+      3,
+      "±0.5 مقترح"
+    ],
+    [
+      "خلوص أعلى/أسفل وحافتي الواجهات الخارجي",
+      2,
+      "±0.5 مقترح"
+    ],
+    [
+      "خلوص المجرى لكل جهة",
+      12.5,
+      "يتوقف على كتالوج المورد؛ ليس سماحية معتمدة"
+    ],
+    [
+      "خلوص مؤخرة الصندوق إلى الوجه الداخلي للظهر",
+      60,
+      "بعدZ500 إلىZ560؛ أكبر من حد الإعداد30"
+    ],
+    [
+      "فرق قطري الجسم المطلق",
+      0,
+      "≤1.0 مقترح"
+    ]
+  ]
+}

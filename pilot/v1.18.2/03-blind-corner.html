@@ -1,0 +1,233 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>Blind Corner Kitchen Unit — Pilot draft</title><style>body{font:15px Arial;line-height:1.7;margin:30px;color:#17202b}h1,h2{color:#173b52}.hold{border:2px solid #a34b24;padding:14px;background:#fff3e8}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:12px}td,th{border:1px solid #999;padding:6px;vertical-align:top}th{background:#e5edf0}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;font-size:11px}svg{max-width:100%;height:auto}code{direction:ltr;unicode-bidi:embed}.page{break-before:page}@media print{body{margin:10mm}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}.hold{background:white}}</style><h1>Blind Corner Kitchen Unit</h1><h2>ركنة مطبخ عمياء — المخفي يسار</h2><p class="hold"><b>مسودة استعداد للتجربة — غير معتمدة للقص أو التخريم أو التجميع النهائي.</b> هذه عينة اختبار على منضدة بلا وزرة/أرجل/رخامة؛ ليست تغييرًا لافتراضيات المطبخ. صلاحية الحساب لا تعني تصريح ورشة. جميع القراءات الفعلية فارغة ولم نجرّب تصنيعًا.</p><p>المصدر v1.18.2 / <code>8ea1daec1146f4ae0259463cae19ae186166ae0c</code><br>بصمة مدخلات العينة SHA256: <code>f0da0ca8e45a595fa0d1297f6a848ea010f17d0e13479bce964eedba832c7030</code></p><h2>المدخلات والحدود</h2><table><thead><tr><th>بند</th><th>قيمة</th></tr></thead><tbody><tr><td>قالب</td><td>blindBaseLeft</td></tr><tr><td>الجسم W×H×D</td><td><bdi dir="ltr">1100 ×720×560 مم</bdi></td></tr><tr><td>الخامات/السمك</td><td>جسم وأرفف وصندوق HPL أبيض18؛ واجهات HPL بني18؛ ظهر وقاع MDF أبيض8</td></tr><tr><td>الإطار</td><td>الجوانب كاملة، الرأس والقاعدة بينهما؛ رأس كامل؛ لا شرائح تدعيم إضافية</td></tr><tr><td>الواجهات</td><td>أوفرلاي؛ خلوص محيط2، بين ضلف2/أدراج3؛ شريط1 مم حسب الجدول</td></tr><tr><td>الظهر</td><td>خارجي على الجسم بسمك8</td></tr><tr><td>الغلاف الخشبي مع الواجهات والظهر دون المقابض</td><td><bdi dir="ltr">1100×720×586 مم</bdi></td></tr><tr><td>الخشب الخام والعروق</td><td><bdi dir="ltr">2440×1220</bdi>، تشذيب10 لكل حد، سلاح3 مم. هذه مدخلات خطة مرجعية لا قياس ماكينة.</td></tr><tr><td>تخريم مُعتمد مسجل في المدخل</td><td>لا يوجد؛ بنود الإكسسوارات عامة، ومعطيات المورد مطلوبة</td></tr></tbody></table><h2>حسابات مرجعية مستقلة</h2><ol><li>جسم واحد وصافي عرض<bdi dir="ltr">1100−36=1064</bdi>؛ لا قاطع رأسي، والرف قطعة واحدة.</li><li><bdi dir="ltr">550+50+2+496+2=1100</bdi>: مخفي550، حشوة50، فاصل2، ضلفة496، وطرف أيمن2.</li><li>اللوح الثابت عندX0؛ الحشوة عندX550؛ الضلفة عندX602 إلى1098. ارتفاع الواجهات716 منY2.</li><li>عرض الضلفة496 لا يساوي الوصول الصافي: نهاية الحشوة600 إلىالوجه الداخلي للجنب1082 يعطي482 قبل خصم بروز أي إكسسوار.</li><li>المفصلة على يمين ضلفة الوصول فقط. لا مقبض أو مفصلة على المخفي أو الحشوة.</li></ol><h2>رسم استرشادي من قطع العينة</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 420"><polygon points="567.6,312.88 567.6,30.94 569.01,30 569.01,311.94" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>لوح ظهر خلفي</title></polygon><polygon points="136.85,312.88 136.85,30.94 567.6,30.94 567.6,312.88" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>لوح ظهر خلفي</title></polygon><polygon points="136.85,30.94 138.26,30 569.01,30 567.6,30.94" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>لوح ظهر خلفي</title></polygon><polygon points="461.87,378.67 461.87,371.62 560.55,305.83 560.55,312.88" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>قاعدة الجسم</title></polygon><polygon points="45.22,371.62 143.9,305.83 560.55,305.83 461.87,371.62" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>قاعدة الجسم</title></polygon><polygon points="468.92,378.67 468.92,96.73 567.6,30.94 567.6,312.88" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب يمين</title></polygon><polygon points="461.87,241.22 461.87,234.17 560.55,168.39 560.55,175.44" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رف فتحة 1 / مستوى 1 / خلية 1 رقم 1</title></polygon><polygon points="45.22,234.17 143.9,168.39 560.55,168.39 461.87,234.17" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رف فتحة 1 / مستوى 1 / خلية 1 رقم 1</title></polygon><polygon points="461.87,103.77 461.87,96.73 560.55,30.94 560.55,37.99" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رأس الجسم</title></polygon><polygon points="461.87,96.73 560.55,30.94 567.6,30.94 468.92,96.73" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب يمين</title></polygon><polygon points="45.22,378.67 45.22,96.73 143.9,30.94 143.9,312.88" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب شمال</title></polygon><polygon points="45.22,96.73 143.9,30.94 560.55,30.94 461.87,96.73" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رأس الجسم</title></polygon><polygon points="38.17,96.73 136.85,30.94 143.9,30.94 45.22,96.73" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب شمال</title></polygon><polygon points="45.22,378.67 45.22,371.62 461.87,371.62 461.87,378.67" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>قاعدة الجسم</title></polygon><polygon points="461.87,378.67 461.87,96.73 468.92,96.73 468.92,378.67" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب يمين</title></polygon><polygon points="464.96,380 464.96,99.62 468.13,97.51 468.13,377.89" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>ضلفة وصول الركنة</title></polygon><polygon points="270.74,380 270.74,99.62 464.96,99.62 464.96,380" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>ضلفة وصول الركنة</title></polygon><polygon points="45.22,241.22 45.22,234.17 461.87,234.17 461.87,241.22" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رف فتحة 1 / مستوى 1 / خلية 1 رقم 1</title></polygon><polygon points="269.95,380 269.95,99.62 273.12,97.51 273.12,377.89" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>حشوة ركن</title></polygon><polygon points="250.37,380 250.37,99.62 253.54,97.51 253.54,377.89" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>واجهة ثابتة للركنة</title></polygon><polygon points="250.37,380 250.37,99.62 269.95,99.62 269.95,380" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>حشوة ركن</title></polygon><polygon points="35,380 35,99.62 250.37,99.62 250.37,380" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>واجهة ثابتة للركنة</title></polygon><polygon points="270.74,99.62 273.91,97.51 468.13,97.51 464.96,99.62" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>ضلفة وصول الركنة</title></polygon><polygon points="38.17,378.67 38.17,96.73 45.22,96.73 45.22,378.67" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>جنب شمال</title></polygon><polygon points="45.22,103.77 45.22,96.73 461.87,96.73 461.87,103.77" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>رأس الجسم</title></polygon><polygon points="250.37,99.62 253.54,97.51 273.12,97.51 269.95,99.62" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>حشوة ركن</title></polygon><polygon points="35,99.62 38.17,97.51 253.54,97.51 250.37,99.62" fill="#ddd" fill-opacity=".13" stroke="#aaa" stroke-width=".6"><title>واجهة ثابتة للركنة</title></polygon></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 435" role="img" aria-label="مسقط بالأبعاد بالمليمتر"><rect width="650" height="435" fill="white"/><g data-drawing-part="TP_left"><rect x="55" y="30" width="8.38" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B02 · جنب شمال · 18 × 720 مم</title></g><g data-drawing-part="TP_right"><rect x="558.43" y="30" width="8.38" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B01 · جنب يمين · 18 × 720 مم</title></g><g data-drawing-part="TP_bottom"><rect x="63.38" y="356.63" width="495.06" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B04 · قاعدة الجسم · 1064 × 18 مم</title></g><g data-drawing-part="TP_top"><rect x="63.38" y="30" width="495.06" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B03 · رأس الجسم · 1064 × 18 مم</title></g><g data-drawing-part="TP_shelf_b0t0c0_0"><rect x="63.38" y="193.31" width="495.06" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>S-B01T01C01-01 · رف فتحة 1 / مستوى 1 / خلية 1 رقم 1 · 1064 × 18 مم</title></g><g data-drawing-part="TP_back"><rect x="55" y="30" width="511.81" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>BK01 · لوح ظهر خلفي · 1100 × 720 مم</title><text x="310.9" y="197.5" font-size="9" text-anchor="middle">BK01</text></g><g data-drawing-part="TP_blindFixed"><rect x="55" y="30.93" width="255.9" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindFixed · واجهة ثابتة للركنة · 550 × 716 مم</title><text x="182.95" y="197.5" font-size="9" text-anchor="middle">X-blindFixed</text></g><g data-drawing-part="TP_blindDoor"><rect x="335.1" y="30.93" width="230.78" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindDoor · ضلفة وصول الركنة · 496 × 716 مم</title><text x="450.49" y="197.5" font-size="9" text-anchor="middle">X-blindDoor</text></g><g data-drawing-part="TP_blindFiller"><rect x="310.9" y="30.93" width="23.26" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindFiller · حشوة ركن · 50 × 716 مم</title></g><path d="M55 390H566.81 M35 365V30" stroke="#24688a"/><text x="320" y="410" text-anchor="middle" font-size="13">1100 مم</text><text x="25" y="24" font-size="13">720 مم</text></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 435" role="img" aria-label="مسقط بالأبعاد بالمليمتر"><rect width="650" height="435" fill="white"/><g data-drawing-part="TP_left"><rect x="63.38" y="30" width="260.56" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B02 · جنب شمال · 560 × 720 مم</title><text x="193.65" y="197.5" font-size="9" text-anchor="middle">B02</text></g><g data-drawing-part="TP_right"><rect x="63.38" y="30" width="260.56" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B01 · جنب يمين · 560 × 720 مم</title><text x="193.65" y="197.5" font-size="9" text-anchor="middle">B01</text></g><g data-drawing-part="TP_bottom"><rect x="63.38" y="356.63" width="260.56" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B04 · قاعدة الجسم · 560 × 18 مم</title></g><g data-drawing-part="TP_top"><rect x="63.38" y="30" width="260.56" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>B03 · رأس الجسم · 560 × 18 مم</title></g><g data-drawing-part="TP_shelf_b0t0c0_0"><rect x="63.38" y="193.31" width="260.56" height="8.38" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>S-B01T01C01-01 · رف فتحة 1 / مستوى 1 / خلية 1 رقم 1 · 560 × 18 مم</title></g><g data-drawing-part="TP_back"><rect x="323.93" y="30" width="3.72" height="335" fill="#f5f4f0" fill-opacity=".65" stroke="#4a535b" stroke-width="0.8"/><title>BK01 · لوح ظهر خلفي · 8 × 720 مم</title></g><g data-drawing-part="TP_blindFixed"><rect x="55" y="30.93" width="8.38" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindFixed · واجهة ثابتة للركنة · 18 × 716 مم</title></g><g data-drawing-part="TP_blindDoor"><rect x="55" y="30.93" width="8.38" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindDoor · ضلفة وصول الركنة · 18 × 716 مم</title></g><g data-drawing-part="TP_blindFiller"><rect x="55" y="30.93" width="8.38" height="333.14" fill="#946c4f" fill-opacity=".18" stroke="#4a535b" stroke-width="0.8"/><title>X-blindFiller · حشوة ركن · 18 × 716 مم</title></g><path d="M55 390H327.65 M35 365V30" stroke="#24688a"/><text x="320" y="410" text-anchor="middle" font-size="13">586 مم</text><text x="25" y="24" font-size="13">720 مم</text></svg><p>الرسوم ليست باترون تخريم أو CNC. تتبع الهوية الأصلية لكل قطعة وفق البيان.</p><h2>الخامات</h2><table><thead><tr><th>الكود</th><th>الاسم</th><th>السمك</th><th>العروق</th><th>اللوح الاسمي</th></tr></thead><tbody><tr><td>MAT-0004</td><td>كونتر HPL أبيض 18 مم</td><td>18</td><td>free</td><td><bdi dir="ltr">2440×1220</bdi></td></tr><tr><td>MAT-0005</td><td>MDF أبيض 8 مم</td><td>8</td><td>free</td><td><bdi dir="ltr">2440×1220</bdi></td></tr><tr><td>MAT-0001</td><td>كونتر HPL بني 18 مم</td><td>18</td><td>L</td><td><bdi dir="ltr">2440×1220</bdi></td></tr></tbody></table><h2>الإكسسوارات</h2><table><thead><tr><th>الكود</th><th>البند</th><th>الكمية</th><th>الوحدة</th><th>الطول الممثل/المختار</th><th>مرجع تركيب معتمد</th></tr></thead><tbody><tr><td>ACC-0001</td><td>مقبض معدني</td><td>1</td><td>piece</td><td>96</td><td>غير متوفر؛ يحتاج مورد</td></tr><tr><td>ACC-0003</td><td>مفصلة عادية</td><td>2</td><td>piece</td><td>غير محدد</td><td>غير متوفر؛ يحتاج مورد</td></tr></tbody></table><p>96 مم للمقبض شكل ممثل، وليس إثبات تباعد ثقوب. طول مجرى500 مم ممثل للصندوق؛ ليس رقم منتج تجاري معتمد.</p><h2 class="page">بيان القطعيات — صف واحد لكل قطعة</h2><p>الأبعاد النهائية تشمل الشريط المختار؛ الخام قبله. لا تخصم الشريط مرة أخرى، ولا تضف سلاح3 مم إلىمقاس قطعة. ترتيبL/W ليس اختيارًا آليًا لأطول ضلع. الحوافL−/L+/W−/W+ تقابل مفاتيح البرنامج top/bottom/left/right.</p><table><thead><tr><th>الكود/القطعة</th><th>نهائي L×W×T</th><th>خام L×W×T</th><th>الخامة</th><th>العروق</th><th>حواف الشريط</th></tr></thead><tbody><tr><td><bdi dir="ltr">P903-U01-B02</bdi> / جنب شمال</td><td><bdi dir="ltr">720×560×18</bdi></td><td><bdi dir="ltr">718×558×18</bdi></td><td>MAT-0004</td><td>L</td><td>L−، L+، W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-B01</bdi> / جنب يمين</td><td><bdi dir="ltr">720×560×18</bdi></td><td><bdi dir="ltr">718×558×18</bdi></td><td>MAT-0004</td><td>L</td><td>L−، L+، W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-B04</bdi> / قاعدة الجسم</td><td><bdi dir="ltr">1064×560×18</bdi></td><td><bdi dir="ltr">1064×558×18</bdi></td><td>MAT-0004</td><td>L</td><td>W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-B03</bdi> / رأس الجسم</td><td><bdi dir="ltr">1064×560×18</bdi></td><td><bdi dir="ltr">1064×558×18</bdi></td><td>MAT-0004</td><td>L</td><td>W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-S-B01T01C01-01</bdi> / رف فتحة 1 / مستوى 1 / خلية 1 رقم 1</td><td><bdi dir="ltr">1064×560×18</bdi></td><td><bdi dir="ltr">1064×559×18</bdi></td><td>MAT-0004</td><td>L</td><td>W−</td></tr><tr><td><bdi dir="ltr">P903-U01-BK01</bdi> / لوح ظهر خلفي</td><td><bdi dir="ltr">720×1100×8</bdi></td><td><bdi dir="ltr">720×1100×8</bdi></td><td>MAT-0005</td><td>L</td><td>لا</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindFixed</bdi> / واجهة ثابتة للركنة</td><td><bdi dir="ltr">716×550×18</bdi></td><td><bdi dir="ltr">714×548×18</bdi></td><td>MAT-0001</td><td>L</td><td>L−، L+، W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindDoor</bdi> / ضلفة وصول الركنة</td><td><bdi dir="ltr">716×496×18</bdi></td><td><bdi dir="ltr">714×494×18</bdi></td><td>MAT-0001</td><td>L</td><td>L−، L+، W−، W+</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindFiller</bdi> / حشوة ركن</td><td><bdi dir="ltr">716×50×18</bdi></td><td><bdi dir="ltr">714×48×18</bdi></td><td>MAT-0001</td><td>L</td><td>L−، L+، W−، W+</td></tr></tbody></table><p>خريطة المصدر مجمدة كما حسبها الإصدار؛ بعض حواف خلف الإطار ما زالت معلّمة مع الظهر الخارجي. لا تحذف شريطًا من الورقة في الورشة دون إعادة إصدار المقاسات وبصمة العينة بعد موافقة.</p><h2>عمليات مطلوبة ومسار التجميع والقياس</h2><ol><li>اعتماد اليسار كجانب مخفي وعرض550 وحشوة50، وتجهيز نموذج مجاور/قالب حائط لاختبار الفتح فعليًا؛50 ليس ضمان خلوص لكل مطبخ.</li><li>قص وقياس الألواح وشريط الحواف كما في الملف؛ الظهر خارجي ولا يوجد مجرى في هذه العينة.</li><li>تجميع الجسم والظهر والرف المتصل قبل تثبيت الواجهة الثابتة والحشوة؛ لا نفترض إمكان إخراج الرف لاحقًا عبر فتحة الوصول الصغيرة.</li><li>تثبيت الواجهة الثابتة والحشوة بوصلة معتمدة قابلة للفحص، ثم ضلفة الوصول فقط بمفصلتيها.</li><li>فحص الوصول الفعلي وبروز المفصلات وفتحة الضلفة على النموذج المجاور؛ لا تعتمد حركة3D كشهادة فتح.</li><li>اختبار فتح وغلق أولي دون حمل، وتوثيق أي احتكاك أو عائق وصول قبل الموافقة علىالتنفيذ المتكرر.</li></ol><h2>تعليمات كل قطعة من المحرك</h2><table><thead><tr><th>الكود</th><th>العمليات</th></tr></thead><tbody><tr><td><bdi dir="ltr">P903-U01-B02</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-B01</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-B04</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-B03</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-S-B01T01C01-01</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-BK01</bdi></td><td>مراجعة طريقة تثبيت الظهر</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindFixed</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindDoor</bdi></td><td>لصق شريط الحواف حسب المخطط؛ تحديد ثقوب المفصلات بعد اختيار الموديل</td></tr><tr><td><bdi dir="ltr">P903-U01-X-blindFiller</bdi></td><td>لصق شريط الحواف حسب المخطط</td></tr></tbody></table><h2>Preflight — نتيجة العينة</h2><p>أخطاء حسابية مكتشفة:0؛ تحقق الأبعاد المستقلة والعدد والخامة والمقارنة بين المحرك والمصمم الموحد وقراءةJSON: ناجح. حالة الإطلاق للورشة: <b>انتظار الاعتماد/بيانات المورد والماكينة</b>. ليس في البرنامج حتى الآن زر إلزامي جديد يفرض نموذج الموافقات هذا.</p><p class="hold">PILOT-01: تصدير مجموعة الوحدات المحفوظة التي تشمل الركنة يصدر غلاف9 بدل12 ولا يمكن إعادة استيراده؛ يحتاج تصحيحًا محدودًا واختبارًا قبل اعتماد هذا المسار.</p><ol><li>W01 — إكسسوارات عامة بلا مرجع تركيب/تخريم معتمد</li><li>W02 — لم تُعتمد بعد الوصلات وتثبيت الرف/القاع/الظهر</li><li>W03 — خريطة شريط المصدر مجمدة؛ بعض حواف خلف الإطار تظل معلّمة حتى مع ظهر خارجي. راجعها صراحة قبل أي اعتماد.</li></ol><ol><li>موافقة صاحب المشروع على مدخلات وبصمة العينة وخريطة الشريط</li><li>تعيين الموردين والمنتجات ومواصفات التركيب</li><li>قياس الخامات والشريط والقاطع وضبط الماكينة</li><li>اعتماد السماحيات وخطة القياس والوصلات</li><li>توقيع مسؤول الورشة ومسؤول الفحص</li></ol><h2 class="page">نموذج القياس قبل وبعد التجميع</h2><p>هذا جدول القياسات التجميعية. ملفinspection.csv المرافق يشمل قياسات الخام والنهائي لكل قطعة. ارصد قياساتL/W قبل الشريط وبعده على كود القطعة نفسه؛Δ=الفعلي−المتوقع. للسماحيات المقترحة خانة اعتماد مستقلة، ولا يجوز تحويلها إلىقرار قبول تلقائي.</p><table><thead><tr><th>بند</th><th>المتوقع مم</th><th>مقترح للمراجعة فقط</th><th>الفعلي1</th><th>الفعلي2</th><th>Δ/فرق الأقطار</th><th>السبب/الإجراء</th><th>المفتش/التاريخ</th></tr></thead><tbody><tr><td>الجسم W</td><td>1100</td><td>±1.0 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>الجسم H</td><td>720</td><td>±1.0 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عمق الجسم وحده</td><td>560</td><td>±0.5 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عمق الألواح بالظهر والواجهة دون المقابض</td><td>586</td><td>مرجع فقط</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>الصافي بين الجانبين</td><td>1064</td><td>±0.5 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عرض الجزء الثابت المخفي</td><td>550</td><td>±0.5 مقترح بعد الشريط</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عرض الحشوة</td><td>50</td><td>±0.5 مقترح بعد الشريط</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عرض الضلفة النهائي</td><td>496</td><td>±0.5 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>بداية الضلفة X</td><td>602</td><td>±0.5 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>فتحة الوصول الهندسية دون بروز المفصلات</td><td>482</td><td>مرجع600 إلى1082؛ ليست عرض الضلفة496</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>عرض الرف المتصل</td><td>1064</td><td>±0.5 مقترح بعد الشريط</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>خلوص الرف خلفيًا</td><td>0</td><td>ملامسة الظهر حسب العينة؛ قياس عملي دون قوة</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>الفاصل بين الحشوة والضلفة</td><td>2</td><td>±0.5 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>فرق قطري الجسم المطلق</td><td>0</td><td>≤1.0 مقترح</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><h2>بيانات يجب استكمالها</h2><table><thead><tr><th>بند</th><th>المطلوب تسجيله</th></tr></thead><tbody><tr><td>الخامات والشريط</td><td>شركة/منتج/دفعة/سمك فعلي عدة نقاط/اتجاه عروق/سمك الشريط الفعلي بعد اللصق</td></tr><tr><td>الماكينة</td><td>نوع ورقم المنشار/القاطع/الفريزة، سلاح فعلي، مقاسات تشذيب، ضبط الزاوية، مرجع التشغيل وترتيبه</td></tr><tr><td>الوصلات</td><td>نوع وربط كل اتصال جسم/رف/ظهر/قاع أو واجهة ثابتة، المقاس والعدد ومخطط التخريم</td></tr><tr><td>المورد</td><td>رقم موديل المفصلة/المقبض/المجرى ونشرة القياسات والخلوصات وثقوب التثبيت</td></tr><tr><td>القياس</td><td>اسم الأداة ودقتها وآخر تحقق، درجة حرارة/ظروف إن لزم، مسؤول التنفيذ والفحص</td></tr><tr><td>الاعتماد</td><td>موافقة المدخلات، اختيار السماحيات، إغلاق التحذيرات بمراجع، ثم توقيع إطلاق تجريبي</td></tr></tbody></table><h2>قرار العينة</h2><p>المدخلات معتمدة؟ ____ الخامات/المورد؟ ____ الماكينة/الوصلات؟ ____ السماحيات؟ ____<br>قرار: □ انتظار بيانات □ إعادة إعداد/إصدار □ سماح بتجربة محدودة معتمدة<br>الاسم/التاريخ/المرجع: ______________________</p><h2 class="page">المدخل الكامل المستقل</h2><p>نسخة نصية كاملة من ملف الوحدة؛ يمكن حفظ الملف المرافق03-blind-corner.unit.json واستيراده فيv1.18.2. المعاينة لا تمنح تصريح تصنيع.</p><pre>{
+  &quot;app&quot;: &quot;FurnitureDesignStudio&quot;,
+  &quot;version&quot;: 12,
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;pilot-03-blind-corner&quot;,
+      &quot;name&quot;: &quot;مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار&quot;,
+      &quot;data&quot;: {
+        &quot;model&quot;: {
+          &quot;W&quot;: 1100,
+          &quot;H&quot;: 720,
+          &quot;D&quot;: 560,
+          &quot;T&quot;: 18,
+          &quot;FT&quot;: 18,
+          &quot;B&quot;: 8,
+          &quot;E&quot;: 1,
+          &quot;G&quot;: 2,
+          &quot;mount&quot;: &quot;overlay&quot;,
+          &quot;assembly&quot;: &quot;sides&quot;,
+          &quot;back&quot;: &quot;overlay&quot;,
+          &quot;groove&quot;: 8,
+          &quot;setback&quot;: 10,
+          &quot;rail&quot;: 100,
+          &quot;openTop&quot;: false,
+          &quot;bays&quot;: 1,
+          &quot;shelves&quot;: 1,
+          &quot;ratios&quot;: &quot;&quot;,
+          &quot;hinge&quot;: &quot;right&quot;,
+          &quot;slideClearance&quot;: 12.5,
+          &quot;drawerT&quot;: 18,
+          &quot;drawerTopOffset&quot;: 30,
+          &quot;drawerBottomOffset&quot;: 30,
+          &quot;faceGap&quot;: 3,
+          &quot;doorGap&quot;: 2,
+          &quot;finish&quot;: &quot;wood&quot;,
+          &quot;baseType&quot;: &quot;none&quot;,
+          &quot;baseHeight&quot;: 150,
+          &quot;baseRecess&quot;: 50,
+          &quot;shelfRecess&quot;: 0,
+          &quot;shelfType&quot;: &quot;adjustable&quot;,
+          &quot;hasBack&quot;: &quot;yes&quot;,
+          &quot;hasLeft&quot;: true,
+          &quot;hasRight&quot;: true,
+          &quot;hasTop&quot;: true,
+          &quot;hasBottom&quot;: true,
+          &quot;bayExact&quot;: &quot;&quot;,
+          &quot;drawerDepth&quot;: 0,
+          &quot;drawerRearClearance&quot;: 30,
+          &quot;drawerBottomT&quot;: 8,
+          &quot;drawerBottomMode&quot;: &quot;inside&quot;,
+          &quot;drawerBottomRise&quot;: 10,
+          &quot;backSections&quot;: 1,
+          &quot;extraRails&quot;: 0,
+          &quot;deskPedWidth&quot;: 350,
+          &quot;deskPedSide&quot;: &quot;left&quot;,
+          &quot;deskShelfDepth&quot;: 0,
+          &quot;deskRearRailHeight&quot;: 110,
+          &quot;deskShelvesLeft&quot;: 2,
+          &quot;deskShelvesRight&quot;: 2,
+          &quot;deskShelfPositionsLeft&quot;: [],
+          &quot;deskShelfPositionsRight&quot;: [],
+          &quot;deskCells&quot;: null,
+          &quot;blindCorner&quot;: {
+            &quot;version&quot;: 1,
+            &quot;side&quot;: &quot;left&quot;,
+            &quot;hidden&quot;: 550,
+            &quot;filler&quot;: 50
+          },
+          &quot;kitchenProfile&quot;: {
+            &quot;version&quot;: 1,
+            &quot;baseH&quot;: 720,
+            &quot;baseD&quot;: 560,
+            &quot;plinth&quot;: 150,
+            &quot;worktopT&quot;: 30,
+            &quot;worktopD&quot;: 600,
+            &quot;wallH&quot;: 800,
+            &quot;wallD&quot;: 350,
+            &quot;gap&quot;: 600
+          },
+          &quot;materialSet&quot;: {
+            &quot;version&quot;: 2,
+            &quot;body&quot;: {
+              &quot;code&quot;: &quot;MAT-0004&quot;,
+              &quot;name&quot;: &quot;كونتر HPL أبيض 18 مم&quot;,
+              &quot;core&quot;: &quot;كونتر HPL&quot;,
+              &quot;T&quot;: 18,
+              &quot;finishId&quot;: &quot;solid-white&quot;,
+              &quot;sheetL&quot;: 2440,
+              &quot;sheetW&quot;: 1220,
+              &quot;sheetGrain&quot;: &quot;free&quot;,
+              &quot;price&quot;: null,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;front&quot;: {
+              &quot;code&quot;: &quot;MAT-0001&quot;,
+              &quot;name&quot;: &quot;كونتر HPL بني 18 مم&quot;,
+              &quot;core&quot;: &quot;كونتر HPL&quot;,
+              &quot;T&quot;: 18,
+              &quot;finishId&quot;: &quot;walnut&quot;,
+              &quot;sheetL&quot;: 2440,
+              &quot;sheetW&quot;: 1220,
+              &quot;sheetGrain&quot;: &quot;L&quot;,
+              &quot;price&quot;: null,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;back&quot;: {
+              &quot;code&quot;: &quot;MAT-0005&quot;,
+              &quot;name&quot;: &quot;MDF أبيض 8 مم&quot;,
+              &quot;core&quot;: &quot;MDF&quot;,
+              &quot;T&quot;: 8,
+              &quot;finishId&quot;: &quot;solid-white&quot;,
+              &quot;sheetL&quot;: 2440,
+              &quot;sheetW&quot;: 1220,
+              &quot;sheetGrain&quot;: &quot;free&quot;,
+              &quot;price&quot;: null,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;bottom&quot;: {
+              &quot;code&quot;: &quot;MAT-0005&quot;,
+              &quot;name&quot;: &quot;MDF أبيض 8 مم&quot;,
+              &quot;core&quot;: &quot;MDF&quot;,
+              &quot;T&quot;: 8,
+              &quot;finishId&quot;: &quot;solid-white&quot;,
+              &quot;sheetL&quot;: 2440,
+              &quot;sheetW&quot;: 1220,
+              &quot;sheetGrain&quot;: &quot;free&quot;,
+              &quot;price&quot;: null,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            }
+          },
+          &quot;appearance&quot;: {
+            &quot;version&quot;: 1,
+            &quot;body&quot;: &quot;solid-white&quot;,
+            &quot;front&quot;: &quot;walnut&quot;,
+            &quot;grainScale&quot;: 1
+          },
+          &quot;accessorySet&quot;: {
+            &quot;version&quot;: 1,
+            &quot;bar&quot;: {
+              &quot;code&quot;: &quot;ACC-0001&quot;,
+              &quot;name&quot;: &quot;مقبض معدني&quot;,
+              &quot;kind&quot;: &quot;bar&quot;,
+              &quot;price&quot;: null,
+              &quot;unit&quot;: &quot;piece&quot;,
+              &quot;lengthMm&quot;: null,
+              &quot;color&quot;: &quot;#53616e&quot;,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;knob&quot;: {
+              &quot;code&quot;: &quot;ACC-0002&quot;,
+              &quot;name&quot;: &quot;مقبض زرار معدني&quot;,
+              &quot;kind&quot;: &quot;knob&quot;,
+              &quot;price&quot;: null,
+              &quot;unit&quot;: &quot;piece&quot;,
+              &quot;lengthMm&quot;: null,
+              &quot;color&quot;: &quot;#53616e&quot;,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;hinge&quot;: {
+              &quot;code&quot;: &quot;ACC-0003&quot;,
+              &quot;name&quot;: &quot;مفصلة عادية&quot;,
+              &quot;kind&quot;: &quot;hinge&quot;,
+              &quot;price&quot;: null,
+              &quot;unit&quot;: &quot;piece&quot;,
+              &quot;lengthMm&quot;: null,
+              &quot;color&quot;: &quot;#53616e&quot;,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            },
+            &quot;slide&quot;: {
+              &quot;code&quot;: &quot;ACC-0004&quot;,
+              &quot;name&quot;: &quot;مجرى درج عادي — حسب مقاس الصندوق&quot;,
+              &quot;kind&quot;: &quot;slide&quot;,
+              &quot;price&quot;: null,
+              &quot;unit&quot;: &quot;pair&quot;,
+              &quot;lengthMm&quot;: null,
+              &quot;color&quot;: &quot;#53616e&quot;,
+              &quot;active&quot;: true,
+              &quot;revision&quot;: 1
+            }
+          }
+        },
+        &quot;bayModes&quot;: [
+          &quot;open&quot;
+        ],
+        &quot;bayShelves&quot;: [
+          1
+        ],
+        &quot;bayDrawers&quot;: [
+          3
+        ],
+        &quot;bayZones&quot;: [
+          null
+        ],
+        &quot;bayDrawerHeights&quot;: [
+          &quot;&quot;
+        ],
+        &quot;bayTiers&quot;: [
+          [
+            {
+              &quot;height&quot;: null,
+              &quot;columns&quot;: [
+                {
+                  &quot;mode&quot;: &quot;open&quot;,
+                  &quot;shelves&quot;: 1,
+                  &quot;drawers&quot;: 3,
+                  &quot;heights&quot;: &quot;&quot;,
+                  &quot;shelfPositions&quot;: &quot;&quot;,
+                  &quot;shelfDepth&quot;: &quot;&quot;,
+                  &quot;doorCount&quot;: 1,
+                  &quot;hinge&quot;: &quot;right&quot;,
+                  &quot;shelfSlots&quot;: null
+                }
+              ]
+            }
+          ]
+        ],
+        &quot;partConfig&quot;: {},
+        &quot;template&quot;: &quot;blindBaseLeft&quot;,
+        &quot;category&quot;: &quot;kitchen&quot;,
+        &quot;overrides&quot;: {},
+        &quot;cutExcluded&quot;: [],
+        &quot;deletedParts&quot;: []
+      }
+    }
+  ]
+}</pre></html>

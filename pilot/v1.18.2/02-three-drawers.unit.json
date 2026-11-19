@@ -1,0 +1,227 @@
+{
+  "app": "FurnitureDesignStudio",
+  "version": 12,
+  "items": [
+    {
+      "id": "pilot-02-three-drawers",
+      "name": "مسودة غير معتمدة · علبة بثلاثة أدراج مختلفة الارتفاع",
+      "data": {
+        "model": {
+          "W": 600,
+          "H": 720,
+          "D": 560,
+          "T": 18,
+          "FT": 18,
+          "B": 8,
+          "E": 1,
+          "G": 2,
+          "mount": "overlay",
+          "assembly": "sides",
+          "back": "overlay",
+          "groove": 8,
+          "setback": 10,
+          "rail": 100,
+          "openTop": false,
+          "bays": 1,
+          "shelves": 0,
+          "ratios": "",
+          "hinge": "right",
+          "slideClearance": 12.5,
+          "drawerT": 18,
+          "drawerTopOffset": 30,
+          "drawerBottomOffset": 30,
+          "faceGap": 3,
+          "doorGap": 2,
+          "finish": "wood",
+          "baseType": "none",
+          "baseHeight": 150,
+          "baseRecess": 50,
+          "shelfRecess": 0,
+          "shelfType": "adjustable",
+          "hasBack": "yes",
+          "hasLeft": true,
+          "hasRight": true,
+          "hasTop": true,
+          "hasBottom": true,
+          "bayExact": "",
+          "drawerDepth": 500,
+          "drawerRearClearance": 30,
+          "drawerBottomT": 8,
+          "drawerBottomMode": "inside",
+          "drawerBottomRise": 10,
+          "backSections": 1,
+          "extraRails": 0,
+          "deskPedWidth": 350,
+          "deskPedSide": "left",
+          "deskShelfDepth": 0,
+          "deskRearRailHeight": 110,
+          "deskShelvesLeft": 2,
+          "deskShelvesRight": 2,
+          "deskShelfPositionsLeft": [],
+          "deskShelfPositionsRight": [],
+          "deskCells": null,
+          "kitchenProfile": {
+            "version": 1,
+            "baseH": 720,
+            "baseD": 560,
+            "plinth": 150,
+            "worktopT": 30,
+            "worktopD": 600,
+            "wallH": 800,
+            "wallD": 350,
+            "gap": 600
+          },
+          "materialSet": {
+            "version": 2,
+            "body": {
+              "code": "MAT-0004",
+              "name": "كونتر HPL أبيض 18 مم",
+              "core": "كونتر HPL",
+              "T": 18,
+              "finishId": "solid-white",
+              "sheetL": 2440,
+              "sheetW": 1220,
+              "sheetGrain": "free",
+              "price": null,
+              "active": true,
+              "revision": 1
+            },
+            "front": {
+              "code": "MAT-0001",
+              "name": "كونتر HPL بني 18 مم",
+              "core": "كونتر HPL",
+              "T": 18,
+              "finishId": "walnut",
+              "sheetL": 2440,
+              "sheetW": 1220,
+              "sheetGrain": "L",
+              "price": null,
+              "active": true,
+              "revision": 1
+            },
+            "back": {
+              "code": "MAT-0005",
+              "name": "MDF أبيض 8 مم",
+              "core": "MDF",
+              "T": 8,
+              "finishId": "solid-white",
+              "sheetL": 2440,
+              "sheetW": 1220,
+              "sheetGrain": "free",
+              "price": null,
+              "active": true,
+              "revision": 1
+            },
+            "bottom": {
+              "code": "MAT-0005",
+              "name": "MDF أبيض 8 مم",
+              "core": "MDF",
+              "T": 8,
+              "finishId": "solid-white",
+              "sheetL": 2440,
+              "sheetW": 1220,
+              "sheetGrain": "free",
+              "price": null,
+              "active": true,
+              "revision": 1
+            }
+          },
+          "appearance": {
+            "version": 1,
+            "body": "solid-white",
+            "front": "walnut",
+            "grainScale": 1
+          },
+          "accessorySet": {
+            "version": 1,
+            "bar": {
+              "code": "ACC-0001",
+              "name": "مقبض معدني",
+              "kind": "bar",
+              "price": null,
+              "unit": "piece",
+              "lengthMm": null,
+              "color": "#53616e",
+              "active": true,
+              "revision": 1
+            },
+            "knob": {
+              "code": "ACC-0002",
+              "name": "مقبض زرار معدني",
+              "kind": "knob",
+              "price": null,
+              "unit": "piece",
+              "lengthMm": null,
+              "color": "#53616e",
+              "active": true,
+              "revision": 1
+            },
+            "hinge": {
+              "code": "ACC-0003",
+              "name": "مفصلة عادية",
+              "kind": "hinge",
+              "price": null,
+              "unit": "piece",
+              "lengthMm": null,
+              "color": "#53616e",
+              "active": true,
+              "revision": 1
+            },
+            "slide": {
+              "code": "ACC-0004",
+              "name": "مجرى درج عادي — حسب مقاس الصندوق",
+              "kind": "slide",
+              "price": null,
+              "unit": "pair",
+              "lengthMm": null,
+              "color": "#53616e",
+              "active": true,
+              "revision": 1
+            }
+          }
+        },
+        "bayModes": [
+          "drawer"
+        ],
+        "bayShelves": [
+          0
+        ],
+        "bayDrawers": [
+          3
+        ],
+        "bayZones": [
+          null
+        ],
+        "bayDrawerHeights": [
+          ""
+        ],
+        "bayTiers": [
+          [
+            {
+              "height": null,
+              "columns": [
+                {
+                  "mode": "drawer",
+                  "shelves": 0,
+                  "drawers": 3,
+                  "heights": "200,240,270",
+                  "shelfPositions": "",
+                  "shelfDepth": "",
+                  "doorCount": 1,
+                  "hinge": "right",
+                  "shelfSlots": null
+                }
+              ]
+            }
+          ]
+        ],
+        "partConfig": {},
+        "template": "drawer3",
+        "category": "kitchen",
+        "overrides": {},
+        "cutExcluded": [],
+        "deletedParts": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "status": "DRAFT_FOR_OWNER_REVIEW",
+  "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+  "htmlSHA256": "53870519cf44d7f851ff7a5f5f3ce2a2c2070aeb87e831785125e88bd04b08c6",
+  "samples": [
+    {
+      "id": "01-grooved-back",
+      "title": "Kitchen Cabinet with Grooved Back",
+      "arabic": "علبة مطبخ بظهر داخل مجرى",
+      "inputSHA256": "ff9a016711605cf077fb7dcae7d543ee7e905505311de3d241ec58cf92204414",
+      "parts": 7,
+      "materials": 3,
+      "sheetsFound": 3,
+      "softwareChecks": "PASS",
+      "pilotRelease": "NOT_RELEASED",
+      "files": [
+        "01-grooved-back.html",
+        "01-grooved-back.unit.json",
+        "01-grooved-back.reference.json",
+        "01-grooved-back.cutting.csv",
+        "01-grooved-back.inspection.csv"
+      ]
+    },
+    {
+      "id": "02-three-drawers",
+      "title": "Three-Drawer Cabinet",
+      "arabic": "علبة بثلاثة أدراج مختلفة الارتفاع",
+      "inputSHA256": "523633ce01f8a992117d9beb8cf484400ec3404ecb136261396d701bcbd0d6c7",
+      "parts": 23,
+      "materials": 3,
+      "sheetsFound": 3,
+      "softwareChecks": "PASS",
+      "pilotRelease": "NOT_RELEASED",
+      "files": [
+        "02-three-drawers.html",
+        "02-three-drawers.unit.json",
+        "02-three-drawers.reference.json",
+        "02-three-drawers.cutting.csv",
+        "02-three-drawers.inspection.csv"
+      ]
+    },
+    {
+      "id": "03-blind-corner",
+      "title": "Blind Corner Kitchen Unit",
+      "arabic": "ركنة مطبخ عمياء — المخفي يسار",
+      "inputSHA256": "f0da0ca8e45a595fa0d1297f6a848ea010f17d0e13479bce964eedba832c7030",
+      "parts": 9,
+      "materials": 3,
+      "sheetsFound": 3,
+      "softwareChecks": "PASS",
+      "pilotRelease": "NOT_RELEASED",
+      "files": [
+        "03-blind-corner.html",
+        "03-blind-corner.unit.json",
+        "03-blind-corner.reference.json",
+        "03-blind-corner.cutting.csv",
+        "03-blind-corner.inspection.csv"
+      ]
+    }
+  ]
+}

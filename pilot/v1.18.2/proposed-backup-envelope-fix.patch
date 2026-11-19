@@ -1,0 +1,30 @@
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -2101,16 +2101,17 @@
+   }
+ };
+ 
+-$('backupBtn').onclick = () =>
+-  download(
+-    'furniture-units-backup.json',
+-    JSON.stringify(
+-      { version: savedItems().some((x) => x.data.model.materialSet) ? 9 : 8, items: savedItems() },
+-      null,
+-      2,
+-    ),
+-    'application/json',
+-  );
++$('backupBtn').onclick = () => {
++  const items = savedItems();
++  const version = items.some((x) => hasKitchenFeatures(x.data))
++    ? 12
++    : items.some((x) => x.data.model.materialSet?.version === 2)
++      ? 11
++      : items.some((x) => x.data.model.materialSet)
++        ? 9
++        : 8;
++  download('furniture-units-backup.json', JSON.stringify({ version, items }, null, 2), 'application/json');
++};
+ $('importBtn').onclick = () => $('importInput').click();
+ $('importInput').onchange = async (e) => {
+   const file = e.target.files[0];

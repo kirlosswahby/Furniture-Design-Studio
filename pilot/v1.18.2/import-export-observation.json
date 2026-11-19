@@ -1,0 +1,26 @@
+{
+  "imports": [
+    {
+      "sample": "01-grooved-back",
+      "imported": "تم الاستيراد.",
+      "savedCount": 1
+    },
+    {
+      "sample": "02-three-drawers",
+      "imported": "تم الاستيراد.",
+      "savedCount": 2
+    },
+    {
+      "sample": "03-blind-corner",
+      "imported": "تم الاستيراد.",
+      "savedCount": 3
+    }
+  ],
+  "aggregateBackup": {
+    "version": 9,
+    "items": 3,
+    "readable": false,
+    "error": "التجهيز والركنة يحتاجان غلاف وحدات12."
+  },
+  "scope": "public buttons of unmodified production v1.18.2, clean browser profile, HTTP-hosted local copy for UI test; not a new file:// proof"
+}

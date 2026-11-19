@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+  "runId": 44520777345,
+  "runUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/44520777345",
+  "jobs": [
+    {
+      "id": 135548492151,
+      "name": "validate (windows-2022)",
+      "conclusion": "success",
+      "unitTests": 787,
+      "unitProof": [
+        "2026-11-19T12:07:26.2545060Z # pass 787\r",
+        "2026-11-19T12:07:26.2545301Z # fail 0\r"
+      ],
+      "browserChecks": 732,
+      "gates": [
+        {
+          "gate": "file:// passed",
+          "evidence": "2026-11-19T12:07:39.6399691Z file:// passed\r"
+        },
+        {
+          "gate": "nesting file:// Worker passed",
+          "evidence": "2026-11-19T12:08:50.6648601Z nesting file:// Worker passed\r"
+        },
+        {
+          "gate": "materials file:// passed",
+          "evidence": "2026-11-19T12:09:01.0188495Z materials file:// passed\r"
+        },
+        {
+          "gate": "room file:// WebGL passed",
+          "evidence": "2026-11-19T12:09:45.0084568Z room file:// WebGL passed\r"
+        },
+        {
+          "gate": "room devices file:// passed",
+          "evidence": "2026-11-19T12:09:46.1311241Z room devices file:// passed\r"
+        },
+        {
+          "gate": "kitchen file:// picker and fitting passed",
+          "evidence": "2026-11-19T12:10:07.0578690Z kitchen file:// picker and fitting passed\r"
+        }
+      ],
+      "regressions": [
+        {
+          "test": "unsafe reinforcement/divider/front/drawer combinations",
+          "evidence": "2026-11-19T12:07:15.0848525Z ok 353 - unsafe reinforcement/divider/front/drawer combinations cannot issue cuts; valid reinforcement remains available\r"
+        },
+        {
+          "test": "shared frame adapters cannot suppress",
+          "evidence": "2026-11-19T12:07:15.0871817Z ok 354 - shared frame adapters cannot suppress a known invalid source assembly\r"
+        },
+        {
+          "test": "edge marks follow raw-cut L/W",
+          "evidence": "2026-11-19T12:07:15.0875585Z ok 355 - edge marks follow raw-cut L/W physical datums with one marked edge, including clockwise rotation\r"
+        },
+        {
+          "test": "independent inset/overlay front",
+          "evidence": "2026-11-19T12:07:15.0842039Z ok 352 - independent inset/overlay front, box, drawer bottom and net-height calculation\r"
+        },
+        {
+          "test": "project import rejects duplicate unit",
+          "evidence": "2026-11-19T12:07:15.0879382Z ok 356 - project import rejects duplicate unit codes/IDs without damaging valid older identity-less units\r"
+        },
+        {
+          "test": "room collisions include actual generated slide",
+          "evidence": "2026-11-19T12:07:15.0882403Z ok 357 - room collisions include actual generated slide mesh names\r"
+        }
+      ]
+    },
+    {
+      "id": 135548492638,
+      "name": "validate (ubuntu-24.04)",
+      "conclusion": "success",
+      "unitTests": 787,
+      "unitProof": [
+        "2026-11-19T12:06:54.6821198Z # pass 787",
+        "2026-11-19T12:06:54.6821587Z # fail 0"
+      ],
+      "browserChecks": 732,
+      "gates": [
+        {
+          "gate": "file:// passed",
+          "evidence": "2026-11-19T12:07:02.9834183Z file:// passed"
+        },
+        {
+          "gate": "nesting file:// Worker passed",
+          "evidence": "2026-11-19T12:07:57.7324545Z nesting file:// Worker passed"
+        },
+        {
+          "gate": "materials file:// passed",
+          "evidence": "2026-11-19T12:08:05.3321759Z materials file:// passed"
+        },
+        {
+          "gate": "room file:// WebGL passed",
+          "evidence": "2026-11-19T12:08:37.6759419Z room file:// WebGL passed"
+        },
+        {
+          "gate": "room devices file:// passed",
+          "evidence": "2026-11-19T12:08:38.5412470Z room devices file:// passed"
+        },
+        {
+          "gate": "kitchen file:// picker and fitting passed",
+          "evidence": "2026-11-19T12:08:53.6446101Z kitchen file:// picker and fitting passed"
+        }
+      ],
+      "regressions": [
+        {
+          "test": "unsafe reinforcement/divider/front/drawer combinations",
+          "evidence": "2026-11-19T12:06:47.5274059Z ok 353 - unsafe reinforcement/divider/front/drawer combinations cannot issue cuts; valid reinforcement remains available"
+        },
+        {
+          "test": "shared frame adapters cannot suppress",
+          "evidence": "2026-11-19T12:06:47.5277665Z ok 354 - shared frame adapters cannot suppress a known invalid source assembly"
+        },
+        {
+          "test": "edge marks follow raw-cut L/W",
+          "evidence": "2026-11-19T12:06:47.5281411Z ok 355 - edge marks follow raw-cut L/W physical datums with one marked edge, including clockwise rotation"
+        },
+        {
+          "test": "independent inset/overlay front",
+          "evidence": "2026-11-19T12:06:47.5269715Z ok 352 - independent inset/overlay front, box, drawer bottom and net-height calculation"
+        },
+        {
+          "test": "project import rejects duplicate unit",
+          "evidence": "2026-11-19T12:06:47.5285523Z ok 356 - project import rejects duplicate unit codes/IDs without damaging valid older identity-less units"
+        },
+        {
+          "test": "room collisions include actual generated slide",
+          "evidence": "2026-11-19T12:06:47.5288978Z ok 357 - room collisions include actual generated slide mesh names"
+        }
+      ]
+    }
+  ]
+}

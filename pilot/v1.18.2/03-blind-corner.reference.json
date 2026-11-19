@@ -1,0 +1,1853 @@
+{
+  "status": "DRAFT_NOT_RELEASED",
+  "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+  "inputSHA256": "f0da0ca8e45a595fa0d1297f6a848ea010f17d0e13479bce964eedba832c7030",
+  "inputs": {
+    "model": {
+      "W": 1100,
+      "H": 720,
+      "D": 560,
+      "T": 18,
+      "FT": 18,
+      "B": 8,
+      "E": 1,
+      "G": 2,
+      "mount": "overlay",
+      "assembly": "sides",
+      "back": "overlay",
+      "groove": 8,
+      "setback": 10,
+      "rail": 100,
+      "openTop": false,
+      "bays": 1,
+      "shelves": 1,
+      "ratios": "",
+      "hinge": "right",
+      "slideClearance": 12.5,
+      "drawerT": 18,
+      "drawerTopOffset": 30,
+      "drawerBottomOffset": 30,
+      "faceGap": 3,
+      "doorGap": 2,
+      "finish": "wood",
+      "baseType": "none",
+      "baseHeight": 150,
+      "baseRecess": 50,
+      "shelfRecess": 0,
+      "shelfType": "adjustable",
+      "hasBack": "yes",
+      "hasLeft": true,
+      "hasRight": true,
+      "hasTop": true,
+      "hasBottom": true,
+      "bayExact": "",
+      "drawerDepth": 0,
+      "drawerRearClearance": 30,
+      "drawerBottomT": 8,
+      "drawerBottomMode": "inside",
+      "drawerBottomRise": 10,
+      "backSections": 1,
+      "extraRails": 0,
+      "deskPedWidth": 350,
+      "deskPedSide": "left",
+      "deskShelfDepth": 0,
+      "deskRearRailHeight": 110,
+      "deskShelvesLeft": 2,
+      "deskShelvesRight": 2,
+      "deskShelfPositionsLeft": [],
+      "deskShelfPositionsRight": [],
+      "deskCells": null,
+      "blindCorner": {
+        "version": 1,
+        "side": "left",
+        "hidden": 550,
+        "filler": 50
+      },
+      "kitchenProfile": {
+        "version": 1,
+        "baseH": 720,
+        "baseD": 560,
+        "plinth": 150,
+        "worktopT": 30,
+        "worktopD": 600,
+        "wallH": 800,
+        "wallD": 350,
+        "gap": 600
+      },
+      "materialSet": {
+        "version": 2,
+        "body": {
+          "code": "MAT-0004",
+          "name": "كونتر HPL أبيض 18 مم",
+          "core": "كونتر HPL",
+          "T": 18,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "front": {
+          "code": "MAT-0001",
+          "name": "كونتر HPL بني 18 مم",
+          "core": "كونتر HPL",
+          "T": 18,
+          "finishId": "walnut",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "L",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "back": {
+          "code": "MAT-0005",
+          "name": "MDF أبيض 8 مم",
+          "core": "MDF",
+          "T": 8,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        },
+        "bottom": {
+          "code": "MAT-0005",
+          "name": "MDF أبيض 8 مم",
+          "core": "MDF",
+          "T": 8,
+          "finishId": "solid-white",
+          "sheetL": 2440,
+          "sheetW": 1220,
+          "sheetGrain": "free",
+          "price": null,
+          "active": true,
+          "revision": 1
+        }
+      },
+      "appearance": {
+        "version": 1,
+        "body": "solid-white",
+        "front": "walnut",
+        "grainScale": 1
+      },
+      "accessorySet": {
+        "version": 1,
+        "bar": {
+          "code": "ACC-0001",
+          "name": "مقبض معدني",
+          "kind": "bar",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "knob": {
+          "code": "ACC-0002",
+          "name": "مقبض زرار معدني",
+          "kind": "knob",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "hinge": {
+          "code": "ACC-0003",
+          "name": "مفصلة عادية",
+          "kind": "hinge",
+          "price": null,
+          "unit": "piece",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        },
+        "slide": {
+          "code": "ACC-0004",
+          "name": "مجرى درج عادي — حسب مقاس الصندوق",
+          "kind": "slide",
+          "price": null,
+          "unit": "pair",
+          "lengthMm": null,
+          "color": "#53616e",
+          "active": true,
+          "revision": 1
+        }
+      }
+    },
+    "bayModes": [
+      "open"
+    ],
+    "bayShelves": [
+      1
+    ],
+    "bayDrawers": [
+      3
+    ],
+    "bayZones": [
+      null
+    ],
+    "bayDrawerHeights": [
+      ""
+    ],
+    "bayTiers": [
+      [
+        {
+          "height": null,
+          "columns": [
+            {
+              "mode": "open",
+              "shelves": 1,
+              "drawers": 3,
+              "heights": "",
+              "shelfPositions": "",
+              "shelfDepth": "",
+              "doorCount": 1,
+              "hinge": "right",
+              "shelfSlots": null
+            }
+          ]
+        }
+      ]
+    ],
+    "partConfig": {},
+    "template": "blindBaseLeft",
+    "category": "kitchen",
+    "overrides": {},
+    "cutExcluded": [],
+    "deletedParts": []
+  },
+  "expectedFinalDimensions": {
+    "left": [
+      720,
+      560,
+      18
+    ],
+    "right": [
+      720,
+      560,
+      18
+    ],
+    "top": [
+      1064,
+      560,
+      18
+    ],
+    "bottom": [
+      1064,
+      560,
+      18
+    ],
+    "shelf_b0t0c0_0": [
+      1064,
+      560,
+      18
+    ],
+    "back": [
+      720,
+      1100,
+      8
+    ],
+    "blindFixed": [
+      716,
+      550,
+      18
+    ],
+    "blindDoor": [
+      716,
+      496,
+      18
+    ],
+    "blindFiller": [
+      716,
+      50,
+      18
+    ]
+  },
+  "partsGeometry": [
+    {
+      "id": "left",
+      "name": "جنب شمال",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 18,
+      "h": 720,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "side"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "right",
+      "name": "جنب يمين",
+      "x": 1082,
+      "y": 0,
+      "z": 0,
+      "w": 18,
+      "h": 720,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "side"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "bottom",
+      "name": "قاعدة الجسم",
+      "x": 18,
+      "y": 0,
+      "z": 0,
+      "w": 1064,
+      "h": 18,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "bottom"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "top",
+      "name": "رأس الجسم",
+      "x": 18,
+      "y": 702,
+      "z": 0,
+      "w": 1064,
+      "h": 18,
+      "d": 560,
+      "kind": "body",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "top"
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "shelf_b0t0c0_0",
+      "name": "رف فتحة 1 / مستوى 1 / خلية 1 رقم 1",
+      "x": 18,
+      "y": 351,
+      "z": 0,
+      "w": 1064,
+      "h": 18,
+      "d": 560,
+      "kind": "shelf",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "shelf",
+        "bay": 0,
+        "shelfType": "adjustable",
+        "slotId": 0,
+        "tier": 0,
+        "cell": 0,
+        "baseY": 18
+      },
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "back",
+      "name": "لوح ظهر خلفي",
+      "x": 0,
+      "y": 0,
+      "z": 560,
+      "w": 1100,
+      "h": 720,
+      "d": 8,
+      "kind": "back",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "back"
+      },
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "finishId": "solid-white"
+    },
+    {
+      "id": "blindFixed",
+      "name": "واجهة ثابتة للركنة",
+      "x": 0,
+      "y": 2,
+      "z": -18,
+      "w": 550,
+      "h": 716,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "blindFixed": true
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    },
+    {
+      "id": "blindDoor",
+      "name": "ضلفة وصول الركنة",
+      "x": 602,
+      "y": 2,
+      "z": -18,
+      "w": 496,
+      "h": 716,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "hinge": "right"
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    },
+    {
+      "id": "blindFiller",
+      "name": "حشوة ركن",
+      "x": 550,
+      "y": 2,
+      "z": -18,
+      "w": 50,
+      "h": 716,
+      "d": 18,
+      "kind": "face",
+      "edgeL": 0,
+      "edgeW": 0,
+      "meta": {
+        "role": "face",
+        "blindFixed": true
+      },
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "woodInherited": true,
+      "materialName": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "finishId": "walnut"
+    }
+  ],
+  "cuttingList": [
+    {
+      "code": "P903-U01-B02",
+      "id": "left",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "جنب شمال",
+      "kind": "body",
+      "cut": true,
+      "L": 718,
+      "W": 558,
+      "T": 18,
+      "finalL": 720,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-B01",
+      "id": "right",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "جنب يمين",
+      "kind": "body",
+      "cut": true,
+      "L": 718,
+      "W": 558,
+      "T": 18,
+      "finalL": 720,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-B04",
+      "id": "bottom",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "قاعدة الجسم",
+      "kind": "body",
+      "cut": true,
+      "L": 1064,
+      "W": 558,
+      "T": 18,
+      "finalL": 1064,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-B03",
+      "id": "top",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "رأس الجسم",
+      "kind": "body",
+      "cut": true,
+      "L": 1064,
+      "W": 558,
+      "T": 18,
+      "finalL": 1064,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-S-B01T01C01-01",
+      "id": "shelf_b0t0c0_0",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "رف فتحة 1 / مستوى 1 / خلية 1 رقم 1",
+      "kind": "shelf",
+      "cut": true,
+      "L": 1064,
+      "W": 559,
+      "T": 18,
+      "finalL": 1064,
+      "finalW": 560,
+      "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+      "materialId": "MAT-0004",
+      "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0004",
+        "name": "كونتر HPL أبيض 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": true,
+        "right": false
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-BK01",
+      "id": "back",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "لوح ظهر خلفي",
+      "kind": "back",
+      "cut": true,
+      "L": 720,
+      "W": 1100,
+      "T": 8,
+      "finalL": 720,
+      "finalW": 1100,
+      "material": "MAT-0005 · MDF أبيض 8 مم",
+      "materialId": "MAT-0005",
+      "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+      "woodRef": {
+        "code": "MAT-0005",
+        "name": "MDF أبيض 8 مم",
+        "core": "MDF",
+        "T": 8,
+        "finishId": "solid-white",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "free",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": false,
+        "bottom": false,
+        "left": false,
+        "right": false
+      },
+      "operations": [
+        "مراجعة طريقة تثبيت الظهر"
+      ]
+    },
+    {
+      "code": "P903-U01-X-blindFixed",
+      "id": "blindFixed",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "واجهة ثابتة للركنة",
+      "kind": "face",
+      "cut": true,
+      "L": 714,
+      "W": 548,
+      "T": 18,
+      "finalL": 716,
+      "finalW": 550,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    },
+    {
+      "code": "P903-U01-X-blindDoor",
+      "id": "blindDoor",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "ضلفة وصول الركنة",
+      "kind": "face",
+      "cut": true,
+      "L": 714,
+      "W": 494,
+      "T": 18,
+      "finalL": 716,
+      "finalW": 496,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط",
+        "تحديد ثقوب المفصلات بعد اختيار الموديل"
+      ]
+    },
+    {
+      "code": "P903-U01-X-blindFiller",
+      "id": "blindFiller",
+      "unit": "U01",
+      "unitName": "مسودة غير معتمدة · ركنة مطبخ عمياء — المخفي يسار",
+      "unitRevision": 1,
+      "name": "حشوة ركن",
+      "kind": "face",
+      "cut": true,
+      "L": 714,
+      "W": 48,
+      "T": 18,
+      "finalL": 716,
+      "finalW": 50,
+      "material": "MAT-0001 · كونتر HPL بني 18 مم",
+      "materialId": "MAT-0001",
+      "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+      "woodRef": {
+        "code": "MAT-0001",
+        "name": "كونتر HPL بني 18 مم",
+        "core": "كونتر HPL",
+        "T": 18,
+        "finishId": "walnut",
+        "sheetL": 2440,
+        "sheetW": 1220,
+        "sheetGrain": "L",
+        "price": null,
+        "active": true,
+        "revision": 1
+      },
+      "grain": "L",
+      "edgeMm": 1,
+      "edges": {
+        "top": true,
+        "bottom": true,
+        "left": true,
+        "right": true
+      },
+      "operations": [
+        "لصق شريط الحواف حسب المخطط"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "code": "MAT-0004",
+      "name": "كونتر HPL أبيض 18 مم",
+      "core": "كونتر HPL",
+      "T": 18,
+      "finishId": "solid-white",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "free",
+      "price": null,
+      "active": true,
+      "revision": 1
+    },
+    {
+      "code": "MAT-0005",
+      "name": "MDF أبيض 8 مم",
+      "core": "MDF",
+      "T": 8,
+      "finishId": "solid-white",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "free",
+      "price": null,
+      "active": true,
+      "revision": 1
+    },
+    {
+      "code": "MAT-0001",
+      "name": "كونتر HPL بني 18 مم",
+      "core": "كونتر HPL",
+      "T": 18,
+      "finishId": "walnut",
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "sheetGrain": "L",
+      "price": null,
+      "active": true,
+      "revision": 1
+    }
+  ],
+  "accessories": [
+    {
+      "code": "ACC-0001",
+      "name": "مقبض معدني",
+      "unit": "piece",
+      "quantity": 1,
+      "lengthMm": 96,
+      "price": null,
+      "reference": {
+        "code": "ACC-0001",
+        "name": "مقبض معدني",
+        "kind": "bar",
+        "price": null,
+        "unit": "piece",
+        "lengthMm": null,
+        "color": "#53616e",
+        "active": true,
+        "revision": 1
+      },
+      "parts": [
+        "blindDoor"
+      ],
+      "sizing": "specified",
+      "total": null
+    },
+    {
+      "code": "ACC-0003",
+      "name": "مفصلة عادية",
+      "unit": "piece",
+      "quantity": 2,
+      "lengthMm": null,
+      "price": null,
+      "reference": {
+        "code": "ACC-0003",
+        "name": "مفصلة عادية",
+        "kind": "hinge",
+        "price": null,
+        "unit": "piece",
+        "lengthMm": null,
+        "color": "#53616e",
+        "active": true,
+        "revision": 1
+      },
+      "parts": [
+        "blindDoor"
+      ],
+      "sizing": "specified",
+      "total": null
+    }
+  ],
+  "nesting": {
+    "status": "REFERENCE_NOT_AUTHORIZED_FOR_CUTTING",
+    "settings": {
+      "stock": [
+        {
+          "id": "MAT-0004-0",
+          "L": 2440,
+          "W": 1220,
+          "grain": "free",
+          "T": 18,
+          "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+          "materialId": "MAT-0004",
+          "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+          "quantity": null,
+          "cost": null
+        },
+        {
+          "id": "MAT-0005-1",
+          "L": 2440,
+          "W": 1220,
+          "grain": "free",
+          "T": 8,
+          "material": "MAT-0005 · MDF أبيض 8 مم",
+          "materialId": "MAT-0005",
+          "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+          "quantity": null,
+          "cost": null
+        },
+        {
+          "id": "MAT-0001-2",
+          "L": 2440,
+          "W": 1220,
+          "grain": "L",
+          "T": 18,
+          "material": "MAT-0001 · كونتر HPL بني 18 مم",
+          "materialId": "MAT-0001",
+          "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+          "quantity": null,
+          "cost": null
+        }
+      ],
+      "sheetL": 2440,
+      "sheetW": 1220,
+      "kerf": 3,
+      "trim": 10,
+      "grainLock": false,
+      "mode": "workshop",
+      "quality": "fast",
+      "seed": 1901
+    },
+    "layouts": [
+      {
+        "id": 1,
+        "material": "MAT-0005 · MDF أبيض 8 مم",
+        "materialId": "MAT-0005",
+        "T": 8,
+        "stockGroup": "[\"MAT-0005\",\"MDF\",8,\"solid-white\",\"free\"]",
+        "stockId": "MAT-0005-1",
+        "L": 2440,
+        "W": 1220,
+        "grain": "free",
+        "cost": null,
+        "free": [
+          {
+            "x": 733,
+            "y": 10,
+            "w": 1697,
+            "h": 1200,
+            "node": 2
+          },
+          {
+            "x": 10,
+            "y": 1113,
+            "w": 720,
+            "h": 97,
+            "node": 4
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 730,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 720,
+              "h": 1200,
+              "axis": "H",
+              "at": 1110,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 733,
+              "y": 10,
+              "w": 1697,
+              "h": 1200
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 720,
+              "h": 1100,
+              "partCode": "P903-U01-BK01"
+            },
+            {
+              "x": 10,
+              "y": 1113,
+              "w": 720,
+              "h": 97
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P903-U01-BK01",
+            "x": 10,
+            "y": 10,
+            "L": 720,
+            "W": 1100,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 730,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 1110,
+            "x": 10,
+            "y": 10,
+            "length": 720,
+            "step": 2
+          }
+        ],
+        "schemaVersion": 2
+      },
+      {
+        "id": 2,
+        "material": "MAT-0004 · كونتر HPL أبيض 18 مم",
+        "materialId": "MAT-0004",
+        "T": 18,
+        "stockGroup": "[\"MAT-0004\",\"كونتر HPL\",18,\"solid-white\",\"free\"]",
+        "stockId": "MAT-0004-0",
+        "L": 2440,
+        "W": 1220,
+        "grain": "free",
+        "cost": null,
+        "free": [
+          {
+            "x": 2415,
+            "y": 10,
+            "w": 15,
+            "h": 1200,
+            "node": 14
+          },
+          {
+            "x": 10,
+            "y": 1077,
+            "w": 559,
+            "h": 133,
+            "node": 4
+          },
+          {
+            "x": 572,
+            "y": 1077,
+            "w": 558,
+            "h": 133,
+            "node": 8
+          },
+          {
+            "x": 1133,
+            "y": 1077,
+            "w": 558,
+            "h": 133,
+            "node": 12
+          },
+          {
+            "x": 1694,
+            "y": 1132,
+            "w": 718,
+            "h": 78,
+            "node": 18
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 569,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 559,
+              "h": 1200,
+              "axis": "H",
+              "at": 1074,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 572,
+              "y": 10,
+              "w": 1858,
+              "h": 1200,
+              "axis": "V",
+              "at": 1130,
+              "children": [
+                5,
+                6
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 559,
+              "h": 1064,
+              "partCode": "P903-U01-S-B01T01C01-01"
+            },
+            {
+              "x": 10,
+              "y": 1077,
+              "w": 559,
+              "h": 133
+            },
+            {
+              "x": 572,
+              "y": 10,
+              "w": 558,
+              "h": 1200,
+              "axis": "H",
+              "at": 1074,
+              "children": [
+                7,
+                8
+              ]
+            },
+            {
+              "x": 1133,
+              "y": 10,
+              "w": 1297,
+              "h": 1200,
+              "axis": "V",
+              "at": 1691,
+              "children": [
+                9,
+                10
+              ]
+            },
+            {
+              "x": 572,
+              "y": 10,
+              "w": 558,
+              "h": 1064,
+              "partCode": "P903-U01-B04"
+            },
+            {
+              "x": 572,
+              "y": 1077,
+              "w": 558,
+              "h": 133
+            },
+            {
+              "x": 1133,
+              "y": 10,
+              "w": 558,
+              "h": 1200,
+              "axis": "H",
+              "at": 1074,
+              "children": [
+                11,
+                12
+              ]
+            },
+            {
+              "x": 1694,
+              "y": 10,
+              "w": 736,
+              "h": 1200,
+              "axis": "V",
+              "at": 2412,
+              "children": [
+                13,
+                14
+              ]
+            },
+            {
+              "x": 1133,
+              "y": 10,
+              "w": 558,
+              "h": 1064,
+              "partCode": "P903-U01-B03"
+            },
+            {
+              "x": 1133,
+              "y": 1077,
+              "w": 558,
+              "h": 133
+            },
+            {
+              "x": 1694,
+              "y": 10,
+              "w": 718,
+              "h": 1200,
+              "axis": "H",
+              "at": 568,
+              "children": [
+                15,
+                16
+              ]
+            },
+            {
+              "x": 2415,
+              "y": 10,
+              "w": 15,
+              "h": 1200
+            },
+            {
+              "x": 1694,
+              "y": 10,
+              "w": 718,
+              "h": 558,
+              "partCode": "P903-U01-B02"
+            },
+            {
+              "x": 1694,
+              "y": 571,
+              "w": 718,
+              "h": 639,
+              "axis": "H",
+              "at": 1129,
+              "children": [
+                17,
+                18
+              ]
+            },
+            {
+              "x": 1694,
+              "y": 571,
+              "w": 718,
+              "h": 558,
+              "partCode": "P903-U01-B01"
+            },
+            {
+              "x": 1694,
+              "y": 1132,
+              "w": 718,
+              "h": 78
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P903-U01-S-B01T01C01-01",
+            "x": 10,
+            "y": 10,
+            "L": 559,
+            "W": 1064,
+            "rotated": true
+          },
+          {
+            "code": "P903-U01-B04",
+            "x": 572,
+            "y": 10,
+            "L": 558,
+            "W": 1064,
+            "rotated": true
+          },
+          {
+            "code": "P903-U01-B03",
+            "x": 1133,
+            "y": 10,
+            "L": 558,
+            "W": 1064,
+            "rotated": true
+          },
+          {
+            "code": "P903-U01-B02",
+            "x": 1694,
+            "y": 10,
+            "L": 718,
+            "W": 558,
+            "rotated": false
+          },
+          {
+            "code": "P903-U01-B01",
+            "x": 1694,
+            "y": 571,
+            "L": 718,
+            "W": 558,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 569,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 1074,
+            "x": 10,
+            "y": 10,
+            "length": 559,
+            "step": 2
+          },
+          {
+            "axis": "V",
+            "at": 1130,
+            "x": 572,
+            "y": 10,
+            "length": 1200,
+            "step": 3
+          },
+          {
+            "axis": "H",
+            "at": 1074,
+            "x": 572,
+            "y": 10,
+            "length": 558,
+            "step": 4
+          },
+          {
+            "axis": "V",
+            "at": 1691,
+            "x": 1133,
+            "y": 10,
+            "length": 1200,
+            "step": 5
+          },
+          {
+            "axis": "H",
+            "at": 1074,
+            "x": 1133,
+            "y": 10,
+            "length": 558,
+            "step": 6
+          },
+          {
+            "axis": "V",
+            "at": 2412,
+            "x": 1694,
+            "y": 10,
+            "length": 1200,
+            "step": 7
+          },
+          {
+            "axis": "H",
+            "at": 568,
+            "x": 1694,
+            "y": 10,
+            "length": 718,
+            "step": 8
+          },
+          {
+            "axis": "H",
+            "at": 1129,
+            "x": 1694,
+            "y": 571,
+            "length": 718,
+            "step": 9
+          }
+        ],
+        "schemaVersion": 2
+      },
+      {
+        "id": 3,
+        "material": "MAT-0001 · كونتر HPL بني 18 مم",
+        "materialId": "MAT-0001",
+        "T": 18,
+        "stockGroup": "[\"MAT-0001\",\"كونتر HPL\",18,\"walnut\",\"L\"]",
+        "stockId": "MAT-0001-2",
+        "L": 2440,
+        "W": 1220,
+        "grain": "L",
+        "cost": null,
+        "free": [
+          {
+            "x": 727,
+            "y": 10,
+            "w": 1703,
+            "h": 1200,
+            "node": 2
+          },
+          {
+            "x": 10,
+            "y": 1109,
+            "w": 714,
+            "h": 101,
+            "node": 8
+          }
+        ],
+        "tree": {
+          "root": 0,
+          "nodes": [
+            {
+              "x": 10,
+              "y": 10,
+              "w": 2420,
+              "h": 1200,
+              "axis": "V",
+              "at": 724,
+              "children": [
+                1,
+                2
+              ]
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 714,
+              "h": 1200,
+              "axis": "H",
+              "at": 558,
+              "children": [
+                3,
+                4
+              ]
+            },
+            {
+              "x": 727,
+              "y": 10,
+              "w": 1703,
+              "h": 1200
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "w": 714,
+              "h": 548,
+              "partCode": "P903-U01-X-blindFixed"
+            },
+            {
+              "x": 10,
+              "y": 561,
+              "w": 714,
+              "h": 649,
+              "axis": "H",
+              "at": 1055,
+              "children": [
+                5,
+                6
+              ]
+            },
+            {
+              "x": 10,
+              "y": 561,
+              "w": 714,
+              "h": 494,
+              "partCode": "P903-U01-X-blindDoor"
+            },
+            {
+              "x": 10,
+              "y": 1058,
+              "w": 714,
+              "h": 152,
+              "axis": "H",
+              "at": 1106,
+              "children": [
+                7,
+                8
+              ]
+            },
+            {
+              "x": 10,
+              "y": 1058,
+              "w": 714,
+              "h": 48,
+              "partCode": "P903-U01-X-blindFiller"
+            },
+            {
+              "x": 10,
+              "y": 1109,
+              "w": 714,
+              "h": 101
+            }
+          ]
+        },
+        "placements": [
+          {
+            "code": "P903-U01-X-blindFixed",
+            "x": 10,
+            "y": 10,
+            "L": 714,
+            "W": 548,
+            "rotated": false
+          },
+          {
+            "code": "P903-U01-X-blindDoor",
+            "x": 10,
+            "y": 561,
+            "L": 714,
+            "W": 494,
+            "rotated": false
+          },
+          {
+            "code": "P903-U01-X-blindFiller",
+            "x": 10,
+            "y": 1058,
+            "L": 714,
+            "W": 48,
+            "rotated": false
+          }
+        ],
+        "cuts": [
+          {
+            "axis": "V",
+            "at": 724,
+            "x": 10,
+            "y": 10,
+            "length": 1200,
+            "step": 1
+          },
+          {
+            "axis": "H",
+            "at": 558,
+            "x": 10,
+            "y": 10,
+            "length": 714,
+            "step": 2
+          },
+          {
+            "axis": "H",
+            "at": 1055,
+            "x": 10,
+            "y": 561,
+            "length": 714,
+            "step": 3
+          },
+          {
+            "axis": "H",
+            "at": 1106,
+            "x": 10,
+            "y": 1058,
+            "length": 714,
+            "step": 4
+          }
+        ],
+        "schemaVersion": 2
+      }
+    ]
+  },
+  "preflight": {
+    "status": "DRAFT_NOT_RELEASED",
+    "sourceCommit": "8ea1daec1146f4ae0259463cae19ae186166ae0c",
+    "inputSHA256": "f0da0ca8e45a595fa0d1297f6a848ea010f17d0e13479bce964eedba832c7030",
+    "case": "03-blind-corner",
+    "designErrors": [],
+    "checks": {
+      "calculation": "PASS",
+      "independentFinalDimensions": "PASS",
+      "rawBandDeductionOnce": "PASS",
+      "uniquePartCodes": "PASS",
+      "nativeVsUnifiedCuts": "PASS",
+      "jsonRead": "PASS",
+      "nestingEngineValidation": "PASS",
+      "pieces": 9
+    },
+    "warnings": [
+      {
+        "code": "W01",
+        "message": "إكسسوارات عامة بلا مرجع تركيب/تخريم معتمد"
+      },
+      {
+        "code": "W02",
+        "message": "لم تُعتمد بعد الوصلات وتثبيت الرف/القاع/الظهر"
+      },
+      {
+        "code": "W03",
+        "message": "خريطة شريط المصدر مجمدة؛ بعض حواف خلف الإطار تظل معلّمة حتى مع ظهر خارجي. راجعها صراحة قبل أي اعتماد."
+      }
+    ],
+    "pilotHoldPoints": [
+      "موافقة صاحب المشروع على مدخلات وبصمة العينة وخريطة الشريط",
+      "تعيين الموردين والمنتجات ومواصفات التركيب",
+      "قياس الخامات والشريط والقاطع وضبط الماكينة",
+      "اعتماد السماحيات وخطة القياس والوصلات",
+      "توقيع مسؤول الورشة ومسؤول الفحص"
+    ],
+    "workflowBlocker": "PILOT-01: تصدير مجموعة الوحدات المحفوظة التي تشمل الركنة يصدر غلاف9 بدل12 ولا يمكن إعادة استيراده؛ يحتاج تصحيحًا محدودًا واختبارًا قبل اعتماد هذا المسار.",
+    "releaseApproval": null
+  },
+  "inspectionPoints": [
+    [
+      "الجسم W",
+      1100,
+      "±1.0 مقترح"
+    ],
+    [
+      "الجسم H",
+      720,
+      "±1.0 مقترح"
+    ],
+    [
+      "عمق الجسم وحده",
+      560,
+      "±0.5 مقترح"
+    ],
+    [
+      "عمق الألواح بالظهر والواجهة دون المقابض",
+      586,
+      "مرجع فقط"
+    ],
+    [
+      "الصافي بين الجانبين",
+      1064,
+      "±0.5 مقترح"
+    ],
+    [
+      "عرض الجزء الثابت المخفي",
+      550,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "عرض الحشوة",
+      50,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "عرض الضلفة النهائي",
+      496,
+      "±0.5 مقترح"
+    ],
+    [
+      "بداية الضلفة X",
+      602,
+      "±0.5 مقترح"
+    ],
+    [
+      "فتحة الوصول الهندسية دون بروز المفصلات",
+      482,
+      "مرجع600 إلى1082؛ ليست عرض الضلفة496"
+    ],
+    [
+      "عرض الرف المتصل",
+      1064,
+      "±0.5 مقترح بعد الشريط"
+    ],
+    [
+      "خلوص الرف خلفيًا",
+      0,
+      "ملامسة الظهر حسب العينة؛ قياس عملي دون قوة"
+    ],
+    [
+      "الفاصل بين الحشوة والضلفة",
+      2,
+      "±0.5 مقترح"
+    ],
+    [
+      "فرق قطري الجسم المطلق",
+      0,
+      "≤1.0 مقترح"
+    ]
+  ]
+}
