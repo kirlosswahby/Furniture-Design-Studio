@@ -43,11 +43,11 @@ export async function buildHtml({ test = false } = {}) {
   if (!test && html.includes('__fdsTest')) throw Error('Test diagnostics leaked into release');
   const out = path.join(
     root,
-    test ? 'work/test.html' : 'dist/furniture_design_studio_v1_18_0.html',
+    test ? 'work/test.html' : 'dist/furniture_design_studio_v1_18_1.html',
   );
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, html);
-  if (!test) await writeFile(path.join(root, 'furniture_design_studio_v1_18_0.html'), html);
+  if (!test) await writeFile(path.join(root, 'furniture_design_studio_v1_18_1.html'), html);
   return out;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url))

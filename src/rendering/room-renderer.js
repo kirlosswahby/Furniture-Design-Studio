@@ -281,6 +281,15 @@ export function createRoomRenderer(canvas, options = {}) {
         [3, 7],
       ])
         for (const n of [a, b]) lines.push(...ps[n], 0, 1, 0, 0, 0, 1, 0.58, 0.08);
+      // Green contact guide on the room's inner wall plane; independent of wall visibility.
+      for (const [distance, a, c] of [
+        [r.depth - b.maxZ, [b.minX, b.minY + 20, r.depth], [b.maxX, b.minY + 20, r.depth]],
+        [b.minZ, [b.minX, b.minY + 20, 0], [b.maxX, b.minY + 20, 0]],
+        [b.minX, [0, b.minY + 20, b.minZ], [0, b.minY + 20, b.maxZ]],
+        [r.width - b.maxX, [r.width, b.minY + 20, b.minZ], [r.width, b.minY + 20, b.maxZ]],
+      ])
+        if (Math.abs(distance) < 0.1)
+          for (const point of [a, c]) lines.push(...point, 0, 1, 0, 0, 0, 0.05, 0.8, 0.2);
       batches.set('outline', lines);
     }
     for (const [key, v] of cache) if (!r.instances.some((i) => i.unitId === key)) cache.delete(key);

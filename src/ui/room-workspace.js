@@ -12,7 +12,6 @@ import {
   addRoomUnit,
   setRoomPose,
   resizeRoomUnit,
-  duplicateRoomUnit,
   roomUnits,
   addRoomAppliance,
   updateRoomAppliance,
@@ -24,6 +23,9 @@ import {
   alignRoomUnit,
   roomIssues,
   roomNudge,
+  nearestRoomWall,
+  roomWallDistances,
+  snapRoomPose,
 } from '../engine/room-geometry.js';
 import { workspaceDimensions } from '../engine/workspace.js';
 import { projectSerial } from '../application/codes.js';
@@ -58,7 +60,7 @@ export function mountRoomWorkspace({
  <details class="card" id="roomAppliances"><summary>إضافة جهاز</summary><label>نوع الجهاز<select id="roomApplianceType"></select></label><label>الاسم<input id="roomApplianceName" maxlength="160"></label><div class="two"><label>العرض مم<input id="roomApplianceW" type="number" min="100" max="10000"></label><label>الارتفاع مم<input id="roomApplianceH" type="number" min="100" max="10000"></label><label>العمق مم<input id="roomApplianceD" type="number" min="100" max="10000"></label></div><label>اللون<input id="roomApplianceColor" type="color" value="#d9dfe3"></label><button id="roomApplianceAdd" class="primary">＋ إضافة الجهاز</button><p>مقاسات افتراضية للتجربة؛ أدخل أبعاد جهازك الفعلية. الجهاز لا يدخل قطعيات الخشب، وخلوص التهوية والتركيب يُراجع من المورد.</p></details>
  <details class="card"><summary>الأبواب والشبابيك</summary><select id="roomOpeningChoice"><option value="">فتحة جديدة</option></select><label>الحائط<select id="roomOpeningWall"><option value="north">الخلفي Z+</option><option value="south">الأمامي Z−</option><option value="west">الأيسر X−</option><option value="east">الأيمن X+</option></select></label><label>النوع<select id="roomOpeningType"><option value="door">باب</option><option value="window">شباك</option></select></label><div class="two"><label>المسافة من بداية الحائط مم<input id="roomOpeningStart" type="number" value="300"></label><label>عرض الفتحة مم<input id="roomOpeningWidth" type="number" value="900"></label><label>ارتفاع الفتحة مم<input id="roomOpeningHeight" type="number" value="2100"></label><label>منسوب أسفل الفتحة مم<input id="roomOpeningSill" type="number" value="0"></label></div><p>المسافة على الحائط الخلفي/الأمامي من X=0، وعلى الأيسر/الأيمن من Z=0. الفتحة صافية؛ لا نضيف تفاصيل تركيب معمارية.</p><button id="roomOpeningApply">اعتماد الفتحة</button><button id="roomOpeningDelete">حذف الفتحة</button></details>
  </aside>
- <div class="room-stage"><div class="room-toolbar card"><button id="roomViewUndo" title="تراجع">تراجع ↶</button><button id="roomViewRedo" title="إعادة">إعادة ↷</button><button id="roomPerspective">منظور ثلاثي</button><button id="roomTop">مسقط علوي</button><button id="roomFit">احتواء المشهد</button><button id="roomFocus">تكبير العرض ⛶</button><label><input id="roomDragMode" type="checkbox"> سحب الوحدات</label><label><input id="roomSnap" type="checkbox" checked> Snap</label><input id="roomSnapStep" type="number" min="1" max="1000" value="50" aria-label="خطوة Snap مم"><span>مم</span></div><div id="roomFrontControls" class="room-toolbar card" hidden><b>عرض الوحدة المحددة</b><button id="roomDoors" aria-pressed="false">فتح الضلف</button><button id="roomDrawers" aria-pressed="false">سحب الأدراج</button><button id="roomFaces" aria-pressed="false">إخفاء الواجهات</button><span>عرض فقط؛ لا يغير التصنيع أو فحص الوضع المغلق.</span></div><div class="room-canvas-wrap"><canvas tabindex="0" id="roomCanvas" aria-label="عرض الغرفة ثلاثي الأبعاد"></canvas><div id="roomCanvasCaption">اسحب لتدوير الكاميرا · Shift + سحب لتحريك المنظور · عجلة الماوس للتقريب · انقر وحدة لتحديدها</div></div><div class="card room-visibility"><b>إظهار الحوائط</b>${[
+ <div class="room-stage"><div class="room-toolbar card"><button id="roomViewUndo" title="تراجع">تراجع ↶</button><button id="roomViewRedo" title="إعادة">إعادة ↷</button><button id="roomPerspective">منظور ثلاثي</button><button id="roomTop">مسقط علوي</button><button id="roomFit">احتواء المشهد</button><button id="roomFocus">تكبير العرض ⛶</button><label><input id="roomDragMode" type="checkbox"> سحب الوحدات</label><label><input id="roomMagnet" type="checkbox" checked> 🧲 التقاط</label><label>مدى الالتقاط مم<input id="roomMagnetRange" type="number" min="1" max="200" value="30"></label><span id="roomMagnetStatus" role="status"></span><label><input id="roomSnap" type="checkbox" checked> Snap</label><input id="roomSnapStep" type="number" min="1" max="1000" value="50" aria-label="خطوة Snap مم"><span>مم</span></div><div id="roomFrontControls" class="room-toolbar card" hidden><b>عرض الوحدة المحددة</b><button id="roomDoors" aria-pressed="false">فتح الضلف</button><button id="roomDrawers" aria-pressed="false">سحب الأدراج</button><button id="roomFaces" aria-pressed="false">إخفاء الواجهات</button><span>عرض فقط؛ لا يغير التصنيع أو فحص الوضع المغلق.</span></div><div class="room-canvas-wrap"><canvas tabindex="0" id="roomCanvas" aria-label="عرض الغرفة ثلاثي الأبعاد"></canvas><div id="roomCanvasCaption">اسحب لتدوير الكاميرا · Shift + سحب لتحريك المنظور · عجلة الماوس للتقريب · انقر وحدة لتحديدها</div></div><div class="card room-visibility"><b>إظهار الحوائط</b>${[
    ['north', 'الخلفي'],
    ['south', 'الأمامي'],
    ['west', 'الأيسر'],
@@ -71,8 +73,8 @@ export function mountRoomWorkspace({
    .join(
      '',
    )}<span>إخفاء الحائط للعرض فقط؛ يظل ضمن فحص التداخل.</span></div><div class="card"><h3>مراجعة توزيع الوحدات</h3><div id="roomIssues"></div></div></div>
- <aside class="room-sidebar"><details class="card" open><summary>العنصر المحدد</summary><select id="roomInstance" aria-label="اختيار وحدة موضوعة"></select><p id="roomUnitInfo"></p><p id="roomActualBounds"></p><p>تحديد ثم <bdi>Delete</bdi> للحذف · <bdi>Ctrl + ← / →</bdi> للحركة بمحاذاة أقرب حائط. خطوة Snap عند تفعيله، و1 مم عند إلغائه. اليمين والشمال وأنت تواجه الحائط من داخل الغرفة.</p><div class="two"><label>X مم<input id="roomX" type="number" step=".1"></label><label>Z مم<input id="roomZ" type="number" step=".1"></label><label>منسوب أسفل الوحدة مم<input id="roomY" type="number" step=".1"></label><label>الدوران درجة<input id="roomRotation" type="number" step="1"></label></div><div class="row"><button id="roomPoseApply">اعتماد الموضع</button><button id="roomRotate90">دوران90°</button></div><details><summary id="roomSizeTitle">تغيير مقاس نسخة الوحدة</summary><div class="two"><label>عرض الجسم W مم<input id="roomUnitW" type="number"></label><label>ارتفاع الجسم H مم<input id="roomUnitH" type="number"></label><label>عمق الجسم D مم<input id="roomUnitD" type="number"></label></div><button id="roomResize">معاينة المقاسات الجديدة</button><p id="roomSizeHint">تُعاد الحسابات بالمحرك الأصلي؛ لا تكبير بصري بديلًا عن التصنيع.</p></details><label id="roomDeviceColorLabel" hidden>لون الجهاز<input id="roomDeviceColor" type="color"></label><button id="roomEditUnit">فتح الوحدة في المصمم التفصيلي</button><div class="row"><button id="roomDuplicate">نسخ الوحدة</button><button id="roomRemove">حذف النسخة</button></div></details>
- <details class="card" open><summary>المحاذاة والخلوصات</summary><label>إلى<select id="roomAlignTarget"><option value="">حدود الغرفة</option></select></label><label>الخلوص مم<input id="roomAlignGap" type="number" value="0" min="0"></label><div class="two">${[
+ <aside class="room-sidebar"><details class="card" open><summary>العنصر المحدد</summary><select id="roomInstance" aria-label="اختيار وحدة موضوعة"></select><p id="roomUnitInfo"></p><p id="roomActualBounds"></p><p>تحديد ثم <bdi>Delete</bdi> للحذف · <bdi>Ctrl + ← / →</bdi> للحركة بمحاذاة أقرب حائط. خطوة Snap عند تفعيله، و1 مم عند إلغائه. اليمين والشمال وأنت تواجه الحائط من داخل الغرفة.</p><div class="two"><label>X مم<input id="roomX" type="number" step=".1"></label><label>Z مم<input id="roomZ" type="number" step=".1"></label><label>منسوب أسفل الوحدة مم<input id="roomY" type="number" step=".1"></label><label>الدوران درجة<input id="roomRotation" type="number" step="1"></label></div><div class="row"><button id="roomPoseApply">اعتماد الموضع</button><button id="roomRotate90">دوران90°</button></div><details><summary id="roomSizeTitle">تغيير مقاس نسخة الوحدة</summary><div class="two"><label>عرض الجسم W مم<input id="roomUnitW" type="number"></label><label>ارتفاع الجسم H مم<input id="roomUnitH" type="number"></label><label>عمق الجسم D مم<input id="roomUnitD" type="number"></label></div><button id="roomResize">معاينة المقاسات الجديدة</button><p id="roomSizeHint">تُعاد الحسابات بالمحرك الأصلي؛ لا تكبير بصري بديلًا عن التصنيع.</p></details><label id="roomDeviceColorLabel" hidden>لون الجهاز<input id="roomDeviceColor" type="color"></label><button id="roomEditUnit">فتح الوحدة في المصمم التفصيلي</button><div class="row"><button id="roomDuplicate">تكرار الوحدة</button><button id="roomRemove">حذف النسخة</button></div></details>
+ <details class="card" open><summary>المحاذاة والخلوصات</summary><button id="roomAttach">إسناد لأقرب حائط</button><button id="roomDetach">فك الالتقاط للتحريك الحر</button><label><input id="roomWallRotate" type="checkbox"> توجيه ظهر الوحدة للحائط عند الإسناد</label><p id="roomWallDistance"></p><p>المغناطيس مستقل عن شبكة Snap. Alt أثناء السحب يلغي الالتقاط مؤقتًا. بعد الإسناد يظل السحب بمحاذاة الحائط؛ ألغِ الالتقاط لسحب الوحدة بعيدًا. Ctrl+C ثم Ctrl+V لتكرار مستقل.</p><label>إلى<select id="roomAlignTarget"><option value="">حدود الغرفة</option></select></label><label>الخلوص مم<input id="roomAlignGap" type="number" value="0" min="0"></label><div class="two">${[
    ['west', 'يسار'],
    ['east', 'يمين'],
    ['north', 'خلف'],
@@ -93,7 +95,8 @@ export function mountRoomWorkspace({
   sidebar.setAttribute('aria-label', 'إعدادات المساحة');
   sidebar.append(...sidebars[1].children);
   sidebars[1].remove();
-  sidebar.firstElementChild.append(section.querySelector('.room-visibility'));
+  stage.querySelector('.room-toolbar').append(section.querySelector('.room-visibility'));
+  stage.querySelector('.room-visibility').className = 'room-visibility';
   const review = document.createElement('details');
   review.className = 'card';
   review.open = true;
@@ -120,7 +123,8 @@ export function mountRoomWorkspace({
     pending = null,
     sourceItems = [],
     drag = null,
-    revision = 0;
+    revision = 0,
+    clipboard = null;
   const views = new Map();
   const safe = (fn) => {
     try {
@@ -289,6 +293,7 @@ export function mountRoomWorkspace({
     );
     if (!roomItems(r).some((i) => i.id === selected)) selected = null;
     $('roomInstance').value = selected ?? '';
+    $('roomAttach').disabled = !pose();
     const i = pose(),
       u = unit(),
       a = appliance();
@@ -371,6 +376,16 @@ export function mountRoomWorkspace({
     $('roomOpeningChoice').value = choice;
     renderer ??= createRoomRenderer($('roomCanvas'));
     renderer.setScene(project, r, selected, hiddenWalls(), views);
+    const selectedEntry = renderer.entries().find((e) => e.pose.id === selected);
+    $('roomWallDistance').textContent = selectedEntry
+      ? 'المسافات الفعلية مم: ' +
+        Object.entries(roomWallDistances(r, selectedEntry))
+          .map(
+            ([k, v]) =>
+              ({ north: 'خلف', south: 'أمام', west: 'يسار', east: 'يمين' })[k] + ' ' + number(v),
+          )
+          .join(' · ')
+      : '';
     const chosen = renderer.entries().find((e) => e.pose.id === selected);
     const faces =
       chosen?.parts.filter((p) => p.meta?.role === 'face' || p.layoutKind === 'face') || [];
@@ -669,21 +684,69 @@ export function mountRoomWorkspace({
       if (!unit()) throw Error('اختر وحدة.');
       editUnit(project.id, unit().code, roomId);
     });
-  $('roomDuplicate').onclick = () =>
+  function pasteItem(snapshot) {
+    if (!snapshot || !room()) return;
+    let next;
+    if (snapshot.appliance)
+      next = addRoomAppliance(project, roomId, {
+        ...structuredClone(snapshot.appliance),
+        id: uid('device'),
+        name: 'نسخة من ' + snapshot.name,
+      });
+    else
+      next = addRoomUnit(
+        project,
+        roomId,
+        structuredClone(snapshot.data),
+        'نسخة من ' + snapshot.name,
+        ids(),
+      );
+    const r = next.rooms.find((r) => r.id === roomId),
+      n = snapshot.appliance ? r.appliances.at(-1) : r.instances.at(-1);
+    selected = n.id;
+    const entry = snapshot.entry,
+      b = roomBounds(entry.footprint || entry.parts, entry.pose, entry.minY),
+      a = (entry.pose.rotation * Math.PI) / 180,
+      shift = Math.abs(Math.cos(a)) * (b.maxX - b.minX) + Math.abs(Math.sin(a)) * (b.maxZ - b.minZ);
+    Object.assign(n, {
+      x: entry.pose.x + Math.cos(a) * shift * ((snapshot.pastes || 0) + 1),
+      y: entry.pose.y,
+      z: entry.pose.z - Math.sin(a) * shift * ((snapshot.pastes || 0) + 1),
+      rotation: entry.pose.rotation,
+    });
+    commit(next);
+    snapshot.pastes = (snapshot.pastes || 0) + 1;
+  }
+  function copyItem() {
+    const entry = renderer?.entries().find((e) => e.pose.id === selected);
+    if (!entry) return null;
+    return structuredClone({
+      entry,
+      name: appliance()?.name || unit()?.name,
+      appliance: appliance(),
+      data: unit()?.data,
+    });
+  }
+  $('roomDuplicate').onclick = () => safe(() => pasteItem(copyItem()));
+  $('roomDetach').onclick = () => {
+    $('roomMagnet').checked = false;
+    $('roomMagnetStatus').textContent = 'تحريك حر؛ الالتقاط متوقف';
+  };
+  $('roomAttach').onclick = () =>
     safe(() => {
-      const a = appliance(),
-        next = a
-          ? addRoomAppliance(project, roomId, {
-              ...a,
-              id: uid('device'),
-              name: 'نسخة من ' + a.name,
-              x: a.x + 100,
-              z: a.z + 100,
-            })
-          : duplicateRoomUnit(project, roomId, selected, ids());
-      const r = next.rooms.find((r) => r.id === roomId);
-      selected = a ? r.appliances.at(-1).id : r.instances.at(-1).id;
-      commit(next);
+      const entries = renderer.entries().map((e) => ({ ...e, parts: e.footprint })),
+        entry = entries.find((e) => e.pose.id === selected);
+      if (!entry) throw Error('اختر وحدة.');
+      const [wall] = nearestRoomWall(room(), entry);
+      let rotation = entry.pose.rotation;
+      if ($('roomWallRotate').checked)
+        rotation = { north: 0, south: 180, west: 270, east: 90 }[wall];
+      const changed = entries.map((e) =>
+        e === entry ? { ...e, pose: { ...e.pose, rotation } } : e,
+      );
+      const patch = alignRoomUnit(room(), changed, selected, wall, Number($('roomAlignGap').value));
+      commit(setRoomPose(project, roomId, selected, patch));
+      $('roomMagnet').checked = true;
     });
   $('roomRemove').onclick = () =>
     safe(() => {
@@ -785,7 +848,7 @@ export function mountRoomWorkspace({
   document.addEventListener('keydown', (e) => {
     if (
       section.hidden ||
-      !pose() ||
+      !room() ||
       drag ||
       e.defaultPrevented ||
       e.altKey ||
@@ -796,7 +859,16 @@ export function mountRoomWorkspace({
       getSelection()?.toString()
     )
       return;
-    if (e.key === 'Delete' && !e.ctrlKey && !e.shiftKey) {
+    if (e.ctrlKey && !e.shiftKey && ['c', 'v'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      safe(() => {
+        if (e.key.toLowerCase() === 'c') {
+          clipboard = copyItem();
+          $('roomMagnetStatus').textContent = 'تم نسخ الوحدة؛ Ctrl+V للصق';
+        } else pasteItem(clipboard);
+      });
+    } else if (!pose()) return;
+    else if (e.key === 'Delete' && !e.ctrlKey && !e.shiftKey) {
       e.preventDefault();
       $('roomRemove').click();
     } else if (e.ctrlKey && !e.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -893,6 +965,21 @@ export function mountRoomWorkspace({
         before: structuredClone(project),
         pose: pose() ? { ...pose() } : null,
         point,
+        entries: renderer.entries(),
+        lockedWall:
+          moving &&
+          $('roomMagnet').checked &&
+          Math.abs(
+            nearestRoomWall(
+              room(),
+              renderer.entries().find((v) => v.pose.id === hit),
+            )[1] - Number($('roomAlignGap').value),
+          ) < 0.01
+            ? nearestRoomWall(
+                room(),
+                renderer.entries().find((v) => v.pose.id === hit),
+              )[0]
+            : null,
         moving,
         pan: e.shiftKey || e.button === 1,
       };
@@ -912,10 +999,33 @@ export function mountRoomWorkspace({
         if (!q) return;
         const r = room(),
           snap = (v) => (r.snap.enabled ? Math.round(v / r.snap.step) * r.snap.step : v);
-        project = setRoomPose(drag.before, roomId, drag.pose.id, {
+        let proposed = {
           x: snap(drag.pose.x + q[0] - drag.point[0]),
           z: snap(drag.pose.z + q[2] - drag.point[2]),
-        });
+        };
+        if ($('roomMagnet').checked && !e.altKey) {
+          const result = snapRoomPose(r, drag.entries, drag.pose.id, proposed, {
+            tolerance: Number($('roomMagnetRange').value),
+            gap: Number($('roomAlignGap').value),
+            lockedWall: drag.lockedWall,
+          });
+          proposed = { x: result.pose.x, z: result.pose.z };
+          $('roomMagnetStatus').textContent = result.guides.length
+            ? 'التقاط: ' +
+              result.guides
+                .map(
+                  (g) =>
+                    ({
+                      north: 'الحائط الخلفي',
+                      south: 'الحائط الأمامي',
+                      west: 'الحائط الأيسر',
+                      east: 'الحائط الأيمن',
+                    })[g] || 'وحدة مجاورة',
+                )
+                .join(' · ')
+            : '';
+        } else $('roomMagnetStatus').textContent = 'تحريك حر';
+        project = setRoomPose(drag.before, roomId, drag.pose.id, proposed);
         renderer.setScene(project, room(), selected, hiddenWalls(), views);
         renderer.highlight(roomIssues(room(), collisionEntries()));
       } else if (drag.moved) {

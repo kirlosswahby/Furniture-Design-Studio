@@ -223,6 +223,8 @@ try {
   await p.mouse.click(sx, sy);
   check((await read()).selected === first.id, 'actual 3D picking selects unit');
   const beforeDrag = structuredClone((await read()).project);
+  // Grid-only regression: the new surface magnet intentionally overrides grid axes.
+  await p.locator('#roomMagnet').uncheck();
   await p.locator('#roomDragMode').check();
   await p.mouse.move(sx, sy);
   await p.mouse.down();
@@ -278,7 +280,7 @@ try {
   await p.waitForTimeout(400);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.18.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-workspace-v1.18.1.jpg'), quality: 85 });
   check((await read()).stats.triangles > 100, 'real meshes drawn');
   await p.locator('#roomInstance').selectOption((await read()).project.rooms[0].instances[0].id);
   await p.locator('#roomX').fill('450');
@@ -315,7 +317,7 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.18.0.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-kitchen-example-v1.18.1.jpg'), quality: 85 });
   check(errors.length === 0, 'no JS errors: ' + errors.join(';'));
   await ctx.close();
   const offline = await browser.newContext({ viewport: { width: 1200, height: 950 } });
@@ -331,7 +333,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_18_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_18_1.html')).href,
     );
   } catch (e) {
     if (

@@ -1,3 +1,13 @@
+# v1.18.1 — Room interaction release validation
+
+The owner deferred the comprehensive application audit. This release validates the approved room controls and regression behavior only.
+
+- 713 Node tests passed, including five new physical magnet cases (all four walls/cardinal rotations, exact contact, non-grid planes, retained clearance, vertical filtering, hardware footprints, invalid settings).
+- 658 browser checks passed locally across the regression suites. The room suites were rerun after adapting the grid-only regression to disable the independently controlled surface magnet. New checks cover actual mouse docking/locked tangential motion/Alt release, explicit back-to-wall rotation, Ctrl+C/V with independent codes and unchanged source/cuts, undo/redo, editable-field guards, reload and mobile width.
+- Deterministic standalone build, JS parsing, historical artifact checks and formatting passed.
+- Local file:// launch is blocked by managed Chrome policy. Direct-file offline launch on Windows/Linux must pass the CI gates; server-hosted browser checks are not a substitute. CI results are reported with the delivery.
+- This is not an exhaustive manufacturing audit, physical installation certification, or guarantee of no defects.
+
 # التحقق من v1.18.0
 
 نجح محليًا **708 اختباراتNode.js و639 تحققًا بالمتصفح**، مع التنسيق والبناء الحتمي وعدم وجود أصول شبكة أو أدوات تشخيص فيHTML الإنتاج. بصمات الإصدارات التاريخية حتىv1.17.0 محفوظة. الأعداد ليست نسبة تغطية أو ضمانًا لغياب الأخطاء.

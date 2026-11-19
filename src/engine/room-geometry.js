@@ -318,3 +318,77 @@ export function alignRoomUnit(r, entries, id, side, gap = 0, otherId = null) {
   else throw Error('اتجاه محاذاة غير صالح.');
   return { x: e.pose.x + dx, y: e.pose.y, z: e.pose.z + dz, rotation: e.pose.rotation };
 }
+
+/** Distances use closed physical geometry, including external handles, never display motion. */
+export function roomWallDistances(r, entry) {
+  const b = roomBounds(entry.footprint || entry.parts, entry.pose, entry.minY);
+  return { north: r.depth - b.maxZ, south: b.minZ, west: b.minX, east: r.width - b.maxX };
+}
+export function nearestRoomWall(r, entry) {
+  return Object.entries(roomWallDistances(r, entry)).sort(
+    (a, b) => Math.abs(a[1]) - Math.abs(b[1]),
+  )[0];
+}
+/** Magnet overrides the grid on captured axes. Wall planes have priority over nearby units. */
+export function snapRoomPose(
+  r,
+  entries,
+  id,
+  proposed,
+  { tolerance = 30, gap = 0, lockedWall = null } = {},
+) {
+  if (!Number.isFinite(tolerance) || tolerance < 0 || !Number.isFinite(gap) || gap < 0)
+    throw Error('إعدادات التقاط غير صالحة.');
+  const source = entries.find((e) => e.pose.id === id);
+  if (!source) throw Error('اختر وحدة.');
+  let pose = { ...source.pose, ...proposed },
+    guides = [],
+    used = new Set();
+  const bounds = () => roomBounds(source.footprint || source.parts, pose, source.minY);
+  const apply = (axis, delta, target) => {
+    pose[axis] += delta;
+    used.add(axis);
+    guides.push(target);
+  };
+  const ds = roomWallDistances(r, { ...source, pose });
+  for (const sides of [
+    ['west', 'east'],
+    ['south', 'north'],
+  ]) {
+    const side = sides.includes(lockedWall)
+      ? lockedWall
+      : sides.slice().sort((a, b) => Math.abs(ds[a] - gap) - Math.abs(ds[b] - gap))[0];
+    if (side === lockedWall || Math.abs(ds[side] - gap) <= tolerance)
+      apply(
+        sides[0] === 'west' ? 'x' : 'z',
+        (side === 'west' || side === 'south' ? 1 : -1) * (gap - ds[side]),
+        side,
+      );
+  }
+  for (const axis of ['x', 'z']) {
+    if (used.has(axis)) continue;
+    const b = bounds(),
+      candidates = [];
+    for (const other of entries) {
+      if (other.pose.id === id) continue;
+      const t = roomBounds(other.footprint || other.parts, other.pose, other.minY);
+      if (Math.min(b.maxY, t.maxY) - Math.max(b.minY, t.minY) <= 0.1) continue;
+      const cross = axis === 'x' ? 'Z' : 'X',
+        key = axis === 'x' ? 'X' : 'Z';
+      if (
+        Math.min(b['max' + cross], t['max' + cross]) -
+          Math.max(b['min' + cross], t['min' + cross]) <=
+        0.1
+      )
+        continue;
+      for (const delta of [
+        t['min' + key] - gap - b['max' + key],
+        t['max' + key] + gap - b['min' + key],
+      ])
+        if (Math.abs(delta) <= tolerance) candidates.push({ delta, id: other.pose.id });
+    }
+    candidates.sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta));
+    if (candidates.length) apply(axis, candidates[0].delta, 'unit:' + candidates[0].id);
+  }
+  return { pose, guides };
+}
