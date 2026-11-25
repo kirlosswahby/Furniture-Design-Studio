@@ -1,9 +1,11 @@
 import { legacyNestOrder } from './nesting-legacy.js';
+import { grainMatchBlocks } from './grain-match.js';
 import {
   validateOrderCuts,
   validateSheetPlan,
   stockOptions,
   replayCuts,
+  allowedOrientations,
 } from './nesting-contract.js';
 import { packSequence, comparePlans, planMetrics, prepareIncumbent } from './nesting-packer.js';
 import { maxRectsSequence } from './nesting-maxrects.js';
@@ -29,6 +31,19 @@ export function* searchNesting(rows, settings, options = {}) {
     bestOrder = items,
     attempts = 0,
     evacuations = 0;
+  for (const block of grainMatchBlocks(items, settings.kerf).filter((p) => p.matchMembers))
+    if (
+      !stock.some((s) =>
+        allowedOrientations(block, settings, s).some(
+          (o) => o.l <= s.L - 2 * settings.trim + 1e-5 && o.w <= s.W - 2 * settings.trim + 1e-5,
+        ),
+      )
+    )
+      throw Error(
+        'مجموعة تتابع العروق لا تدخل في لوح واحد بالعروق والهوامش الحالية: ' +
+          block.code +
+          '؛ اختر لوحًا مناسبًا أو فك المجموعة صراحة.',
+      );
   const accept = (plan, order) => {
     validateSheetPlan(plan, items, settings);
     attempts++;

@@ -1,3 +1,4 @@
+import { hasDesignerFeatures } from '../domain/designer-tools.js';
 import { hasKitchenFeatures, validateFitting } from '../domain/fittings.js';
 import { validateProjectRooms, validateRoom } from '../domain/room.js';
 import { validateAccessoryRows } from '../domain/material-catalog.js';
@@ -8,7 +9,7 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 12, library: 7, project: 10, free: 14 });
+export const backupVersions = Object.freeze({ unit: 12, library: 8, project: 11, free: 15 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
@@ -43,13 +44,13 @@ export function decodeUnitBackup(text, filename = 'design.json') {
 }
 export function decodeLibraryBackup(text) {
   const data = JSON.parse(text);
-  if (data.libraryVersion !== undefined && ![1, 2, 3, 4, 5, 6, 7].includes(data.libraryVersion))
+  if (data.libraryVersion !== undefined && ![1, 2, 3, 4, 5, 6, 7, 8].includes(data.libraryVersion))
     throw Error('إصدار مكتبة غير مدعوم.');
   if (!Array.isArray(data.templates) || (!data.templates.length && !data.freeDesigns?.length))
     throw Error('المكتبة فارغة أو غير صالحة.');
   const regular = data.templates.map((item) => {
     validateDesignData(item?.data);
-    if (hasKitchenFeatures(item.data) && data.libraryVersion !== 7)
+    if (hasKitchenFeatures(item.data) && !(data.libraryVersion >= 7))
       throw Error('التجهيز والركنة يحتاجان غلاف مكتبة7.');
     return clone(item);
   });
@@ -67,21 +68,25 @@ export function decodeLibraryBackup(text) {
   });
   if (
     free.some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state })) &&
-    data.libraryVersion !== 7
+    !(data.libraryVersion >= 7)
   )
     throw Error('التجهيز والركنة يحتاجان غلاف مكتبة7.');
+  if (free.some((f) => hasDesignerFeatures(f.state)) && data.libraryVersion !== 8)
+    throw Error('أدوات التصميم تحتاج غلاف مكتبة8.');
   return [...regular, ...free];
 }
 export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(data.freeDesignerVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(data.freeDesignerVersion)
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
   const s = validateFreeData(data.item?.state || data.state);
-  if (hasKitchenFeatures({ documentType: 'free', state: s }) && data.freeDesignerVersion !== 14)
+  if (hasKitchenFeatures({ documentType: 'free', state: s }) && !(data.freeDesignerVersion >= 14))
     throw Error('التجهيز والركنة يحتاجان غلاف تصميم حر14.');
+  if (hasDesignerFeatures(s) && data.freeDesignerVersion !== 15)
+    throw Error('أدوات التصميم تحتاج غلاف تصميم حر15.');
   return s;
 }
 function uniqueUnitIdentities(units) {
@@ -105,7 +110,7 @@ export function decodeProjectBackup(
 ) {
   const data = JSON.parse(text);
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.projectVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.projectVersion) ||
     !Array.isArray(data.projects)
   )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
@@ -135,6 +140,14 @@ export function decodeProjectBackup(
         copy.orders.some((o) => o.roomSnapshot?.version === 2))
     )
       throw Error('الأجهزة تحتاج نسخة مشاريع9.');
+    if (
+      data.projectVersion < 11 &&
+      (copy.units.some((u) => hasDesignerFeatures(u.data)) ||
+        copy.orders.some(
+          (o) => o.units?.some((u) => u.designerVersion) || o.parts?.some((p) => p.grainMatch),
+        ))
+    )
+      throw Error('أدوات التصميم وتتابع العروق تحتاج نسخة مشاريع11.');
     copy.id = makeId('projimport');
     copy.code = newCode;
     for (const order of copy.orders) {

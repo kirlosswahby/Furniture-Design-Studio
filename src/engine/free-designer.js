@@ -1,3 +1,4 @@
+import { validateDesignerTools } from '../domain/designer-tools.js';
 import { validateFitting } from '../domain/fittings.js';
 import { machiningForPart, jointForPart } from './machining.js';
 import { accessoryBill } from './accessories.js';
@@ -20,6 +21,7 @@ export function freeRound(v) {
   return Math.round(v * 100) / 100;
 }
 export function validateFreeData(state) {
+  validateDesignerTools(state);
   validateFitting(state?.fitting);
   if (
     !state ||
@@ -34,14 +36,13 @@ export function validateFreeData(state) {
     if (typeof state[k] !== 'number' || !Number.isFinite(state[k]))
       throw Error('قيمة غير صالحة: ' + k);
   if (
-    state.W < 100 ||
-    state.H < 100 ||
-    state.D < 100 ||
+    state.W < (state.designerTools?.installationType ? 1 : 100) ||
+    state.H < (state.designerTools?.installationType ? 1 : 100) ||
+    state.D < (state.designerTools?.installationType ? 1 : 100) ||
     state.T < 6 ||
     state.B < 3 ||
     state.E < 0 ||
-    state.W <= 2 * state.T ||
-    state.H <= 2 * state.T
+    (!state.designerTools?.installationType && (state.W <= 2 * state.T || state.H <= 2 * state.T))
   )
     throw Error('الأبعاد الأساسية للتصميم غير صالحة.');
   if (state.autoEdgeVersion !== undefined && state.autoEdgeVersion !== 1)
@@ -77,6 +78,8 @@ export function validateFreeData(state) {
     ids.add(p.id);
   }
   const copy = structuredClone(state);
+  delete copy._solvingLocks;
+  delete copy._lockPrevious;
   copy.nextId = Math.max(
     copy.nextId,
     ...copy.panels.map((p) => Number(p.id.match(/^FP(\d+)$/)?.[1] || 0) + 1),
@@ -131,9 +134,9 @@ export function createFreeContext(input) {
       if (!Number.isFinite(a[k]) || a[k] < (k === 'E' ? 0 : 1))
         problems.push('قيمة غير صالحة: ' + k);
     if (
-      a.W < 100 ||
-      a.H < 100 ||
-      a.D < 100 ||
+      a.W < (a.designerTools?.installationType ? 1 : 100) ||
+      a.H < (a.designerTools?.installationType ? 1 : 100) ||
+      a.D < (a.designerTools?.installationType ? 1 : 100) ||
       a.W > 4000 ||
       a.H > 3000 ||
       a.D > 1500 ||
@@ -144,7 +147,8 @@ export function createFreeContext(input) {
       a.E > 3
     )
       problems.push('أبعاد الوحدة أو سمك الخشب خارج الحدود المسموحة');
-    if (a.W <= 2 * a.T) problems.push('العرض لا يكفي للجوانب');
+    if (!a.designerTools?.installationType && a.W <= 2 * a.T)
+      problems.push('العرض لا يكفي للجوانب');
     let ids = new Set();
     for (let p of parts) {
       const q = freeDerived(p),

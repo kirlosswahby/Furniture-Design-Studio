@@ -1,3 +1,8 @@
+import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
+import { validateDesignerTools, designerTools } from '../domain/designer-tools.js';
+import { solveSupportLocks, lockMatchesArea } from './cell-locks.js';
+import { createCalculationContext } from './cabinet.js';
+import { fitWidths } from '../domain/widths.js';
 import { slidingSettings, fitSlidingInteriors } from './sliding-front.js';
 import { deskAreas, wholeDeskArea, updateDeskCell } from './desk-cells.js';
 import {
@@ -75,6 +80,7 @@ export function enableLayout(input) {
   return s;
 }
 export function validateLayout(state) {
+  validateDesignerTools(state);
   const l = state.layout;
   if (!l) return;
   if (
@@ -343,6 +349,14 @@ export function logicalBoards(state) {
   return rawGeometry(state).boards;
 }
 export function resolveFreeLayout(input) {
+  if (
+    input.designerTools &&
+    !input._solvingLocks &&
+    (input.designerTools.locks.length ||
+      (input.sourceDocument &&
+        ['W', 'H', 'D', 'T', 'B', 'E'].some((k) => input[k] !== input.sourceDocument.model[k])))
+  )
+    return resolveLockedLayout(input);
   const s = prepareGenerated(input);
   if (!s.layout) return s;
   if (s.autoEdgeVersion === 1) s.layout.version = Math.max(7, s.layout.version);
@@ -476,6 +490,24 @@ export function resolveFreeLayout(input) {
       p.d = rear - p.z;
       if (p.d <= 0) throw Error('لا يوجد عمق كافٍ خلف الواجهة.');
     }
+  if (s.designerTools?.innerDrawers.length) {
+    const areas = freeSpaces(s, true);
+    const raw = rawGeometry(s);
+    for (const c of s.layout.cells || [])
+      if (c.region) {
+        const x = raw.edge(c.region.left, 'left'),
+          y = raw.edge(c.region.bottom, 'bottom');
+        areas.push({
+          id: c.space,
+          x,
+          y,
+          w: raw.edge(c.region.right, 'right') - x,
+          h: raw.edge(c.region.top, 'top') - y,
+          bounds: c.region,
+        });
+      }
+    s.panels.push(...internalDrawerParts(s, internalDrawerAreas(s, areas)));
+  }
   const slidingEdges = fitSlidingInteriors(s);
   if (s.autoEdgeVersion === 1) for (const p of s.panels) p.edges = automaticEdges(s, p);
   for (const p of s.panels) {
@@ -487,11 +519,39 @@ export function resolveFreeLayout(input) {
     if (Object.hasOwn(settings, 'woodRef')) p.woodInherited = false;
     Object.assign(p, decorateWood(s, p));
   }
+  for (const g of s.designerTools?.grainGroups || []) {
+    const parts = g.parts.map((id) => s.panels.find((p) => p.id === id && !p.excludeFromCut));
+    if (parts.some((p) => !p)) throw Error('تغيرت واجهات مجموعة العروق؛ فك المجموعة أولًا.');
+    const minX = Math.min(...parts.map((p) => p.x)),
+      minY = Math.min(...parts.map((p) => p.y));
+    for (const p of parts) p.grainOffset = { x: p.x - minX, y: p.y - minY, z: 0 };
+  }
   return s;
 }
-export function freeSpaces(input, resolved = false) {
+export function freeSpaces(input, resolved = false, physical = false) {
   const s = resolved ? input : resolveFreeLayout(input),
-    raw = rawGeometry(s),
+    raw = physical
+      ? {
+          outer: (() => {
+            const p = s.panels,
+              left = p.find((p) => kind(p) === 'sideL'),
+              right = p.find((p) => kind(p) === 'sideR'),
+              bottom = p.find((p) => kind(p) === 'bottom'),
+              top = p.find((p) => kind(p) === 'top'),
+              rails = p.filter((p) => kind(p) === 'rail');
+            return {
+              x: left ? left.x + left.w : 0,
+              endX: right ? right.x : (s._lockPrevious?.W ?? s.sourceDocument?.model.W ?? s.W),
+              y: bottom ? bottom.y + bottom.h : 0,
+              endY: top
+                ? top.y
+                : rails.length
+                  ? Math.max(...rails.map((p) => p.y))
+                  : (s._lockPrevious?.H ?? s.sourceDocument?.model.H ?? s.H),
+            };
+          })(),
+        }
+      : rawGeometry(s),
     r = raw.outer;
   if (r.endX - r.x < 1 || r.endY - r.y < 1) return [];
   let cells = deskAreas(s) || [
@@ -755,6 +815,7 @@ export function editFreeBoard(input, partId, patch) {
     };
   }
   Object.assign(board, clone(patch));
+  if (s.designerTools?.installationType) Object.assign(s, { W: board.w, H: board.h, D: board.d });
   for (const p of s.panels.filter((p) => (p.sourceId || p.id) === board.id)) {
     const settings = s.partSettings?.[p.id];
     if (!settings) continue;
@@ -835,8 +896,308 @@ export function duplicateFreeBoard(input, partId) {
   return resolveFreeLayout(s);
 }
 export function resizeFreeDesign(input, patch) {
+  if (input.designerTools?.installationType) {
+    const s = clone(input),
+      b = s.layout.boards[0];
+    for (const [k, dim] of [
+      ['W', 'w'],
+      ['H', 'h'],
+      ['D', 'd'],
+    ])
+      if (patch[k] !== undefined) {
+        s[k] = patch[k];
+        b[dim] = patch[k];
+      }
+    if (patch.E !== undefined) s.E = patch.E;
+    if (['T', 'B'].some((k) => patch[k] !== undefined && patch[k] !== s[k]))
+      throw Error('سمك قطعة التركيب يتبع خامتها.');
+    return resolveFreeLayout(s);
+  }
   const s = enableLayout(input);
+  if (s.designerTools && (s.designerTools.locks.length || s.sourceDocument))
+    s._lockPrevious = { W: s.W, H: s.H };
   Object.assign(s, patch);
+  return resolveFreeLayout(s);
+}
+
+/** Explicit locks retain clear support distances; old documents keep their original resizing path. */
+function resolveLockedLayout(input) {
+  const oldSpaces = freeSpaces(input, true, true),
+    oldById = new Map(oldSpaces.map((c) => [c.id, c]));
+  const s = clone(input);
+  s._solvingLocks = true;
+  if (s.sourceDocument) {
+    const d = s.sourceDocument,
+      m = d.model,
+      old = createCalculationContext(d);
+    const oldWidths = old.bayWidthInfo().widths,
+      oldH = m.H;
+    Object.assign(m, Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, s[k]])));
+    const total = m.W - (m.hasLeft ? m.T : 0) - (m.hasRight ? m.T : 0) - (m.bays - 1) * m.T;
+    if (!d.template.startsWith('studyDesk')) {
+      const widths = fitWidths(oldWidths, total);
+      m.bayExact = widths.join(',');
+      for (let i = 0; i < d.bayTiers.length; i++) {
+        const tiers = d.bayTiers[i];
+        if (tiers.every((t) => Number.isFinite(t.height)) && oldH !== m.H) {
+          const net =
+            m.H -
+            (m.hasTop ? m.T : 0) -
+            (m.hasBottom ? m.T : 0) -
+            (m.baseType === 'integrated' ? m.baseHeight : 0) -
+            (tiers.length - 1) * m.T;
+          const heights = fitWidths(
+            tiers.map((t) => t.height),
+            net,
+            55,
+          );
+          tiers.forEach((t, j) => (t.height = heights[j]));
+        }
+        for (let j = 0; j < tiers.length; j++) {
+          const t = tiers[j],
+            before = old.columnWidthInfo(i, j, oldWidths[i]).widths;
+          t.columnWidths = fitWidths(before, widths[i] - (t.columns.length - 1) * m.T).join(',');
+        }
+      }
+    }
+  }
+  let result = resolveFreeLayout(s),
+    g = rawGeometry(result),
+    changed = {};
+  for (const [axis, dimension, low, high] of [
+    ['x', 'W', 'left', 'right'],
+    ['y', 'H', 'bottom', 'top'],
+  ]) {
+    const positions = {},
+      sizes = {},
+      fixed = {},
+      eq = [],
+      size = axis === 'x' ? 'w' : 'h';
+    for (const p of g.boards) {
+      positions[p.id] = p[axis];
+      sizes[p.id] = p[size];
+    }
+    for (const [ref, value] of [
+      ['$left', g.outer.x],
+      ['$right', g.outer.endX],
+      ['$bottom', g.outer.y],
+      ['$top', g.outer.endY],
+    ]) {
+      positions[ref] = value;
+      sizes[ref] = 0;
+      fixed[ref] = value;
+    }
+    const node = (ref) => {
+      if (Number.isFinite(ref)) {
+        const k = '#' + ref;
+        positions[k] = ref;
+        sizes[k] = 0;
+        fixed[k] = ref;
+        return k;
+      }
+      if (!Object.hasOwn(positions, ref)) throw Error('دعامة قفل المقاس حُذفت؛ حرّر القفل أولًا.');
+      return ref;
+    };
+    for (const l of result.designerTools.locks.filter((l) => l.axis === dimension)) {
+      const a = node(l.bounds[low]),
+        b = node(l.bounds[high]);
+      eq.push([a, b, l.value + (sizes[a] || 0)]);
+    }
+    const solved = solveSupportLocks(positions, sizes, eq, fixed);
+    // Redistribute the remaining clear intervals between constrained supports, instead of
+    // giving the entire correction to the neighbour of a locked opening.
+    const anchors = new Set([...Object.keys(fixed), ...eq.flatMap(([a, b]) => [a, b])]);
+    const other = axis === 'x' ? ['bottom', 'top'] : ['left', 'right'],
+      tracks = new Map();
+    for (const cell of freeSpaces(result, true)) {
+      const key = JSON.stringify(other.map((k) => cell.bounds[k])),
+        cells = tracks.get(key) || [];
+      cells.push(cell);
+      tracks.set(key, cells);
+    }
+    for (const cells of [...tracks.values()].sort((a, b) => b.length - a.length)) {
+      cells.sort((a, b) => a[axis] - b[axis]);
+      const chains = [];
+      for (const c of cells) {
+        const last = chains.at(-1);
+        if (last && last.at(-1).bounds[high] === c.bounds[low]) last.push(c);
+        else chains.push([c]);
+      }
+      for (const chain of chains) {
+        const nodes = [node(chain[0].bounds[low]), ...chain.map((c) => node(c.bounds[high]))];
+        const stops = nodes
+          .map((n, i) => (i === 0 || i === nodes.length - 1 || anchors.has(n) ? i : -1))
+          .filter((i) => i >= 0);
+        for (let k = 1; k < stops.length; k++) {
+          const a = stops[k - 1],
+            b = stops[k];
+          if (b - a < 2) continue;
+          const available =
+            solved[nodes[b]] -
+            solved[nodes[a]] -
+            nodes.slice(a, b).reduce((n, id) => n + (sizes[id] || 0), 0);
+          const sourceOnly = nodes
+            .slice(a, b + 1)
+            .every((id) => id.startsWith('$') || id.startsWith('TP_'));
+          const values = fitWidths(
+            chain
+              .slice(a, b)
+              .map((c) =>
+                axis === 'x' ? (oldById.get(c.id)?.w ?? c.w) : (oldById.get(c.id)?.h ?? c.h),
+              ),
+            available,
+            sourceOnly ? (axis === 'x' ? 65 : 55) : 10,
+          );
+          let cursor = solved[nodes[a]];
+          for (let j = a; j < b - 1; j++) {
+            cursor += (sizes[nodes[j]] || 0) + values[j - a];
+            solved[nodes[j + 1]] = cursor;
+          }
+        }
+      }
+    }
+    changed[axis] = solved;
+  }
+  const pos = (ref, side) => {
+    const axis = ['left', 'right'].includes(side) ? 'x' : 'y',
+      sz = axis === 'x' ? 'w' : 'h';
+    if (Number.isFinite(ref)) return ref;
+    const p = g.boards.find((p) => p.id === ref),
+      v = changed[axis][ref];
+    if (v === undefined) throw Error('مرجع قفل غير موجود.');
+    return v + (['left', 'bottom'].includes(side) && p ? p[sz] : 0);
+  };
+  for (const b of result.layout.boards) {
+    if (b.templatePart) continue;
+    const axis = b.role === 'horizontal' ? 'y' : b.role === 'side' ? 'x' : null;
+    if (
+      !axis ||
+      Math.abs(changed[axis][b.id] - (g.boards.find((p) => p.id === b.id)?.[axis] ?? 0)) < 1e-7
+    )
+      continue;
+    if (b.bounds) {
+      const lower = axis === 'x' ? 'left' : 'bottom';
+      b.position = { mode: 'offset', value: changed[axis][b.id] - pos(b.bounds[lower], lower) };
+    } else {
+      b[axis] = changed[axis][b.id];
+      b.anchor = null;
+      b.binding = 'fixed';
+    }
+  }
+  if (result.sourceDocument) {
+    const d = result.sourceDocument,
+      m = d.model,
+      part = (id) => g.boards.find((p) => p.id === 'TP_' + id),
+      x = changed.x,
+      y = changed.y;
+    if (d.template.startsWith('studyDesk')) {
+      for (const side of ['left', 'right']) {
+        const inner = part('deskPed' + (side === 'left' ? 'L' : 'R') + 'Inner');
+        if (!inner) continue;
+        const left = part('deskLeft'),
+          right = part('deskRight');
+        const width =
+          side === 'left'
+            ? x[inner.id] + inner.w - x[left.id]
+            : x[right.id] + right.w - x[inner.id];
+        m.deskCells[side].width = width;
+      }
+    } else {
+      const bounds = [
+        { value: g.outer.x, size: 0 },
+        ...Array.from({ length: m.bays - 1 }, (_, i) => {
+          const p = part('divider' + i);
+          if (!p) throw Error('أقفال القالب تتطلب قواطيعه الأصلية.');
+          return { value: x[p.id], size: p.w };
+        }),
+        { value: g.outer.endX, size: 0 },
+      ];
+      const widths = bounds.slice(1).map((b, i) => b.value - bounds[i].value - bounds[i].size);
+      m.bayExact = widths.join(',');
+      const baseYs = {};
+      for (let i = 0; i < d.bayTiers.length; i++) {
+        const tiers = d.bayTiers[i],
+          ys = [
+            { value: g.outer.y, size: 0 },
+            ...tiers.slice(1).map((_, j) => {
+              const p = part(`tierDivider_${i}_${j}`);
+              return { value: y[p.id], size: p.h };
+            }),
+            { value: g.outer.endY, size: 0 },
+          ];
+        tiers.forEach((t, j) => {
+          baseYs[i + ':' + j] = ys[j].value + ys[j].size;
+          t.height = ys[j + 1].value - ys[j].value - ys[j].size;
+          const xb = [
+            { value: bounds[i].value + bounds[i].size, size: 0 },
+            ...t.columns.slice(1).map((_, k) => {
+              const p = part(`subDivider_${i}_${j}_${k}`);
+              return { value: x[p.id], size: p.w };
+            }),
+            { value: bounds[i + 1].value, size: 0 },
+          ];
+          t.columnWidths = xb
+            .slice(1)
+            .map((b, k) => b.value - xb[k].value - xb[k].size)
+            .join(',');
+        });
+      }
+      for (const p of g.boards.filter((p) => p.meta?.slotId !== undefined)) {
+        const r = p.templateId?.match(/^shelf_b(\d+)t(\d+)c(\d+)_/);
+        if (!r) continue;
+        const c = d.bayTiers[+r[1]][+r[2]].columns[+r[3]];
+        c.shelfSlots ??= g.boards
+          .filter((q) => q.templateId?.startsWith(`shelf_b${r[1]}t${r[2]}c${r[3]}_`))
+          .map((q) => ({ id: q.meta.slotId, pos: null }));
+        const slot = c.shelfSlots.find((sl) => sl.id === p.meta.slotId),
+          base = baseYs[r[1] + ':' + r[2]];
+        if (
+          slot &&
+          (slot.pos !== null ||
+            Math.abs(y[p.id] - p.y) > 1e-7 ||
+            Math.abs(base - p.meta.baseY) > 1e-7)
+        )
+          slot.pos = y[p.id] + p.h / 2 - base;
+      }
+    }
+  }
+  result = resolveFreeLayout(result);
+  g = rawGeometry(result);
+  for (const l of result.designerTools.locks) {
+    const [a, b] = l.axis === 'W' ? ['left', 'right'] : ['bottom', 'top'];
+    const actual = g.edge(l.bounds[b], b) - g.edge(l.bounds[a], a);
+    if (Math.abs(actual - l.value) > 0.011)
+      throw Error('تعذر الحفاظ على قفل المقاس؛ لم يُعتمد التعديل.');
+  }
+  delete result._solvingLocks;
+  delete result._lockPrevious;
+  return result;
+}
+export function setCellDimension(input, spaceId, axis, value, locked = true) {
+  if (!['W', 'H'].includes(axis) || !Number.isFinite(value) || value < 10)
+    throw Error('مقاس الخلية غير صالح.');
+  const s = enableLayout(input),
+    area = freeRegions(s)
+      .concat(freeSpaces(s))
+      .find((c) => c.id === spaceId);
+  if (!area || area.seating) throw Error('اختر خلية تخزين صالحة.');
+  const tools = designerTools(s),
+    id = spaceId + '::' + axis;
+  tools.locks = tools.locks.filter((l) => !(l.axis === axis && lockMatchesArea(l, area)));
+  tools.locks.push({ id, space: spaceId, bounds: clone(area.bounds), axis, value });
+  const out = resolveFreeLayout(s);
+  if (!locked) out.designerTools.locks = out.designerTools.locks.filter((l) => l.id !== id);
+  return out;
+}
+export function clearCellLocks(input, spaceId) {
+  const s = clone(input),
+    area = freeRegions(s)
+      .concat(freeSpaces(s))
+      .find((a) => a.id === spaceId);
+  if (s.designerTools)
+    s.designerTools.locks = s.designerTools.locks.filter(
+      (l) => l.space !== spaceId && !lockMatchesArea(l, area),
+    );
   return resolveFreeLayout(s);
 }
 export function layoutPreview(before, after) {

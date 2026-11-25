@@ -290,7 +290,7 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/room-interaction-v1.18.4.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/room-interaction-v1.19.0.jpg'), quality: 85 });
   console.log('PASS', checks, 'room interaction and appliance browser checks');
 } finally {
   await browser.close();

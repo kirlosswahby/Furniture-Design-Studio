@@ -1,3 +1,4 @@
+import { grainMatchBlocks } from './grain-match.js';
 import { stockOptions, groupKey, allowedOrientations, EPS, splitRect } from './nesting-contract.js';
 export function packSequence(
   items,
@@ -14,7 +15,7 @@ export function packSequence(
   const stock = stockOptions(settings),
     used = new Map(),
     sheets = [];
-  for (const part of items) {
+  for (const part of grainMatchBlocks(items, settings.kerf)) {
     const choices = [];
     for (let si = 0; si < sheets.length + stock.length; si++) {
       const existing = si < sheets.length,
@@ -157,8 +158,37 @@ export function packSequence(
       if (dy > EPS) cut('H', r.y + w);
       if (dx > EPS) cut('V', r.x + l);
     }
-    sh.tree.nodes[r.node].partCode = part.code;
-    sh.placements.push({ code: part.code, x: r.x, y: r.y, L: l, W: w, rotated: chosen.op.rotated });
+    if (part.matchMembers) {
+      const rotated = chosen.op.rotated,
+        vertical = (part.matchAxis === 'L') !== rotated;
+      const ordered =
+        rotated && part.matchAxis === 'W' ? [...part.matchMembers].reverse() : part.matchMembers;
+      let remainder = r;
+      for (let i = 0; i < ordered.length; i++) {
+        r = remainder;
+        const member = ordered[i],
+          ml = rotated ? Number(member.W) : Number(member.L),
+          mw = rotated ? Number(member.L) : Number(member.W);
+        if (i < ordered.length - 1) {
+          const before = sh.free.length;
+          cut(vertical ? 'V' : 'H', vertical ? r.x + ml : r.y + mw);
+          if (sh.free.length !== before + 1) throw Error('تعذر فصل مجموعة العروق.');
+          remainder = sh.free.pop();
+        }
+        sh.tree.nodes[r.node].partCode = member.code;
+        sh.placements.push({ code: member.code, x: r.x, y: r.y, L: ml, W: mw, rotated });
+      }
+    } else {
+      sh.tree.nodes[r.node].partCode = part.code;
+      sh.placements.push({
+        code: part.code,
+        x: r.x,
+        y: r.y,
+        L: l,
+        W: w,
+        rotated: chosen.op.rotated,
+      });
+    }
     sh.free.sort((a, b) => a.y - b.y || a.x - b.x);
   }
   return sheets;

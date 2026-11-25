@@ -1,3 +1,4 @@
+import { grainMatchGroups, validateGrainMatches } from './grain-match.js';
 import { validateMachining, validateJoint } from '../domain/machining.js';
 import {
   validateWood,
@@ -53,6 +54,7 @@ export function stockOptions(settings) {
   });
 }
 export function validateOrderCuts(rows) {
+  grainMatchGroups(rows);
   const seen = new Set();
   for (const p of rows.filter((p) => p.cut)) {
     if (typeof p.code !== 'string' || !p.code || seen.has(p.code))
@@ -321,6 +323,7 @@ export function validateSheetPlan(layouts, rows, settings) {
     validateCutTree(sh, settings);
   }
   if (seen.size !== wanted.length) throw Error('قطع مطلوبة مفقودة.');
+  validateGrainMatches(layouts, rows, settings);
   return {
     pieces: seen.size,
     sheets: layouts.length,

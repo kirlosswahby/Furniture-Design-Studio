@@ -30,6 +30,19 @@ export function collectWorkspaceCuts(project, unit) {
     seen.add(code);
     return {
       code,
+      ...(() => {
+        const g = s.designerTools?.grainGroups.find((g) => g.parts.includes(p.id));
+        return g
+          ? {
+              grainMatch: {
+                id: project.code + '-' + unit.code + '-' + g.id,
+                index: g.parts.indexOf(p.id),
+                count: g.parts.length,
+                axis: g.axis,
+              },
+            }
+          : {};
+      })(),
       id: p.id,
       unit: unit.code,
       unitName: unit.name,

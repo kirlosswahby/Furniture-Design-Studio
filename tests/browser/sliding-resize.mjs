@@ -128,7 +128,7 @@ try {
   await p.locator('#workshopClose').click();
   await p
     .locator('#free')
-    .screenshot({ path: path.join(root, 'docs/sliding-v1.18.4.jpg'), quality: 75 });
+    .screenshot({ path: path.join(root, 'docs/sliding-v1.19.0.jpg'), quality: 75 });
   answers.push('1', 'Synthetic sliding unit');
   await p.locator('#workspaceProject').click();
   await p.locator('[data-screen=factory]:visible').first().click();

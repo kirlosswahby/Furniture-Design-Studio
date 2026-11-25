@@ -106,6 +106,12 @@ export function accessoryBill(state, parts) {
       add(set.slide, 1, p, length);
     }
   }
+  if (set)
+    for (const p of parts.filter((p) => p.meta?.innerDrawer && p.id.endsWith('SideL'))) {
+      const length = set.slide.lengthMm ?? p.d;
+      if (length > p.d + 0.01) throw Error('المجرى المختار أطول من الدرج الداخلي.');
+      add(set.slide, 1, p, length);
+    }
   return [...rows.values()].map((r) => ({
     ...r,
     total: r.price === null ? null : r.quantity * r.price,

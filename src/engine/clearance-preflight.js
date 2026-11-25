@@ -1,3 +1,4 @@
+import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
 import { generateCabinet } from './generated-cabinet.js';
 import { cellParts } from './free-cell.js';
 import { freeSpaces, freeRegions } from './free-layout.js';
@@ -25,6 +26,13 @@ export function clearanceMeasurements(state, parts) {
       .concat(regions);
     cellReference = cellParts(state, spaces);
   }
+  if (state.designerTools?.innerDrawers.length)
+    cellReference.push(
+      ...internalDrawerParts(
+        state,
+        internalDrawerAreas(state, freeSpaces(state, true).concat(freeRegions(state))),
+      ),
+    );
   for (const ref of generated.concat(cellReference)) {
     const p = map.get(ref.id);
     if (!p) continue; // Explicitly deleted source boards remain excluded, not regenerated.

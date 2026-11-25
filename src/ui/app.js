@@ -1,3 +1,5 @@
+import { mountPartTrace } from './part-trace.js';
+import { featureProjectVersion, hasDesignerFeatures } from '../domain/designer-tools.js';
 import { prepareManufacturing, preflightMessage } from '../application/manufacturing-preflight.js';
 import { preflightNesting, sameCutSettings } from '../engine/cutting-preflight.js';
 import { manufacturingPieceMarks } from '../rendering/manufacturing-marks.js';
@@ -2061,9 +2063,10 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion:
-          customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
-          freeSaved().some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state }))
+        libraryVersion: freeSaved().some((f) => hasDesignerFeatures(f.state))
+          ? 8
+          : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
+              freeSaved().some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state }))
             ? 7
             : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
               ? 6
@@ -2537,8 +2540,9 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion:
-          roomBackupVersion(projectsStore()) === 10
+        projectVersion: featureProjectVersion(projectsStore())
+          ? 11
+          : roomBackupVersion(projectsStore()) === 10
             ? 10
             : projectsStore().some(
                   (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
@@ -2722,6 +2726,7 @@ $('createOrder').onclick = () => {
       code: x.code,
       name: x.name,
       revision: x.revision || 1,
+      ...(hasDesignerFeatures(x.data) ? { designerVersion: 1 } : {}),
       ...(fittingOf(x.data.state || x.data)
         ? { fitting: clone(fittingOf(x.data.state || x.data)) }
         : {}),
@@ -3001,12 +3006,36 @@ function filteredFactoryRows() {
   );
 }
 const factorySelectedCodes = new Set();
+const partTrace = mountPartTrace({
+  projects: projectsStore,
+  showOrder: (pid, oid, code) => {
+    show('factory');
+    $('factoryProject').value = pid;
+    renderFactorySelection();
+    activeOrderId = oid;
+    $('factoryOrder').value = oid;
+    displayOrder();
+    for (const r of $('sheetVisuals').querySelectorAll('[data-nest-part]'))
+      if (r.dataset.nestPart === code) {
+        r.setAttribute('stroke', '#dc178c');
+        r.setAttribute('stroke-width', '4');
+        r.scrollIntoView({ block: 'center' });
+      }
+  },
+  openUnit: (pid, ucode, id) => {
+    openProjectUnit(pid, ucode);
+    const s = freeStudio.read().freeState;
+    const match = s.panels.find((p) => p.id === id || p.id === 'TP_' + id);
+    if (match) freeStudio.select(match.id);
+    else alert('هذه القطعة غير موجودة في مراجعة التصميم الحالية؛ لقطة الأمر القديمة محفوظة.');
+  },
+});
 function drawFactoryRows() {
   let rows = filteredFactoryRows();
   $('factoryRows').innerHTML = rows
     .map(
       (x) =>
-        `<tr><td><input type="checkbox" data-fselect="${escapeHtml(x.code)}" style="width:auto" ${factorySelectedCodes.has(x.code) ? 'checked' : ''}></td><td style="direction:ltr;font-family:monospace;font-weight:bold">${escapeHtml(x.code)}</td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.name)}</td><td>${x.cut ? '✓' : '—'}</td><td>${x.L}</td><td>${x.W}</td><td>${x.T}</td><td>${escapeHtml(x.material)}</td><td>${
+        `<tr><td><input type="checkbox" data-fselect="${escapeHtml(x.code)}" style="width:auto" ${factorySelectedCodes.has(x.code) ? 'checked' : ''}></td><td style="direction:ltr;font-family:monospace;font-weight:bold">${escapeHtml(x.code)} <button class="mini" data-ftrace="${escapeHtml(x.code)}" title="تتبع القطعة">↗</button></td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.name)}</td><td>${x.cut ? '✓' : '—'}</td><td>${x.L}</td><td>${x.W}</td><td>${x.T}</td><td>${escapeHtml(x.material)}</td><td>${
           Object.entries(x.edges)
             .filter((e) => e[1])
             .map((e) => ({ top: 'أعلى', bottom: 'أسفل', left: 'يسار', right: 'يمين' })[e[0]])
@@ -3014,6 +3043,13 @@ function drawFactoryRows() {
         }</td><td><select data-fgrain="${escapeHtml(x.code)}" style="min-width:110px"><option value="L" ${x.grain === 'L' ? 'selected' : ''}>بالطول</option><option value="W" ${x.grain === 'W' ? 'selected' : ''}>بالعرض</option><option value="free" ${x.grain === 'free' ? 'selected' : ''}>غير مهم</option></select></td></tr>`,
     )
     .join('');
+  $('factoryRows')
+    .querySelectorAll('[data-ftrace]')
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          partTrace.open($('factoryProject').value, activeOrder().id, b.dataset.ftrace)),
+    );
   $('factoryRows')
     .querySelectorAll('[data-fgrain]')
     .forEach(
@@ -3362,9 +3398,15 @@ function drawSheetPlans(o) {
         scale = Math.min(maxWidth / sh.L, 430 / sh.W),
         sw = sh.L * scale,
         shh = sh.W * scale;
-      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${sh.T} مم · ${sh.L} × ${sh.W} مم</h3><p>مقاس المخزون: ${escapeHtml(sh.stockId || 'standard')} · عروق اللوح: ${sh.grain === 'W' ? 'باتجاه W ↓' : sh.grain === 'free' ? 'بدون عروق' : 'باتجاه L →'}${sh.cost != null ? ` · تكلفة اللوح: ${sh.cost}` : ''}</p><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${p.L} × ${p.W}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}<text x="${((p.x + p.L / 2) * scale).toFixed(2)}" y="${((p.y + p.W / 2) * scale).toFixed(2)}" font-size="${Math.max(6, Math.min(11, ((p.L * scale) / Math.max(6, p.code.length)) * 1.5))}" text-anchor="middle" fill="#422b16">${escapeHtml(p.code)}</text>`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. ابدأ بتشذيب ${o.settings.trim} مم من كل حد؛ القصات أدناه تبدأ من المساحة الداخلية بعد التشذيب. سلاح القطع ${o.settings.kerf} مم. قد يخرج السلاح عن الحد الخارجي عند إزالة شريحة أضيق منه. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${round(c.at)} مم — من (${round(c.x)}، ${round(c.y)}) — طول التمريرة ${round(c.length)} مم</li>`).join('')}</ol></details>` : ''}</div>`;
+      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${sh.T} مم · ${sh.L} × ${sh.W} مم</h3><p>مقاس المخزون: ${escapeHtml(sh.stockId || 'standard')} · عروق اللوح: ${sh.grain === 'W' ? 'باتجاه W ↓' : sh.grain === 'free' ? 'بدون عروق' : 'باتجاه L →'}${sh.cost != null ? ` · تكلفة اللوح: ${sh.cost}` : ''}</p><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect data-nest-part="${escapeHtml(p.code)}" x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${p.L} × ${p.W}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}<text x="${((p.x + p.L / 2) * scale).toFixed(2)}" y="${((p.y + p.W / 2) * scale).toFixed(2)}" font-size="${Math.max(6, Math.min(11, ((p.L * scale) / Math.max(6, p.code.length)) * 1.5))}" text-anchor="middle" fill="#422b16">${escapeHtml(p.code)}</text>`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. ابدأ بتشذيب ${o.settings.trim} مم من كل حد؛ القصات أدناه تبدأ من المساحة الداخلية بعد التشذيب. سلاح القطع ${o.settings.kerf} مم. قد يخرج السلاح عن الحد الخارجي عند إزالة شريحة أضيق منه. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${round(c.at)} مم — من (${round(c.x)}، ${round(c.y)}) — طول التمريرة ${round(c.length)} مم</li>`).join('')}</ol></details>` : ''}</div>`;
     })
     .join('');
+  $('sheetVisuals')
+    .querySelectorAll('[data-nest-part]')
+    .forEach(
+      (r) =>
+        (r.onclick = () => partTrace.open($('factoryProject').value, o.id, r.dataset.nestPart)),
+    );
 }
 function csvEscape(v) {
   return '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -3417,6 +3459,16 @@ $('factoryExportCsv').onclick = () => {
       JSON.stringify(p.machining || []),
       JSON.stringify(p.joint || null),
     ]);
+  if (rows.some((p) => p.grainMatch)) {
+    data[0].push('مجموعة العروق', 'تسلسل المجموعة', 'محور المجموعة');
+    rows.forEach((p, i) =>
+      data[i + 1].push(
+        p.grainMatch?.id || '',
+        p.grainMatch ? p.grainMatch.index + 1 : '',
+        p.grainMatch?.axis || '',
+      ),
+    );
+  }
   download(
     'manufacturing-parts-v101.csv',
     '\ufeff' + data.map((row) => row.map(csvEscape).join(',')).join('\r\n'),
@@ -3512,7 +3564,7 @@ $('factoryPrint').onclick = () => {
         let edges = Object.entries(p.edges)
           .filter(([k, v]) => v)
           .map(([k]) => ({ top: 'أعلى', bottom: 'أسفل', left: 'يسار', right: 'يمين' })[k]);
-        return `<div class="label"><span class="code">${escapeHtml(p.code)}</span>${barcodeSvg(p.code)}<b>${escapeHtml(p.name)}</b><div class="meta">${escapeHtml(p.unitName)} · ${escapeHtml(p.material)} · سمك ${p.T} مم</div><div><strong>مقاس القص: ${p.L} × ${p.W} مم</strong></div><div>المقاس النهائي: ${p.finalL} × ${p.finalW} مم</div><div class="edges">الشريط: ${escapeHtml(edges.join('، ') || 'بدون')} · ${p.edgeMm} مم · عروق ${p.grain === 'L' ? 'طولي' : p.grain === 'W' ? 'عرضي' : 'غير مهم'}</div><small>عمليات: ${escapeHtml(p.operations.join('؛ ') || 'قص فقط')}</small></div>`;
+        return `<div class="label"><span class="code">${escapeHtml(p.code)}</span>${barcodeSvg(p.code)}<b>${escapeHtml(p.name)}</b><div class="meta">${escapeHtml(p.unitName)} · ${escapeHtml(p.material)} · سمك ${p.T} مم</div><div><strong>مقاس القص: ${p.L} × ${p.W} مم</strong></div><div>المقاس النهائي: ${p.finalL} × ${p.finalW} مم</div><div class="edges">الشريط: ${escapeHtml(edges.join('، ') || 'بدون')} · ${p.edgeMm} مم · عروق ${p.grain === 'L' ? 'طولي' : p.grain === 'W' ? 'عرضي' : 'غير مهم'}</div><small>عمليات: ${escapeHtml(p.operations.join('؛ ') || 'قص فقط')}${p.grainMatch ? ' · مجموعة عروق ' + escapeHtml(p.grainMatch.id) + ' / ' + (p.grainMatch.index + 1) + ' من ' + p.grainMatch.count : ''}</small></div>`;
       })
       .join('') +
     '</div>';
@@ -3669,6 +3721,7 @@ function catalogSources() {
   ].map((s) => ({ ...s, data: () => catalogDocument(s.data(), catalogPanel.store.read()) }));
 }
 const roomWorkspace = mountRoomWorkspace({
+  catalog: () => catalogPanel.store.read(),
   example: (identity) =>
     createKitchenExample(identity, catalogPanel.store.read(), readKitchen(repository)),
   element: $,

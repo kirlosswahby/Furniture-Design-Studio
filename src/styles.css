@@ -1458,3 +1458,24 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+/* Sheet geometry receives tracing clicks even over a printed code or edge mark. */
+#sheetVisuals svg text,
+#sheetVisuals svg line {
+  pointer-events: none;
+}
+.designer-tool {
+  margin-top: 10px;
+  border-top: 1px solid #d5dfeb;
+  padding-top: 8px;
+}
+.designer-tool summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+#advMeasureDialog,
+#partTraceDialog {
+  max-width: min(760px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+}

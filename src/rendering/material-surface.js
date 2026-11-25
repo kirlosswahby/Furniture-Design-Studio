@@ -55,8 +55,14 @@ export function surfaceTransform(local, screen, p, grainScale = 1) {
         b: uy * mmU,
         c: vx * mmV,
         d: vy * mmV,
-        e: screen[0].x - ux * a[u] - vx * a[v],
-        f: screen[0].y - uy * a[u] - vy * a[v],
+        e:
+          screen[0].x -
+          ux * (a[u] + (p.grainOffset?.[['x', 'y', 'z'][u]] || 0)) -
+          vx * (a[v] + (p.grainOffset?.[['x', 'y', 'z'][v]] || 0)),
+        f:
+          screen[0].y -
+          uy * (a[u] + (p.grainOffset?.[['x', 'y', 'z'][u]] || 0)) -
+          vy * (a[v] + (p.grainOffset?.[['x', 'y', 'z'][v]] || 0)),
         end,
       };
     }

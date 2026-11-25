@@ -154,7 +154,7 @@ try {
     release = await prod.newPage(),
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_18_4.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_19_0.html');
   await prod.setOffline(true);
   await flow(release);
   await release.locator('#optimizeSheets').click();
@@ -173,7 +173,7 @@ try {
   const file = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_18_4.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_19_0.html', import.meta.url).href,
     );
     await flow(file);
     await file.locator('#optimizeSheets').click();

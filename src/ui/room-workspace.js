@@ -1,3 +1,4 @@
+import { addInstallationPiece } from '../application/installation-pieces.js';
 import { createUnitPicker } from './unit-picker.js';
 import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
 import { kitchenKind, kitchenElevation, validateBlind } from '../domain/kitchen.js';
@@ -46,6 +47,7 @@ export function mountRoomWorkspace({
   repository,
   download,
   example,
+  catalog,
 }) {
   const section = document.createElement('section');
   section.id = 'rooms';
@@ -105,6 +107,64 @@ export function mountRoomWorkspace({
   review.append($('roomIssues'));
   issueCard.remove();
   sidebar.append(review);
+  const installation = document.createElement('details');
+  installation.className = 'card';
+  installation.id = 'roomInstallation';
+  installation.innerHTML =
+    '<summary>قطع التركيب والحشوات</summary><label>النوع<select id="installType"><option value="filler">حشوة</option><option value="endPanel">لوح نهاية</option><option value="sharedPlinth">وزرة أمامية مشتركة</option></select></label><label>الاسم<input id="installName" value="قطعة تركيب" maxlength="120"></label><label>الخامة<select id="installWood"></select></label><div class="two"><label>العرض X مم<input id="installW" type="number" min="1" value="60"></label><label>الارتفاع Y مم<input id="installH" type="number" min="1" value="720"></label><label>العمق Z مم<input id="installD" type="number" min="1" value="18"></label><label>سمك الشريط مم<input id="installE" type="number" min="0" max="3" value="1"></label><label>X في المساحة مم<input id="installX" type="number" value="0"></label><label>Y من الأرض مم<input id="installY" type="number" value="0"></label><label>Z في المساحة مم<input id="installZ" type="number" value="0"></label><label>الدوران درجة<input id="installRotation" type="number" value="0"></label></div><label>استبدال الوزرات الأمامية لهذه الوحدات فقط<select id="installReplace" multiple size="4"></select></label><p>قطعة خشب فعلية تدخل القطعيات. استبدال الوزرات يحذف أجزاءها الأمامية من نسخ المشروع بعد تأكيدك، مع بقاء المكتبة والأوامر القديمة.</p><button id="installAdd">معاينة وإضافة قطعة التركيب</button>';
+  $('roomAppliances').before(installation);
+  $('installType').onchange = $('installWood').onchange = () => {
+    const w = catalog?.().woods.find((w) => w.code === $('installWood').value);
+    if (w) {
+      if ($('installType').value === 'endPanel') {
+        $('installW').value = w.T;
+        $('installD').value = 560;
+      } else $('installD').value = w.T;
+    }
+  };
+  $('installAdd').onclick = () =>
+    safe(() => {
+      if (!room()) throw Error('أنشئ مساحة أولًا.');
+      const type = $('installType').value,
+        wood = catalog().woods.find((w) => w.code === $('installWood').value),
+        replaceUnits = [...$('installReplace').selectedOptions].map((o) => o.value);
+      const data = {
+        type,
+        name: $('installName').value,
+        W: Number($('installW').value),
+        H: Number($('installH').value),
+        D: Number($('installD').value),
+        wood,
+        edgeMm: Number($('installE').value),
+        pose: {
+          x: Number($('installX').value),
+          y: Number($('installY').value),
+          z: Number($('installZ').value),
+          rotation: Number($('installRotation').value),
+        },
+        replaceUnits,
+      };
+      const identity = ids(),
+        next = addInstallationPiece(project, roomId, data, identity);
+      if (
+        !confirm(
+          'إضافة ' +
+            data.name +
+            ' ' +
+            data.W +
+            ' × ' +
+            data.H +
+            ' × ' +
+            data.D +
+            ' مم. عدد الوحدات المستبدلة وزراتها: ' +
+            replaceUnits.length +
+            '؟',
+        )
+      )
+        return;
+      selected = identity.instance;
+      commit(next);
+    });
   function fitWorkspace() {
     if (section.hidden) return;
     const top = Math.max(0, $('roomWorkspace').getBoundingClientRect().top);
@@ -274,6 +334,20 @@ export function mountRoomWorkspace({
     $('roomChoice').replaceChildren(...(project?.rooms ?? []).map((r) => new Option(r.name, r.id)));
     $('roomChoice').value = roomId ?? '';
     if (!r) return;
+    const woods = catalog?.().woods || [],
+      oldWood = $('installWood').value;
+    $('installWood').replaceChildren(
+      ...woods
+        .filter((w) => w.active !== false)
+        .map((w) => new Option(w.name + ' · ' + w.T + ' مم', w.code)),
+    );
+    if (woods.some((w) => w.code === oldWood)) $('installWood').value = oldWood;
+    $('installReplace').replaceChildren(
+      ...r.instances.map((i) => {
+        const u = project.units.find((u) => u.id === i.unitId);
+        return new Option(u.code + ' · ' + u.name, u.id);
+      }),
+    );
     requestAnimationFrame(fitWorkspace);
     for (const [id, key] of [
       ['roomName', 'name'],

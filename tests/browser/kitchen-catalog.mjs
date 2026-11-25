@@ -232,13 +232,13 @@ try {
   await p.waitForTimeout(200);
   await p
     .locator('#rooms')
-    .screenshot({ path: path.join(root, 'docs/kitchen-equipment-v1.18.4.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/kitchen-equipment-v1.19.0.jpg'), quality: 85 });
   await p.locator('#roomBrowseUnits').click();
   await p.locator('#roomUnitPicker [data-picker-category="kitchen"]').click();
   await p.waitForTimeout(200);
   await p
     .locator('#roomUnitPicker')
-    .screenshot({ path: path.join(root, 'docs/unit-picker-v1.18.4.jpg'), quality: 85 });
+    .screenshot({ path: path.join(root, 'docs/unit-picker-v1.19.0.jpg'), quality: 85 });
   check(errors.length === 0, 'no JS errors: ' + errors.join(';'));
   const offline = await browser.newContext();
   await offline.setOffline(true);
@@ -251,7 +251,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_18_4.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_19_0.html')).href,
     );
   } catch (e) {
     if (

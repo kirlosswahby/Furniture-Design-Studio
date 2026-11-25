@@ -151,7 +151,12 @@ export function createRoomRenderer(canvas, options = {}) {
           for (const at of [face[0], face[i], face[i + 1]]) {
             const q = points[at],
               local = mesh.localPoints[at],
-              uv = axes.map((axis) => local[{ x: 0, y: 1, z: 2 }[axis]] / scale);
+              uv = axes.map(
+                (axis) =>
+                  (local[{ x: 0, y: 1, z: 2 }[axis]] +
+                    (p.grainOffset ? -p[axis] + (p.grainOffset[axis] || 0) : 0)) /
+                  scale,
+              );
             if (p.grain === 'W') uv.reverse();
             const c = p.selected
               ? [

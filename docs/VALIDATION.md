@@ -1,3 +1,7 @@
+# v1.19.0 — Integrated design/manufacturing tools
+
+Focused independent geometry, locks,63-template mirror/inverse, internal boxes, components, installation, JSON envelopes and grain-group guillotine checks, plus production UI workflows. [Current Arabic evidence and actual platform gates](DESIGNER_v1_19_0_AR.md). Historical validation below remains unchanged.
+
 # v1.18.4 — Manufacturing Preflight phase1
 
 See [Arabic report](MANUFACTURING_PREFLIGHT_v1_18_4_AR.md) for actual test evidence, measured-gap cases and declared scope. New tests preserve cuts/BOM and immutable inputs across original/free templates and567 size variations, reject deliberate dimension/band/grain/geometry/clearance and nesting faults, and exercise production buttons, editing/undo/save and old-order preservation. Strict Windows/Linux offline file gates are required.

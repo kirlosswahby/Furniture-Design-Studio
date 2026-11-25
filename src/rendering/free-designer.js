@@ -17,6 +17,7 @@ export function createFreeRenderer(bindings) {
       showNames = false,
       selectedSource = null,
       view = {},
+      measurement = null,
     } = bindings.state();
     if ($('free').hidden) return;
     const c = freeCanvas,
@@ -182,6 +183,24 @@ export function createFreeRenderer(bindings) {
         freeCtx.stroke();
         freeCtx.fillText(label, (p.x + q.x) / 2 + 8, (p.y + q.y) / 2 - 8);
       }
+      freeCtx.restore();
+    }
+    if (measurement) {
+      const [a, b] = measurement.points.map((p) => project(...p));
+      freeCtx.save();
+      freeCtx.strokeStyle = '#c02b8c';
+      freeCtx.fillStyle = '#9f126d';
+      freeCtx.lineWidth = 2;
+      freeCtx.beginPath();
+      freeCtx.moveTo(a.x, a.y);
+      freeCtx.lineTo(b.x, b.y);
+      freeCtx.stroke();
+      freeCtx.font = 'bold 13px Arial';
+      freeCtx.fillText(
+        measurement.distance.toFixed(2) + ' mm',
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2 - 8,
+      );
       freeCtx.restore();
     }
     freeCtx.direction = 'ltr';

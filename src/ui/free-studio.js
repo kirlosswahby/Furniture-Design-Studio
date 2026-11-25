@@ -1,3 +1,4 @@
+import { mountDesignerTools } from './designer-tools.js';
 import { hasKitchenFeatures } from '../domain/fittings.js';
 import { slidingDefaults } from '../engine/sliding-front.js';
 import { resizePiece } from '../engine/piece-resize.js';
@@ -126,6 +127,7 @@ export function createFreeStudio({
         invalidIds,
         showNames,
         selectedSource: source()?.id,
+        measurement: advanced?.measurement(),
       }),
     });
   const snapshot = () => structuredClone(state),
@@ -419,6 +421,7 @@ export function createFreeStudio({
         .join('');
     }
     tools.render();
+    advanced?.render();
     workshop?.update();
     contextControls.render();
     sections?.render();
@@ -1128,15 +1131,17 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: hasKitchenFeatures({ documentType: 'free', state })
-              ? 14
-              : state.layout?.cells?.some((c) => c.mode === 'sliding')
-                ? 13
-                : state.materialSet?.version === 2
-                  ? 12
-                  : state.materialSet
-                    ? 10
-                    : 9,
+            freeDesignerVersion: state.designerTools
+              ? 15
+              : hasKitchenFeatures({ documentType: 'free', state })
+                ? 14
+                : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                  ? 13
+                  : state.materialSet?.version === 2
+                    ? 12
+                    : state.materialSet
+                      ? 10
+                      : 9,
             item,
           },
           null,
@@ -1213,6 +1218,14 @@ export function createFreeStudio({
           p.excludeFromCut ? 'لا' : 'نعم',
         ]);
       }
+      if (state.designerTools?.grainGroups.length) {
+        rows[0].push('مجموعة العروق', 'تسلسل المجموعة', 'محور المجموعة');
+        const exported = state.panels.filter((p) => exportingAll || !p.excludeFromCut);
+        exported.forEach((p, i) => {
+          const g = state.designerTools.grainGroups.find((g) => g.parts.includes(p.id));
+          rows[i + 1].push(g?.id || '', g ? g.parts.indexOf(p.id) + 1 : '', g?.axis || '');
+        });
+      }
       download(
         'furniture-free-design-cuts.csv',
         '\ufeff' +
@@ -1231,7 +1244,7 @@ export function createFreeStudio({
       exportingAll = false;
     }
   }
-  let sections, experience;
+  let sections, experience, advanced;
   const draft = workspaceDraft(repository);
   function persistDraft() {
     try {
@@ -1390,6 +1403,23 @@ export function createFreeStudio({
       persistDraft();
     },
   });
+  advanced = mountDesignerTools({
+    element: $,
+    read: snapshot,
+    target: () => target,
+    selected: () => selected,
+    ids: () => [...pieceIds],
+    preview: (next, title) => propose(next, title, true, false),
+    repository,
+    download,
+    view,
+    redraw: () => {
+      projected = renderer.draw();
+      persistDraft();
+    },
+    projectIdentity: () => projectLink,
+    show,
+  });
   window.addEventListener('fds-confirm-new', () => {
     state = fresh();
     editingId = null;
@@ -1481,6 +1511,8 @@ export function createFreeStudio({
       freeError: error,
       freeHistory: { past: history.past.length, future: history.future.length },
       freeTarget: target,
+      freeSelected: selected,
+      selectedIds: [...pieceIds],
     }),
     select(id) {
       selected = id;

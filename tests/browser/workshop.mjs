@@ -277,7 +277,7 @@ try {
   await p.locator('[data-workshop-tab=drawings]').click();
   await p
     .locator('#workshopDialog')
-    .screenshot({ path: path.join(root, 'docs/workshop-v1.18.4.jpg'), quality: 80 });
+    .screenshot({ path: path.join(root, 'docs/workshop-v1.19.0.jpg'), quality: 80 });
   await p.locator('#workshopClose').click();
   await p.setViewportSize({ width: 420, height: 900 });
   check(
