@@ -1,3 +1,4 @@
+import { internalDrawerForArea } from './internal-drawers.js';
 import { designerTools, newDesignerId, validateDesignerTools } from '../domain/designer-tools.js';
 import {
   freeSpaces,
@@ -182,8 +183,8 @@ export function setInternalDrawers(input, spaceId, config) {
     area = areaFor(s, spaceId);
   if (!area || area.seating) throw Error('اختر مساحة خلف ضلفة.');
   const tools = designerTools(s),
-    old = tools.innerDrawers.find((d) => d.space === spaceId);
-  tools.innerDrawers = tools.innerDrawers.filter((d) => d.space !== spaceId);
+    old = internalDrawerForArea(s, area);
+  tools.innerDrawers = tools.innerDrawers.filter((d) => d.id !== old?.id);
   if (config)
     tools.innerDrawers.push({
       ...structuredClone(config),

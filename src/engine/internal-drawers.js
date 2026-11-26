@@ -1,5 +1,15 @@
 import { cellParts } from './free-cell.js';
 
+export function internalDrawerForArea(state, area) {
+  if (!area) return undefined;
+  return state.designerTools?.innerDrawers.find(
+    (q) =>
+      q.space === area.id ||
+      (area.bounds &&
+        ['left', 'right', 'bottom', 'top'].every((k) => q.bounds[k] === area.bounds[k])),
+  );
+}
+
 /** No virtual fronts enter cuts: use the existing drawer box generator with an explicit door offset. */
 export function internalDrawerParts(s, areas) {
   const output = [];

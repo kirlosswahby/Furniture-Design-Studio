@@ -93,6 +93,11 @@ export function bindFreeMaterials(input, set, accessories) {
           }
         : {}),
     });
+  if (accessories?.slide?.mounting)
+    for (const cfg of s.designerTools?.innerDrawers || []) {
+      cfg.slide = accessories.slide.mounting.sideClearance;
+      cfg.rear = Math.max(cfg.rear, accessories.slide.mounting.rearClearance);
+    }
   for (const b of s.layout?.boards || s.panels) {
     if (b.woodRef && !b.woodInherited) continue;
     const ref = woodFor(s, b);

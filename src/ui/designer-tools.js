@@ -1,3 +1,4 @@
+import { internalDrawerForArea } from '../engine/internal-drawers.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { lockMatchesArea } from '../engine/cell-locks.js';
 import {
@@ -204,6 +205,7 @@ export function mountDesignerTools({
         if ($('advInner' + id).value.trim() === '')
           throw Error('أدخل الاحتياطي الجانبي وخلوص الضلفة صراحة، حتى لو كانت القيمة صفرًا.');
       const config = {
+        ...structuredClone(internalDrawerForArea(read(), area()) || {}),
         count: Number($('advInnerCount').value),
         heights: $('advInnerHeights').value,
         bottomMode: $('advInnerBottomMode').value,
@@ -349,7 +351,7 @@ export function mountDesignerTools({
             );
           }
       } else $('advLockStatus').textContent = 'اختر خلية من المسقط.';
-      const q = s.designerTools?.innerDrawers.find((q) => q.space === t);
+      const q = internalDrawerForArea(s, a);
       const internalSignature = JSON.stringify(q);
       if (t !== lastTarget || internalSignature !== lastInternalSignature) {
         for (const [id, key] of [
@@ -361,14 +363,19 @@ export function mountDesignerTools({
         $('advInnerBottomMode').value = q ? (q.bottomMode ?? 'inside') : 'groove';
         $('advInnerBottomGroove').value = q?.bottomGroove ?? 8;
         $('advInnerBottomRise').value = q?.bottomRise ?? 10;
-        if (q) {
-          $('advInnerCount').value = q.count;
-          $('advInnerHeights').value = q.heights;
-        }
+        $('advInnerCount').value = q?.count ?? 2;
+        $('advInnerHeights').value = q?.heights ?? '';
+        for (const [id, key, fallback] of [
+          ['Slide', 'slide', 12.5],
+          ['Rear', 'rear', 30],
+          ['Top', 'topOffset', 30],
+          ['Bottom', 'bottomOffset', 30],
+        ])
+          $('advInner' + id).value = q?.[key] ?? fallback;
         lastTarget = t;
         lastInternalSignature = internalSignature;
       }
-      $('advInnerStatus').textContent = s.designerTools?.innerDrawers.some((q) => q.space === t)
+      $('advInnerStatus').textContent = !!q
         ? 'لهذه المساحة أدراج داخلية محفوظة.'
         : 'اختر المساحة خلف الضلفة، ثم أدخل خلوصاتك.';
       doors.hidden = drawers.hidden = !s.designerTools?.innerDrawers.length;
