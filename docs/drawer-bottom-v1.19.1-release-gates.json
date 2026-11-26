@@ -1,0 +1,298 @@
+{
+  "version": "1.19.1",
+  "runtimeCommit": "2840481a3ffa26c76627727add504676638733af",
+  "workflowUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/45810879880",
+  "htmlSha256": "d8a954ca706e3b2960a046e0808ff2938dcc2b405925579e3ac174f196c7a156",
+  "htmlGitBlob": "43eb0c4946a74cce34a53e42dc5c14f9ce226907",
+  "rootEqualsDist": true,
+  "historical1190Sha256": "f13ac6fd50533ed334d63637dcf9697cf4d3717dd0b7e05e53326cd57cde88c7",
+  "local": {
+    "npmTestExitCode": 0,
+    "unitPassed": 1096,
+    "unitFailed": 0,
+    "browserChecks": 885,
+    "formatCheck": "passed",
+    "checkBuild": "passed",
+    "independentNestingCases": 39,
+    "nestingPieces": 1091,
+    "parametricCases": 567,
+    "cellCases": 16,
+    "directFile": "blocked locally by managed policy; verify platform evidence"
+  },
+  "platforms": [
+    {
+      "os": "windows-2022",
+      "jobId": 139878128849,
+      "unitTests": 1096,
+      "unitPassed": 1096,
+      "unitFailed": 0,
+      "browserChecks": 1017,
+      "browser": [
+        {
+          "count": 128,
+          "label": "browser checks"
+        },
+        {
+          "count": 39,
+          "label": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "label": "free cell browser checks"
+        },
+        {
+          "count": 28,
+          "label": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "label": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "label": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 50,
+          "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "label": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "label": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "label": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 15,
+          "label": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "label": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "label": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "label": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "label": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "label": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "label": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "label": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "label": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "label": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "label": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "label": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "label": "drawer-bottom groove browser checks"
+        }
+      ],
+      "offlineGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed"
+      ],
+      "conclusion": "success",
+      "formatCheck": "passed",
+      "checkBuild": "passed",
+      "strictFileGate": true,
+      "independent": {
+        "nestingCases": 39,
+        "nestingPassed": 39,
+        "nestingPieces": 1091,
+        "parametricCases": 567,
+        "parametricAccepted": 567,
+        "parametricFailures": 0,
+        "cellCases": 16,
+        "cellPassed": 16
+      },
+      "jobUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/45810879880/job/139878128849"
+    },
+    {
+      "os": "ubuntu-24.04",
+      "jobId": 139878129235,
+      "unitTests": 1096,
+      "unitPassed": 1096,
+      "unitFailed": 0,
+      "browserChecks": 1017,
+      "browser": [
+        {
+          "count": 128,
+          "label": "browser checks"
+        },
+        {
+          "count": 39,
+          "label": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "label": "free cell browser checks"
+        },
+        {
+          "count": 28,
+          "label": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "label": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "label": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 50,
+          "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "label": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "label": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "label": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 15,
+          "label": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "label": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "label": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "label": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "label": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "label": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "label": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "label": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "label": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "label": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "label": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "label": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "label": "drawer-bottom groove browser checks"
+        }
+      ],
+      "offlineGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed"
+      ],
+      "conclusion": "success",
+      "independent": {
+        "nestingCases": 39,
+        "nestingPassed": 39,
+        "nestingPieces": 1091,
+        "parametricCases": 567,
+        "parametricAccepted": 567,
+        "parametricFailures": 0,
+        "cellCases": 16,
+        "cellPassed": 16
+      },
+      "formatCheck": "passed",
+      "checkBuild": "passed",
+      "strictFileGate": true,
+      "jobUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/45810879880/job/139878129235"
+    }
+  ]
+}
