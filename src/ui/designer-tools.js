@@ -1,3 +1,4 @@
+import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { lockMatchesArea } from '../engine/cell-locks.js';
 import {
   freeSpaces,
@@ -59,7 +60,7 @@ export function mountDesignerTools({
   );
   const inner = card(
     'أدراج داخلية خلف ضلفة',
-    `<p>تحافظ على الضلفة الخارجية وتضيف صناديق داخلية. أدخل الاحتياطي الجانبي والارتداد من قياسك؛ لا نفترض أبعاد مفصلة أو باترون مورد. راجع إمكانية خروج الدرج عند فتح الضلفة.</p><div class="two"><label>عدد الأدراج<input id="advInnerCount" type="number" min="1" max="12" value="2"></label><label>ارتفاعات: فارغ للتساوي<input id="advInnerHeights" placeholder="مثال: 180,0,0"></label><label>احتياطي يسار مم<input id="advInnerLeft" type="number" min="0"></label><label>احتياطي يمين مم<input id="advInnerRight" type="number" min="0"></label><label>خلوص خلف الضلفة مم<input id="advInnerRecess" type="number" min="0"></label><label>خلوص المجرى لكل جانب مم<input id="advInnerSlide" type="number" min="0" value="12.5"></label><label>الخلوص الخلفي مم<input id="advInnerRear" type="number" min="0" value="30"></label><label>خصم أعلى الصندوق مم<input id="advInnerTop" type="number" min="0" value="30"></label><label>خصم أسفل الصندوق مم<input id="advInnerBottom" type="number" min="0" value="30"></label></div><button id="advInnerApply">معاينة الأدراج الداخلية</button><button id="advInnerRemove">إزالة الأدراج الداخلية فقط</button><p id="advInnerStatus"></p>`,
+    `<p>تحافظ على الضلفة الخارجية وتضيف صناديق داخلية. أدخل الاحتياطي الجانبي والارتداد من قياسك؛ لا نفترض أبعاد مفصلة أو باترون مورد. راجع إمكانية خروج الدرج عند فتح الضلفة.</p><div class="two"><label>تركيب القاع<select id="advInnerBottomMode"><option value="groove">داخل مفحار</option><option value="under">من أسفل على وش الصندوق</option><option value="inside">داخلي قديم بدون مفحار</option></select></label><label>عمق المفحار لكل جهة مم<input id="advInnerBottomGroove" type="number" value="8" min="0"></label><label>ارتفاع أسفل القاع داخل الصندوق مم<input id="advInnerBottomRise" type="number" value="10" min="0"></label><label>عدد الأدراج<input id="advInnerCount" type="number" min="1" max="12" value="2"></label><label>ارتفاعات: فارغ للتساوي<input id="advInnerHeights" placeholder="مثال: 180,0,0"></label><label>احتياطي يسار مم<input id="advInnerLeft" type="number" min="0"></label><label>احتياطي يمين مم<input id="advInnerRight" type="number" min="0"></label><label>خلوص خلف الضلفة مم<input id="advInnerRecess" type="number" min="0"></label><label>خلوص المجرى لكل جانب مم<input id="advInnerSlide" type="number" min="0" value="12.5"></label><label>الخلوص الخلفي مم<input id="advInnerRear" type="number" min="0" value="30"></label><label>خصم أعلى الصندوق مم<input id="advInnerTop" type="number" min="0" value="30"></label><label>خصم أسفل الصندوق مم<input id="advInnerBottom" type="number" min="0" value="30"></label></div><button id="advInnerApply">معاينة الأدراج الداخلية</button><button id="advInnerRemove">إزالة الأدراج الداخلية فقط</button><p id="advInnerStatus"></p>`,
     $('freeCellMode').closest('.card'),
   );
   const mirror = document.createElement('button');
@@ -97,7 +98,8 @@ export function mountDesignerTools({
   dialog.innerHTML = `<h3>قياس بين سطحين فعليين</h3><p>حدد القطعة في 3D ثم التقط A أو B، واختر سطحها. القياس للوضع المغلق ولا يتغير مع الكاميرا.</p><div class="two"><label>القطعة A<select id="advMeasureA"></select></label><button id="advCaptureA">التقط المحددة كـ A</button><label>القطعة B<select id="advMeasureB"></select></label><button id="advCaptureB">التقط المحددة كـ B</button><label>المحور<select id="advMeasureAxis"><option value="x">العرض X</option><option value="y">الارتفاع Y</option><option value="z">العمق Z</option></select></label><label>سطح A<select id="advMeasureFaceA"><option value="max">نهاية القطعة +</option><option value="min">بداية القطعة −</option></select></label><label>سطح B<select id="advMeasureFaceB"><option value="min">بداية القطعة −</option><option value="max">نهاية القطعة +</option></select></label></div><p id="advMeasureResult" role="status"></p><label>المسافة المطلوبة مم<input id="advMeasureValue" type="number" min="0" step=".1"></label><p>التعديل يحرك القطعة B والأجزاء المرتبطة بها؛ قطع القالب قد تصبح ثابتة. راجع المعاينة ونتيجة Preflight.</p><button id="advMeasureApply">معاينة تحريك B لهذه المسافة</button><button id="advMeasureClose">إغلاق وإبقاء القياس</button><button id="advMeasureClear">مسح القياس</button>`;
   document.body.append(dialog);
   let measurement = null,
-    lastTarget = null;
+    lastTarget = null,
+    lastInternalSignature = null;
   const list = () =>
     repository.readCollection('furnitureStudioComponentsV1').map(validateComponent);
   const refreshList = () => {
@@ -158,7 +160,11 @@ export function mountDesignerTools({
     act(() =>
       download(
         'furniture-components.json',
-        JSON.stringify({ componentVersion: 1, components: list() }, null, 2),
+        JSON.stringify(
+          { componentVersion: hasDrawerGroove(list()) ? 2 : 1, components: list() },
+          null,
+          2,
+        ),
         'application/json',
       ),
     );
@@ -168,8 +174,14 @@ export function mountDesignerTools({
       const f = e.target.files[0];
       if (!f) return;
       const d = JSON.parse(await f.text());
-      if (d.componentVersion !== 1 || !Array.isArray(d.components) || d.components.length > 200)
+      if (
+        ![1, 2].includes(d.componentVersion) ||
+        !Array.isArray(d.components) ||
+        d.components.length > 200
+      )
         throw Error('نسخة مكوّنات غير صالحة.');
+      if (hasDrawerGroove(d.components) && d.componentVersion !== 2)
+        throw Error('المفحار يحتاج ملف مكونات2.');
       const incoming = d.components.map(validateComponent),
         all = list();
       for (const c of incoming)
@@ -194,6 +206,9 @@ export function mountDesignerTools({
       const config = {
         count: Number($('advInnerCount').value),
         heights: $('advInnerHeights').value,
+        bottomMode: $('advInnerBottomMode').value,
+        bottomGroove: Number($('advInnerBottomGroove').value),
+        bottomRise: Number($('advInnerBottomRise').value),
         left: Number($('advInnerLeft').value),
         right: Number($('advInnerRight').value),
         recess: Number($('advInnerRecess').value),
@@ -334,19 +349,24 @@ export function mountDesignerTools({
             );
           }
       } else $('advLockStatus').textContent = 'اختر خلية من المسقط.';
-      if (t !== lastTarget) {
-        const q = s.designerTools?.innerDrawers.find((q) => q.space === t);
+      const q = s.designerTools?.innerDrawers.find((q) => q.space === t);
+      const internalSignature = JSON.stringify(q);
+      if (t !== lastTarget || internalSignature !== lastInternalSignature) {
         for (const [id, key] of [
           ['Left', 'left'],
           ['Right', 'right'],
           ['Recess', 'recess'],
         ])
           $('advInner' + id).value = q?.[key] ?? '';
+        $('advInnerBottomMode').value = q ? (q.bottomMode ?? 'inside') : 'groove';
+        $('advInnerBottomGroove').value = q?.bottomGroove ?? 8;
+        $('advInnerBottomRise').value = q?.bottomRise ?? 10;
         if (q) {
           $('advInnerCount').value = q.count;
           $('advInnerHeights').value = q.heights;
         }
         lastTarget = t;
+        lastInternalSignature = internalSignature;
       }
       $('advInnerStatus').textContent = s.designerTools?.innerDrawers.some((q) => q.space === t)
         ? 'لهذه المساحة أدراج داخلية محفوظة.'

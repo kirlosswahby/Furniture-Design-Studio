@@ -253,7 +253,7 @@ async function designScenario(url, offline) {
     await p.locator('[data-screen=home]:visible').first().click();
     await p.locator('#projectsBtn').click();
     const backup = await downloaded(p, () => p.locator('#projectExport').click());
-    check(backup.projectVersion === 11, 'project export protects all new semantics');
+    check(backup.projectVersion === 12, 'project export protects drawer groove semantics');
     check(
       decodeProjectBackup(JSON.stringify(backup))[0].orders.length === 1,
       'project round trip retains matched captured order',
@@ -263,7 +263,7 @@ async function designScenario(url, offline) {
     await p.locator('[data-screen=home]:visible').first().click();
     await p.locator('#libraryBtn').click();
     const lib = await downloaded(p, () => p.locator('#exportLibrary').click());
-    check(lib.libraryVersion === 8, 'actual library producer chooses feature envelope8');
+    check(lib.libraryVersion === 9, 'actual library producer chooses groove envelope9');
     check(
       decodeLibraryBackup(JSON.stringify(lib)).some(
         (i) => i.state?.designerTools?.grainGroups.length,
@@ -388,8 +388,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_19_0.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_19_0.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_19_1.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_19_1.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

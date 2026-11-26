@@ -25,8 +25,9 @@ export function cellConfigurations(state, id) {
     bottomOffset: 30,
     drawerT: (state.materialSet?.drawers || state.materialSet?.body)?.T ?? 18,
     bottomT: state.materialSet?.bottom.T ?? 8,
-    bottomMode: 'inside',
+    bottomMode: 'groove',
     bottomRise: 10,
+    bottomGroove: 8,
     depth: 0,
     heights: '',
     handle: 'bar',
@@ -36,7 +37,16 @@ export function cellConfigurations(state, id) {
   const c =
     state.layout?.cells?.find((c) => (c.spaces || [c.space]).includes(id)) ||
     state.layout?.cells?.find((c) => regions.some((r) => r.id === c.space && contains(r)));
-  if (c) return [{ ...defaults, ...c, betweenGap: c.betweenGap ?? c.gap ?? 2, ownerId: c.space }];
+  if (c)
+    return [
+      {
+        ...defaults,
+        ...c,
+        bottomMode: c.bottomMode ?? 'inside',
+        betweenGap: c.betweenGap ?? c.gap ?? 2,
+        ownerId: c.space,
+      },
+    ];
   const desk = deskAreas(state)?.find((a) => a.id === id || contains(a));
   if (desk)
     return [
@@ -78,6 +88,7 @@ export function cellConfigurations(state, id) {
       drawerT: m.drawerT,
       bottomT: m.drawerBottomT,
       bottomMode: m.drawerBottomMode,
+      bottomGroove: m.drawerBottomGroove ?? 8,
       bottomRise: m.drawerBottomRise,
       depth: m.drawerDepth,
       heights: col?.heights || '',

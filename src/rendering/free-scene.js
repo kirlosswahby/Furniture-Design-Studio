@@ -1,3 +1,4 @@
+import { drawerGrooveJoint } from '../engine/drawer-bottom.js';
 import { fittingMeshes } from './fittings.js';
 import {
   effectiveHardware,
@@ -34,7 +35,7 @@ export function displayScene(state, derive, view = {}) {
     if (view.hiddenIds?.has(p.id)) continue;
     const isFace = p.layoutKind === 'face' || p.meta?.role === 'face';
     if ((view.hideFaces && isFace) || (view.hideBack && p.layoutKind === 'back')) continue;
-    const pieces =
+    let pieces =
       back &&
       (state.backConfig?.mode === 'groove' ||
         state.sourceDocument?.model.back === 'groove' ||
@@ -42,6 +43,8 @@ export function displayScene(state, derive, view = {}) {
       ['sideL', 'sideR', 'top', 'bottom', 'rail'].includes(p.layoutKind)
         ? backs.reduce((parts, b) => parts.flatMap((q) => subtractBox(q, b)), [p])
         : [p];
+    for (const b of state.panels.map(derive).filter((b) => drawerGrooveJoint(p, b)))
+      pieces = pieces.flatMap((q) => subtractBox(q, b));
     mesh.push({
       ...p,
       owner: p,

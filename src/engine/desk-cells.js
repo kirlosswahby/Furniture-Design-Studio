@@ -11,6 +11,7 @@ export const deskFieldMap = {
   drawerT: 'drawerT',
   bottomT: 'drawerBottomT',
   bottomMode: 'drawerBottomMode',
+  bottomGroove: 'drawerBottomGroove',
   bottomRise: 'drawerBottomRise',
 };
 /** Physical support references, including seating with its own floor datum. */

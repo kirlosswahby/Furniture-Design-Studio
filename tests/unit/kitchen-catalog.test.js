@@ -51,10 +51,9 @@ test('original catalog has coordinated defaults in both destinations, historical
   assert.equal(b.model.baseHeight, 150);
   assert.equal(b.model.baseType, 'plinth');
   assert.equal(720 + 150 + 30, 900);
-  assert.deepEqual(
-    createCatalogTemplate('studyDeskDrawBoth'),
-    createTemplateDesign('studyDeskDrawBoth'),
-  );
+  const expectedDesk = createTemplateDesign('studyDeskDrawBoth');
+  Object.assign(expectedDesk.model, { drawerBottomMode: 'groove', drawerBottomGroove: 8 });
+  assert.deepEqual(createCatalogTemplate('studyDeskDrawBoth'), expectedDesk);
   assert.equal(createCatalogTemplate('sink').model.bays, 1);
   assert.equal(createCatalogTemplate('sink').bayTiers[0][0].columns[0].doorCount, 2);
 });

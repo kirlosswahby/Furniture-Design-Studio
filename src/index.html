@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.19.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.19.1 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.19.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.19.1 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -699,9 +699,16 @@
               <div class="two">
                 <label
                   >قاع الدرج<select id="freeCellBottomMode">
-                    <option value="inside">داخل الصندوق</option>
+                    <option value="groove">داخل مفحار</option>
+                    <option value="inside">داخل الصندوق — قديم بدون مفحار</option>
                     <option value="under">أسفل الصندوق</option>
                   </select></label
+                ><label
+                  >عمق مفحار القاع لكل جهة (مم)<input
+                    id="freeCellBottomGroove"
+                    type="number"
+                    min="0"
+                    value="8" /></label
                 ><label
                   >ارتفاع القاع الداخلي (مم)<input
                     id="freeCellBottomRise"
@@ -1337,9 +1344,14 @@
                 <div class="field">
                   <label>تركيب قاع الدرج</label
                   ><select id="drawerBottomMode">
-                    <option value="inside">داخل الصندوق</option>
+                    <option value="groove">داخل مفحار</option>
+                    <option value="inside">داخل الصندوق — قديم بدون مفحار</option>
                     <option value="under">أسفل الصندوق</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label>عمق مفحار القاع لكل جهة (مم)</label
+                  ><input id="drawerBottomGroove" type="number" min="0" value="8" />
                 </div>
                 <div class="field">
                   <label>ارتفاع القاع داخل الصندوق (مم)</label
@@ -1511,7 +1523,7 @@
       </dialog>
     </main>
     <footer class="foot">
-      v1.19.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.19.1 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

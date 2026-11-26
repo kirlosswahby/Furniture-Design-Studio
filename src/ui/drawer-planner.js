@@ -33,6 +33,7 @@ export function mountDrawerPlanner({ element: $, read, ids, changed }) {
       freeCellTopOffset: 'topOffset',
       freeCellBottomOffset: 'bottomOffset',
       freeCellBottomMode: 'bottomMode',
+      freeCellBottomGroove: 'bottomGroove',
       freeCellBottomRise: 'bottomRise',
       freeCellDrawerT: 'drawerT',
       freeCellBottomT: 'bottomT',

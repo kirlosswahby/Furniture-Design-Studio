@@ -57,6 +57,7 @@ export function internalDrawerParts(s, areas) {
             drawerT: s.materialSet?.drawers?.T ?? s.T,
             bottomT: s.materialSet?.bottom.T ?? s.B,
             bottomMode: cfg.bottomMode ?? 'inside',
+            bottomGroove: cfg.bottomGroove,
             bottomRise: cfg.bottomRise ?? 10,
             heights: cfg.heights,
           },

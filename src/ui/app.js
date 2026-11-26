@@ -1,3 +1,4 @@
+import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { mountPartTrace } from './part-trace.js';
 import { featureProjectVersion, hasDesignerFeatures } from '../domain/designer-tools.js';
 import { prepareManufacturing, preflightMessage } from '../application/manufacturing-preflight.js';
@@ -203,6 +204,7 @@ function organizeSettings() {
     'drawerDepth',
     'drawerBottomT',
     'drawerBottomMode',
+    'drawerBottomGroove',
     'drawerBottomRise',
   ].forEach((id) => moveField(id, drawerGrid));
   const addOffset = (id, label) => {
@@ -386,6 +388,7 @@ $('redoBtn').onclick = () => {
 function sync() {
   suspend = true;
   templateChoices();
+  $('drawerBottomGroove').value = model.drawerBottomGroove ?? 8;
   for (let [k, v] of Object.entries(model))
     if ($(k)) {
       $(k).type === 'checkbox' ? ($(k).checked = v) : ($(k).value = v);
@@ -410,7 +413,7 @@ $('template').onchange = () => {
   remember();
   loadTemplate($('template').value, false);
 };
-for (let k of Object.keys(defaults)) {
+for (let k of [...Object.keys(defaults), 'drawerBottomGroove']) {
   if (!$(k)) continue;
   $(k).addEventListener('change', () => {
     if (suspend) return;
@@ -421,6 +424,8 @@ for (let k of Object.keys(defaults)) {
     remember();
     try {
       model[k] = v;
+      if (k === 'drawerBottomMode' && v === 'groove')
+        model.drawerBottomGroove ??= Number($('drawerBottomGroove').value);
       if (k === 'finish' && model.appearance) model.appearance = appearanceForFinish(v);
       if (k === 'bays') {
         const n = Math.max(1, Math.min(8, v || 1));
@@ -626,7 +631,7 @@ function renderDeskControls() {
       html += `<div class="field"><label>مفصلات الضلفة</label><select data-dcell="${prefix}hinge">${opt('left', c.hinge, 'شمال')}${opt('right', c.hinge, 'يمين')}</select></div>`;
     if (c.mode === 'drawer') {
       const hs = deskDrawerHeights(side);
-      html += `<div class="card embedded"><h3>إعدادات الأدراج — الخلية ${key}</h3><div class="two">${input('ignored', 'عدد الأدراج (1–12)', c.drawers, 1, 12).replace('data-desk="ignored"', `data-dcell="${prefix}drawers"`)}${input('ignored', 'خلوص مجرى جانبي (مم لكل جانب)', c.slideClearance ?? m.slideClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}slideClearance"')}${input('ignored', 'سُمك جسم صندوق الدرج (مم)', c.drawerT ?? m.drawerT, 6).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerT"')}${input('ignored', 'سُمك قاع الدرج (مم)', c.drawerBottomT ?? m.drawerBottomT, 3).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomT"')}${input('ignored', 'خلوص وشوش الأدراج (مم)', c.faceGap ?? m.faceGap, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}faceGap"')}${input('ignored', 'عمق صندوق الدرج (0 = تلقائي)', c.drawerDepth ?? m.drawerDepth, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerDepth"')}${input('ignored', 'خلوص خلفي (مم)', c.drawerRearClearance ?? m.drawerRearClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerRearClearance"')}${input('ignored', 'خصم أعلى الوش عن الصندوق (مم)', c.drawerTopOffset ?? m.drawerTopOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerTopOffset"')}${input('ignored', 'خصم أسفل الوش عن الصندوق (مم)', c.drawerBottomOffset ?? m.drawerBottomOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomOffset"')}</div><div class="two">${hs.map((h, i) => input('ignored', 'ارتفاع وش درج ' + (i + 1) + ' (مم)', round(h), 1).replace('data-desk="ignored"', `data-ddrawer-height="${side}:${i}"`)).join('')}</div><button class="mini" data-desk-equal-drawers="${side}">توزيع ارتفاعات وشوش الأدراج بالتساوي</button><p class="muted">إعدادات هذه الوحدة مستقلة؛ استخدم ضبط الخلايا للتوزيع التلقائي للارتفاعات.</p></div>`;
+      html += `<div class="card embedded"><h3>إعدادات الأدراج — الخلية ${key}</h3><div class="two">${input('ignored', 'عدد الأدراج (1–12)', c.drawers, 1, 12).replace('data-desk="ignored"', `data-dcell="${prefix}drawers"`)}${input('ignored', 'خلوص مجرى جانبي (مم لكل جانب)', c.slideClearance ?? m.slideClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}slideClearance"')}${input('ignored', 'سُمك جسم صندوق الدرج (مم)', c.drawerT ?? m.drawerT, 6).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerT"')}<div class="field"><label>تركيب قاع الدرج</label><select data-dcell="${prefix}drawerBottomMode">${opt('groove', c.drawerBottomMode ?? m.drawerBottomMode, 'داخل مفحار')}${opt('under', c.drawerBottomMode ?? m.drawerBottomMode, 'من أسفل')}${opt('inside', c.drawerBottomMode ?? m.drawerBottomMode, 'داخلي قديم بدون مفحار')}</select></div>${input('ignored', 'عمق مفحار القاع لكل جهة (مم)', c.drawerBottomGroove ?? m.drawerBottomGroove ?? 8, 0).replace('data-desk="ignored"', `data-dcell="${prefix}drawerBottomGroove"`)}${input('ignored', 'ارتفاع أسفل القاع داخل الصندوق (مم)', c.drawerBottomRise ?? m.drawerBottomRise, 0).replace('data-desk="ignored"', `data-dcell="${prefix}drawerBottomRise"`)}${input('ignored', 'سُمك قاع الدرج (مم)', c.drawerBottomT ?? m.drawerBottomT, 3).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomT"')}${input('ignored', 'خلوص وشوش الأدراج (مم)', c.faceGap ?? m.faceGap, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}faceGap"')}${input('ignored', 'عمق صندوق الدرج (0 = تلقائي)', c.drawerDepth ?? m.drawerDepth, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerDepth"')}${input('ignored', 'خلوص خلفي (مم)', c.drawerRearClearance ?? m.drawerRearClearance, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerRearClearance"')}${input('ignored', 'خصم أعلى الوش عن الصندوق (مم)', c.drawerTopOffset ?? m.drawerTopOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerTopOffset"')}${input('ignored', 'خصم أسفل الوش عن الصندوق (مم)', c.drawerBottomOffset ?? m.drawerBottomOffset, 0).replace('data-desk="ignored"', 'data-dcell="${prefix}drawerBottomOffset"')}</div><div class="two">${hs.map((h, i) => input('ignored', 'ارتفاع وش درج ' + (i + 1) + ' (مم)', round(h), 1).replace('data-desk="ignored"', `data-ddrawer-height="${side}:${i}"`)).join('')}</div><button class="mini" data-desk-equal-drawers="${side}">توزيع ارتفاعات وشوش الأدراج بالتساوي</button><p class="muted">إعدادات هذه الوحدة مستقلة؛ استخدم ضبط الخلايا للتوزيع التلقائي للارتفاعات.</p></div>`;
     }
     html += '</div>';
   }
@@ -660,6 +665,8 @@ function renderDeskControls() {
           let c = deskCell(side);
           model.workshopVersion = 1;
           c[key] = key === 'hasBack' ? v === 'yes' : v;
+          if (key === 'drawerBottomMode' && v === 'groove')
+            c.drawerBottomGroove ??= model.drawerBottomGroove ?? 8;
           if (['mode', 'drawers', 'baseHeight', 'baseStyle'].includes(key)) c.drawerHeights = '';
           if (key === 'shelves') c.shelfPositions = [];
           rebuild();
@@ -2039,13 +2046,15 @@ $('addToLibrary').onclick = () => {
       'furniture-template-' + item.id + '.json',
       JSON.stringify(
         {
-          libraryVersion: hasKitchenFeatures(item.data)
-            ? 7
-            : item.data.model.materialSet?.version === 2
-              ? 5
-              : item.data.model.materialSet
-                ? 3
-                : 1,
+          libraryVersion: hasDrawerGroove(item.data)
+            ? 9
+            : hasKitchenFeatures(item.data)
+              ? 7
+              : item.data.model.materialSet?.version === 2
+                ? 5
+                : item.data.model.materialSet
+                  ? 3
+                  : 1,
           templates: [item],
         },
         null,
@@ -2063,14 +2072,18 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: freeSaved().some((f) => hasDesignerFeatures(f.state))
-          ? 8
-          : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
-              freeSaved().some((f) => hasKitchenFeatures({ documentType: 'free', state: f.state }))
-            ? 7
-            : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
-              ? 6
-              : 5,
+        libraryVersion: hasDrawerGroove([customLibrary(), freeSaved()])
+          ? 9
+          : freeSaved().some((f) => hasDesignerFeatures(f.state))
+            ? 8
+            : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
+                freeSaved().some((f) =>
+                  hasKitchenFeatures({ documentType: 'free', state: f.state }),
+                )
+              ? 7
+              : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
+                ? 6
+                : 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2247,6 +2260,7 @@ const settingKeys = [
   'drawerDepth',
   'drawerBottomT',
   'drawerBottomMode',
+  'drawerBottomGroove',
   'drawerBottomRise',
   'drawerTopOffset',
   'drawerBottomOffset',
@@ -2540,41 +2554,43 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: featureProjectVersion(projectsStore())
-          ? 11
-          : roomBackupVersion(projectsStore()) === 10
-            ? 10
-            : projectsStore().some(
-                  (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
-                )
-              ? roomBackupVersion(projectsStore())
+        projectVersion: hasDrawerGroove(projectsStore())
+          ? 12
+          : featureProjectVersion(projectsStore())
+            ? 11
+            : roomBackupVersion(projectsStore()) === 10
+              ? 10
               : projectsStore().some(
-                    (p) =>
-                      p.units.some((u) =>
-                        u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-                      ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
+                    (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
                   )
-                ? 7
+                ? roomBackupVersion(projectsStore())
                 : projectsStore().some(
                       (p) =>
                         p.units.some((u) =>
-                          isFreeDocument(u.data)
-                            ? u.data.state.materialSet
-                            : u.data.model.materialSet,
-                        ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+                          u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                        ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
                     )
-                  ? 6
-                  : projectsStore().some((p) =>
-                        (p.orders || []).some(
-                          (o) =>
-                            o.settings?.engineVersion === 2 ||
-                            o.layouts?.some((sh) => sh.schemaVersion === 2),
-                        ),
+                  ? 7
+                  : projectsStore().some(
+                        (p) =>
+                          p.units.some((u) =>
+                            isFreeDocument(u.data)
+                              ? u.data.state.materialSet
+                              : u.data.model.materialSet,
+                          ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
                       )
-                    ? 3
-                    : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-                      ? 2
-                      : 1,
+                    ? 6
+                    : projectsStore().some((p) =>
+                          (p.orders || []).some(
+                            (o) =>
+                              o.settings?.engineVersion === 2 ||
+                              o.layouts?.some((sh) => sh.schemaVersion === 2),
+                          ),
+                        )
+                      ? 3
+                      : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+                        ? 2
+                        : 1,
         projects: projectsStore(),
       },
       null,

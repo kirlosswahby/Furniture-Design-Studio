@@ -1,3 +1,8 @@
+import {
+  drawerBottomDepth,
+  drawerGrooveJoint,
+  drawerGrooveOperations,
+} from '../engine/drawer-bottom.js';
 import { validateBlind } from '../domain/kitchen.js';
 import { blindFronts } from './blind-corner.js';
 import { machiningForPart, jointForPart } from './machining.js';
@@ -162,6 +167,7 @@ export function createCalculationContext(input) {
       'drawerBottomT',
       'drawerBottomMode',
       'drawerBottomRise',
+      'drawerBottomGroove',
       'mount',
     ])
       if (c[k] !== undefined) m[k] = c[k];
@@ -181,9 +187,10 @@ export function createCalculationContext(input) {
         throw Error('إعداد درج غير صالح في ' + side + ': ' + k);
     if (
       !['inset', 'overlay'].includes(m.mount) ||
-      !['inside', 'under'].includes(m.drawerBottomMode)
+      !['inside', 'under', 'groove'].includes(m.drawerBottomMode)
     )
       throw Error('تركيب درج غير صالح.');
+    drawerBottomDepth(m);
     return m;
   }
   function deskCell(side) {
@@ -297,6 +304,7 @@ export function createCalculationContext(input) {
     if (m.shelfRecess >= m.D - 45) throw Error('ارتداد الأرفف أكبر من العمق المتاح.');
     if (!Number.isInteger(+m.backSections) || m.backSections < 1 || m.backSections > 4)
       throw Error('عدد أجزاء الظهر 1 إلى 4.');
+    drawerBottomDepth(m);
     if (m.drawerT < 6 || m.drawerBottomT < 3)
       throw Error('سُمك ألواح صندوق الدرج أو قاعه غير صالح.');
     if (
@@ -680,22 +688,28 @@ export function createCalculationContext(input) {
             0,
             { role: 'drawerbox', orient: 'drawerEnd' },
           );
-          if (m.drawerBottomMode === 'inside') {
+          if (m.drawerBottomMode !== 'under') {
+            const g = drawerBottomDepth(m);
             if (m.drawerBottomRise + bt >= bh - 3)
               throw Error('ارتفاع قاع صندوق الدرج يتجاوز الجوانب.');
             addPanel(
               bp + 'Bottom',
               'قاع صندوق درج ' + side + ' ' + i,
-              bx + dt,
+              bx + dt - g,
               by + m.drawerBottomRise,
-              bz + dt,
-              boxW - 2 * dt,
+              bz + dt - g,
+              boxW - 2 * dt + 2 * g,
               bt,
-              actualDepth - 2 * dt,
+              actualDepth - 2 * dt + 2 * g,
               'drawerbox',
               0,
               0,
-              { role: 'drawerbox', orient: 'drawerBottom' },
+              {
+                role: 'drawerbox',
+                orient: 'drawerBottom',
+                ...(g ? { drawerGroove: { depth: g } } : {}),
+                ...(g ? { drawerGroove: { depth: g } } : {}),
+              },
             );
           } else
             addPanel(
@@ -1016,22 +1030,23 @@ export function createCalculationContext(input) {
         0,
         { role, orient: 'drawerEnd' },
       );
-      if (m.drawerBottomMode === 'inside') {
+      if (m.drawerBottomMode !== 'under') {
+        const g = drawerBottomDepth(m);
         if (m.drawerBottomRise + bottomT >= boxH - 3)
           throw Error('ارتفاع قاع الدرج داخل الصندوق أكبر من ارتفاع الجوانب.');
         addPanel(
           prefix + 'Bottom',
           name + ' — قاع داخلي',
-          bx + dt,
+          bx + dt - g,
           by + m.drawerBottomRise,
-          bz + dt,
-          boxW - 2 * dt,
+          bz + dt - g,
+          boxW - 2 * dt + 2 * g,
           bottomT,
-          boxD - 2 * dt,
+          boxD - 2 * dt + 2 * g,
           'drawerbox',
           0,
           0,
-          { role, orient: 'drawerBottom' },
+          { role, orient: 'drawerBottom', ...(g ? { drawerGroove: { depth: g } } : {}) },
         );
       } else
         addPanel(
@@ -1438,6 +1453,7 @@ export function createCalculationContext(input) {
               Math.max(a[axis], b[axis]),
           );
         if (!overlap.every((v) => v > 0.01)) continue;
+        if (drawerGrooveJoint(a, b)) continue;
         if (a.meta.role === 'plinth' && b.meta.role === 'plinth') continue; // Retain the existing specific diagnostic below.
         const back = a.meta.role === 'back' ? a : b.meta.role === 'back' ? b : null,
           frame = back === a ? b : a;
@@ -1579,7 +1595,7 @@ export function createCalculationContext(input) {
   }
 
   function operationsForPart(p) {
-    let ops = [];
+    let ops = drawerGrooveOperations(parts, p);
     const sides = edgeSides(p);
     if (Object.values(sides).some(Boolean)) ops.push('لصق شريط الحواف حسب المخطط');
     if (p.kind === 'back') ops.push('مراجعة طريقة تثبيت الظهر');

@@ -1,3 +1,4 @@
+import { drawerGrooveOperations } from '../engine/drawer-bottom.js';
 import { machiningForPart, jointForPart } from './machining.js';
 import { woodFor, woodOrderFields } from '../domain/material-catalog.js';
 import { receivesBackGroove } from './free-geometry.js';
@@ -73,8 +74,11 @@ export function collectWorkspaceCuts(project, unit) {
 export function workspaceOperations(s, p) {
   return [
     ...new Set([
+      ...drawerGrooveOperations(s.panels, p),
       ...(p.sourceOperations || []).filter(
-        (op) => op !== 'لصق شريط الحواف حسب المخطط' || Object.values(p.edges || {}).some(Boolean),
+        (op) =>
+          !op.startsWith('مفحار قاع الدرج:') &&
+          (op !== 'لصق شريط الحواف حسب المخطط' || Object.values(p.edges || {}).some(Boolean)),
       ),
       ...(p.layoutKind === 'shelf'
         ? [

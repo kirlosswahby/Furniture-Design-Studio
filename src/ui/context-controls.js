@@ -97,6 +97,7 @@ export function mountContextControls({
     'freeCellBottomT',
     'freeCellHeights',
     'freeCellBottomMode',
+    'freeCellBottomGroove',
     'freeCellBottomRise',
   ];
   const door = ['freeCellDoors', 'freeCellHinge'];
@@ -106,6 +107,8 @@ export function mountContextControls({
       $(id).closest('label').hidden = !['door', 'drawer', 'sliding'].includes(m);
     for (const id of door) $(id).closest('label').hidden = m !== 'door';
     for (const id of drawer) $(id).closest('label').hidden = m !== 'drawer';
+    $('freeCellBottomGroove').closest('label').hidden =
+      m !== 'drawer' || $('freeCellBottomMode').value !== 'groove';
     drawerDetails.hidden = m !== 'drawer';
     $('slidingSettings').hidden = m !== 'sliding';
     for (const id of ['freeCellMount', 'freeCellGap', 'freeCellBetweenGap'])

@@ -1,3 +1,4 @@
+import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { mountDesignerTools } from './designer-tools.js';
 import { hasKitchenFeatures } from '../domain/fittings.js';
 import { slidingDefaults } from '../engine/sliding-front.js';
@@ -518,6 +519,7 @@ export function createFreeStudio({
       ['freeCellHeights', 'heights', ''],
       ['freeCellBottomMode', 'bottomMode', 'inside'],
       ['freeCellBottomRise', 'bottomRise', 10],
+      ['freeCellBottomGroove', 'bottomGroove', 8],
     ]) {
       const el = $(id),
         values = configs.map((c) => c?.[key] ?? (key === 'betweenGap' && c ? (c.gap ?? def) : def)),
@@ -594,12 +596,23 @@ export function createFreeStudio({
         bottomT: Number($('freeCellBottomT').value),
         heights: $('freeCellHeights').value,
         bottomMode: $('freeCellBottomMode').value,
+        bottomGroove: Number($('freeCellBottomGroove').value),
         bottomRise: Number($('freeCellBottomRise').value),
       };
       let next = { ...state, interiorVersion: 1 };
       const ids = targets.size ? [...targets] : [target];
       if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
+      if (
+        patch.mode === 'drawer' &&
+        !patch.bottomMode &&
+        ids.every((id) => cellConfigurations(state, id).every((c) => c.mode !== 'drawer'))
+      ) {
+        patch.bottomMode = 'groove';
+        patch.bottomGroove = Number($('freeCellBottomGroove').value);
+      }
+      if (patch.bottomMode === 'groove' && patch.bottomGroove === undefined)
+        patch.bottomGroove = Number($('freeCellBottomGroove').value);
       if (patch.mode === 'sliding') {
         Object.assign(
           patch,
@@ -1131,17 +1144,19 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: state.designerTools
-              ? 15
-              : hasKitchenFeatures({ documentType: 'free', state })
-                ? 14
-                : state.layout?.cells?.some((c) => c.mode === 'sliding')
-                  ? 13
-                  : state.materialSet?.version === 2
-                    ? 12
-                    : state.materialSet
-                      ? 10
-                      : 9,
+            freeDesignerVersion: hasDrawerGroove(state)
+              ? 16
+              : state.designerTools
+                ? 15
+                : hasKitchenFeatures({ documentType: 'free', state })
+                  ? 14
+                  : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                    ? 13
+                    : state.materialSet?.version === 2
+                      ? 12
+                      : state.materialSet
+                        ? 10
+                        : 9,
             item,
           },
           null,

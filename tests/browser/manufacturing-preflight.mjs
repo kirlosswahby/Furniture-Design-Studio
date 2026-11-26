@@ -93,7 +93,7 @@ async function run(url, offline = false) {
     await p.locator('#projectFile').setInputFiles({
       name: 'preflight.json',
       mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ projectVersion: 10, projects: [sample()] })),
+      buffer: Buffer.from(JSON.stringify({ projectVersion: 12, projects: [sample()] })),
     });
     await p.waitForFunction(
       () => JSON.parse(localStorage.getItem('furnitureStudioProjectsV1') || '[]').length === 1,
@@ -215,7 +215,7 @@ async function run(url, offline = false) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_19_0.html');
+  await run(server.url + '/dist/furniture_design_studio_v1_19_1.html');
   const probe = await browser.newPage();
   let blocked = false;
   try {

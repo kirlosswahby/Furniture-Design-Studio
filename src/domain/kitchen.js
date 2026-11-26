@@ -35,6 +35,13 @@ export const kitchenKind = (id) =>
 /** Original catalog entry defaults. The low-level historical factory remains fixture-compatible. */
 export function createCatalogTemplate(id, preferences = kitchenDefaults) {
   const d = createTemplateDesign(id);
+  if (
+    d.bayTiers.some((ts) => ts.some((t) => t.columns.some((c) => c.mode === 'drawer'))) ||
+    Object.values(d.model.deskCells || {}).some((c) => c.mode === 'drawer')
+  ) {
+    d.model.drawerBottomMode = 'groove';
+    d.model.drawerBottomGroove = 8;
+  }
   if (d.category !== 'kitchen') return d;
   const v = validateKitchen(preferences),
     kind = kitchenKind(id);

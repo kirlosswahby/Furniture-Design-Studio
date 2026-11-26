@@ -58,6 +58,7 @@ export function cellParts(state, spaces) {
       drawerT: cfg.drawerT,
       drawerBottomT: cfg.bottomT,
       drawerBottomMode: cfg.bottomMode,
+      drawerBottomGroove: cfg.bottomGroove,
       drawerBottomRise: cfg.bottomRise,
       drawerDepth: cfg.depth,
     });

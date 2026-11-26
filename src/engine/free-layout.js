@@ -1,3 +1,4 @@
+import { drawerGrooveJoint } from '../engine/drawer-bottom.js';
 import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
 import { validateDesignerTools, designerTools } from '../domain/designer-tools.js';
 import { solveSupportLocks, lockMatchesArea } from './cell-locks.js';
@@ -125,7 +126,7 @@ export function validateLayout(state) {
         throw Error('الواجهة المشتركة للضلف فقط.');
       if (c.mount !== undefined && !['inset', 'overlay', 'full-overlay'].includes(c.mount))
         throw Error('تركيب الواجهة غير صالح.');
-      if (c.bottomMode !== undefined && !['inside', 'under'].includes(c.bottomMode))
+      if (c.bottomMode !== undefined && !['inside', 'under', 'groove'].includes(c.bottomMode))
         throw Error('تركيب قاع الدرج غير صالح.');
       if (c.hinge !== undefined && !['left', 'right'].includes(c.hinge))
         throw Error('اتجاه المفصلة غير صالح.');
@@ -1384,6 +1385,7 @@ export function configureBack(input, settings) {
 }
 
 export function isGrooveJoint(state, a, b) {
+  if (drawerGrooveJoint(a, b)) return true;
   if (state.backConfig?.mode !== 'groove') return false;
   const back = [a, b].find((p) => p.layoutKind === 'back'),
     other = back === a ? b : a;
