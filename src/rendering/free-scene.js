@@ -28,7 +28,9 @@ export function subtractBox(p, cut) {
 }
 export function displayScene(state, derive, view = {}) {
   const mesh = [],
-    backs = state.panels.map(derive).filter((p) => p.layoutKind === 'back'),
+    derived = state.panels.map(derive),
+    drawerBottoms = derived.filter((p) => p.meta?.drawerGroove),
+    backs = derived.filter((p) => p.layoutKind === 'back'),
     back = backs[0];
   for (const original of state.panels) {
     const p = derive(original);
@@ -43,7 +45,7 @@ export function displayScene(state, derive, view = {}) {
       ['sideL', 'sideR', 'top', 'bottom', 'rail'].includes(p.layoutKind)
         ? backs.reduce((parts, b) => parts.flatMap((q) => subtractBox(q, b)), [p])
         : [p];
-    for (const b of state.panels.map(derive).filter((b) => drawerGrooveJoint(p, b)))
+    for (const b of drawerBottoms.filter((b) => drawerGrooveJoint(p, b)))
       pieces = pieces.flatMap((q) => subtractBox(q, b));
     mesh.push({
       ...p,

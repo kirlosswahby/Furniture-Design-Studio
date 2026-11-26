@@ -196,3 +196,19 @@ test('manual bottom edge bands deduct once after the groove allowance', async ()
   assert.deepEqual(row.final, [519, 430, 8]);
   assert.deepEqual(row.cut, [518, 429, 8]);
 });
+
+test('scene derives physical panels linearly, including old designs without grooves', () => {
+  for (const id of ['base1', 'drawer3']) {
+    const s = fromCabinetDocument(createCatalogTemplate(id));
+    let calls = 0;
+    displayScene(
+      s,
+      (p) => {
+        calls++;
+        return p;
+      },
+      { hardware: false },
+    );
+    assert.ok(calls <= 3 * s.panels.length);
+  }
+});

@@ -7589,14 +7589,14 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     ].filter((v) => v.slice(3).every((n2) => n2 > 1e-3)).map((v) => ({ ...p, x: v[0], y: v[1], z: v[2], w: v[3], h: v[4], d: v[5] }));
   }
   function displayScene(state, derive, view = {}) {
-    let mesh = [], backs = state.panels.map(derive).filter((p) => p.layoutKind === "back"), back = backs[0];
+    let mesh = [], derived = state.panels.map(derive), drawerBottoms = derived.filter((p) => p.meta?.drawerGroove), backs = derived.filter((p) => p.layoutKind === "back"), back = backs[0];
     for (let original of state.panels) {
       let p = derive(original);
       if (view.hiddenIds?.has(p.id)) continue;
       let isFace = p.layoutKind === "face" || p.meta?.role === "face";
       if (view.hideFaces && isFace || view.hideBack && p.layoutKind === "back") continue;
       let pieces = back && (state.backConfig?.mode === "groove" || state.sourceDocument?.model.back === "groove" || state.bodyConfig?.back === "groove") && ["sideL", "sideR", "top", "bottom", "rail"].includes(p.layoutKind) ? backs.reduce((parts2, b) => parts2.flatMap((q) => subtractBox(q, b)), [p]) : [p];
-      for (let b of state.panels.map(derive).filter((b2) => drawerGrooveJoint(p, b2)))
+      for (let b of drawerBottoms.filter((b2) => drawerGrooveJoint(p, b2)))
         pieces = pieces.flatMap((q) => subtractBox(q, b));
       mesh.push({
         ...p,
