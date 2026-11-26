@@ -1,0 +1,38 @@
+name: Full system audit v1.19.1 (captures known findings)
+on:
+  push:
+    paths:
+      - 'tests/audit/system1191/**'
+      - '.github/workflows/system-audit-v1-19-1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: node tests/audit/system1191/integrity.mjs
+      - run: node tests/audit/system1191/engineering.mjs
+      - run: node tests/audit/system1191/nesting.mjs
+      - run: node tests/audit/system1191/probes.mjs
+      - run: node tests/audit/system1191/ui.mjs
+        env:
+          FDS_REQUIRE_FILE_LAUNCH: '1'
+      - run: node tests/audit/system1191/integrity.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: System-Audit-v1.19.1-${{ matrix.os }}
+          path: work/system1191/*.json

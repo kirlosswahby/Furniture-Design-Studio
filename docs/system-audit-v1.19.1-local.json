@@ -1,0 +1,3549 @@
+{
+  "release": "1.19.1",
+  "runtimeCommit": "2840481a3ffa26c76627727add504676638733af",
+  "reviewBaseHead": "260eb44b711d6473aeec0478a8cd61c47ba02a82",
+  "scope": "Audit only; runtime unchanged; known defects intentionally reproduced",
+  "localBaseline": {
+    "exitCode": 0,
+    "nodeTests": 1096,
+    "nodeFailed": 0,
+    "browserChecks": 885,
+    "directFile": "blocked locally; verify CI"
+  },
+  "engineering": {
+    "checkedParts": 5755,
+    "results": [
+      {
+        "section": "catalog",
+        "name": "base2/original",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "base2/larger",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "base2/thin",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "base2/thick",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "base1/original",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "base1/larger",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "base1/thin",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "base1/thick",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "base3/original",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "base3/larger",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "base3/thin",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "base3/thick",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "drawer3/original",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "drawer3/larger",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "drawer3/thin",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "drawer3/thick",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "drawer4/original",
+        "status": "pass",
+        "parts": 32
+      },
+      {
+        "section": "catalog",
+        "name": "drawer4/larger",
+        "status": "pass",
+        "parts": 32
+      },
+      {
+        "section": "catalog",
+        "name": "drawer4/thin",
+        "status": "pass",
+        "parts": 32
+      },
+      {
+        "section": "catalog",
+        "name": "drawer4/thick",
+        "status": "pass",
+        "parts": 32
+      },
+      {
+        "section": "catalog",
+        "name": "sink/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "sink/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "sink/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "sink/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wall2/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wall2/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wall2/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wall2/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpen/original",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpen/larger",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpen/thin",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpen/thick",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "tall/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tall/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tall/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tall/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "oven/original",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "oven/larger",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "oven/thin",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "oven/thick",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "corner/original",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "corner/larger",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "corner/thin",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "corner/thick",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "baseOpen/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "baseOpen/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "baseOpen/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "baseOpen/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves1/original",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves1/larger",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves1/thin",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves1/thick",
+        "status": "pass",
+        "parts": 11
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves2/original",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves2/larger",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves2/thin",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "baseShelves2/thick",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "baseWide/original",
+        "status": "pass",
+        "parts": 15
+      },
+      {
+        "section": "catalog",
+        "name": "baseWide/larger",
+        "status": "pass",
+        "parts": 15
+      },
+      {
+        "section": "catalog",
+        "name": "baseWide/thin",
+        "status": "pass",
+        "parts": 15
+      },
+      {
+        "section": "catalog",
+        "name": "baseWide/thick",
+        "status": "pass",
+        "parts": 15
+      },
+      {
+        "section": "catalog",
+        "name": "drawer2/original",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "drawer2/larger",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "drawer2/thin",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "drawer2/thick",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "drawer5/original",
+        "status": "pass",
+        "parts": 38
+      },
+      {
+        "section": "catalog",
+        "name": "drawer5/larger",
+        "status": "pass",
+        "parts": 38
+      },
+      {
+        "section": "catalog",
+        "name": "drawer5/thin",
+        "status": "pass",
+        "parts": 38
+      },
+      {
+        "section": "catalog",
+        "name": "drawer5/thick",
+        "status": "pass",
+        "parts": 38
+      },
+      {
+        "section": "catalog",
+        "name": "wall1/original",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wall1/larger",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wall1/thin",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wall1/thick",
+        "status": "pass",
+        "parts": 7
+      },
+      {
+        "section": "catalog",
+        "name": "wall3/original",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "wall3/larger",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "wall3/thin",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "wall3/thick",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "wallTall/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "wallTall/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "wallTall/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "wallTall/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpenWide/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpenWide/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpenWide/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "wallOpenWide/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tall2/original",
+        "status": "pass",
+        "parts": 18
+      },
+      {
+        "section": "catalog",
+        "name": "tall2/larger",
+        "status": "pass",
+        "parts": 18
+      },
+      {
+        "section": "catalog",
+        "name": "tall2/thin",
+        "status": "pass",
+        "parts": 18
+      },
+      {
+        "section": "catalog",
+        "name": "tall2/thick",
+        "status": "pass",
+        "parts": 18
+      },
+      {
+        "section": "catalog",
+        "name": "pantryOpen/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "pantryOpen/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "pantryOpen/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "pantryOpen/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "islandDrawer/original",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "islandDrawer/larger",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "islandDrawer/thin",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "islandDrawer/thick",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseLeft/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseLeft/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseLeft/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseLeft/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseRight/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseRight/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseRight/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindBaseRight/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallLeft/original",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallLeft/larger",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallLeft/thin",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallLeft/thick",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallRight/original",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallRight/larger",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallRight/thin",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "blindWallRight/thick",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "hood/original",
+        "status": "pass",
+        "parts": 6
+      },
+      {
+        "section": "catalog",
+        "name": "hood/larger",
+        "status": "pass",
+        "parts": 6
+      },
+      {
+        "section": "catalog",
+        "name": "hood/thin",
+        "status": "pass",
+        "parts": 6
+      },
+      {
+        "section": "catalog",
+        "name": "hood/thick",
+        "status": "pass",
+        "parts": 6
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe2/original",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe2/larger",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe2/thin",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe2/thick",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe3/original",
+        "status": "pass",
+        "parts": 19
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe3/larger",
+        "status": "pass",
+        "parts": 19
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe3/thin",
+        "status": "pass",
+        "parts": 19
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe3/thick",
+        "status": "pass",
+        "parts": 19
+      },
+      {
+        "section": "catalog",
+        "name": "bookcase/original",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "bookcase/larger",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "bookcase/thin",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "bookcase/thick",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "storageDrawer/original",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "storageDrawer/larger",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "storageDrawer/thin",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "storageDrawer/thick",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "tvDoor/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvDoor/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvDoor/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvDoor/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvDrawer/original",
+        "status": "pass",
+        "parts": 43
+      },
+      {
+        "section": "catalog",
+        "name": "tvDrawer/larger",
+        "status": "pass",
+        "parts": 43
+      },
+      {
+        "section": "catalog",
+        "name": "tvDrawer/thin",
+        "status": "pass",
+        "parts": 43
+      },
+      {
+        "section": "catalog",
+        "name": "tvDrawer/thick",
+        "status": "pass",
+        "parts": 43
+      },
+      {
+        "section": "catalog",
+        "name": "tvOpen/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvOpen/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvOpen/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tvOpen/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tv4doors/original",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tv4doors/larger",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tv4doors/thin",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tv4doors/thick",
+        "status": "pass",
+        "parts": 12
+      },
+      {
+        "section": "catalog",
+        "name": "tv4drawers/original",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "tv4drawers/larger",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "tv4drawers/thin",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "tv4drawers/thick",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "tvShelf/original",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "tvShelf/larger",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "tvShelf/thin",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "tvShelf/thick",
+        "status": "pass",
+        "parts": 13
+      },
+      {
+        "section": "catalog",
+        "name": "tv2doors/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tv2doors/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tv2doors/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "tv2doors/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "shoe2/original",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "shoe2/larger",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "shoe2/thin",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "shoe2/thick",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "shoe4/original",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "shoe4/larger",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "shoe4/thin",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "shoe4/thick",
+        "status": "pass",
+        "parts": 20
+      },
+      {
+        "section": "catalog",
+        "name": "bookTall/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "bookTall/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "bookTall/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "bookTall/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "files2/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "files2/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "files2/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "files2/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "storage4/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "storage4/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "storage4/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "storage4/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "storageDraw3/original",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "storageDraw3/larger",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "storageDraw3/thin",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "storageDraw3/thick",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe4/original",
+        "status": "pass",
+        "parts": 24
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe4/larger",
+        "status": "pass",
+        "parts": 24
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe4/thin",
+        "status": "pass",
+        "parts": 24
+      },
+      {
+        "section": "catalog",
+        "name": "wardrobe4/thick",
+        "status": "pass",
+        "parts": 24
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw3/original",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw3/larger",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw3/thin",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw3/thick",
+        "status": "pass",
+        "parts": 23
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw4/original",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw4/larger",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw4/thin",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "officeDraw4/thick",
+        "status": "pass",
+        "parts": 29
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred2/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred2/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred2/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred2/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred4/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred4/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred4/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeCred4/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeCredDraw/original",
+        "status": "pass",
+        "parts": 42
+      },
+      {
+        "section": "catalog",
+        "name": "officeCredDraw/larger",
+        "status": "pass",
+        "parts": 42
+      },
+      {
+        "section": "catalog",
+        "name": "officeCredDraw/thin",
+        "status": "pass",
+        "parts": 42
+      },
+      {
+        "section": "catalog",
+        "name": "officeCredDraw/thick",
+        "status": "pass",
+        "parts": 42
+      },
+      {
+        "section": "catalog",
+        "name": "officeFiles/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeFiles/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeFiles/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeFiles/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "officeOpen/original",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "officeOpen/larger",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "officeOpen/thin",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "officeOpen/thick",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskSimple/original",
+        "status": "pass",
+        "parts": 4
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskSimple/larger",
+        "status": "pass",
+        "parts": 4
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskSimple/thin",
+        "status": "pass",
+        "parts": 4
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskSimple/thick",
+        "status": "pass",
+        "parts": 4
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskShelf/original",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskShelf/larger",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskShelf/thin",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskShelf/thick",
+        "status": "pass",
+        "parts": 9
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoor/original",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoor/larger",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoor/thin",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoor/thick",
+        "status": "pass",
+        "parts": 10
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskWide/original",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskWide/larger",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskWide/thin",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskWide/thick",
+        "status": "pass",
+        "parts": 14
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawBoth/original",
+        "status": "pass",
+        "parts": 46
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawBoth/larger",
+        "status": "pass",
+        "parts": 46
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawBoth/thin",
+        "status": "pass",
+        "parts": 46
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawBoth/thick",
+        "status": "pass",
+        "parts": 46
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawDoor/original",
+        "status": "pass",
+        "parts": 31
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawDoor/larger",
+        "status": "pass",
+        "parts": 31
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawDoor/thin",
+        "status": "pass",
+        "parts": 31
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawDoor/thick",
+        "status": "pass",
+        "parts": 31
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawShelf/original",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawShelf/larger",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawShelf/thin",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawShelf/thick",
+        "status": "pass",
+        "parts": 30
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoorBoth/original",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoorBoth/larger",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoorBoth/thin",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDoorBoth/thick",
+        "status": "pass",
+        "parts": 16
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawOne/original",
+        "status": "pass",
+        "parts": 25
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawOne/larger",
+        "status": "pass",
+        "parts": 25
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawOne/thin",
+        "status": "pass",
+        "parts": 25
+      },
+      {
+        "section": "catalog",
+        "name": "studyDeskDrawOne/thick",
+        "status": "pass",
+        "parts": 25
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T12/under",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          851,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T12/groove",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          843,
+          442,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T18/under",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          839,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T18/groove",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          819,
+          430,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T25/under",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          825,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/sides/T25/groove",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          791,
+          416,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T12/under",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          851,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T12/groove",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          843,
+          442,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T18/under",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          839,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T18/groove",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          819,
+          430,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T25/under",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          825,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "inset/top/T25/groove",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          791,
+          416,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T12/under",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          851,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T12/groove",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          843,
+          442,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T18/under",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          839,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T18/groove",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          819,
+          430,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T25/under",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          825,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/sides/T25/groove",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          791,
+          416,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T12/under",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          851,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T12/groove",
+        "status": "pass",
+        "boxWidth": 851,
+        "bottom": [
+          843,
+          442,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T18/under",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          839,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T18/groove",
+        "status": "pass",
+        "boxWidth": 839,
+        "bottom": [
+          819,
+          430,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T25/under",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          825,
+          450,
+          8
+        ]
+      },
+      {
+        "section": "arithmetic",
+        "name": "overlay/top/T25/groove",
+        "status": "pass",
+        "boxWidth": 825,
+        "bottom": [
+          791,
+          416,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T12/g4/groove",
+        "status": "pass",
+        "back": [
+          884,
+          984,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T12/g4/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T12/g8/groove",
+        "status": "pass",
+        "back": [
+          892,
+          992,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T12/g8/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T18/g4/groove",
+        "status": "pass",
+        "back": [
+          872,
+          972,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T18/g4/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T18/g8/groove",
+        "status": "pass",
+        "back": [
+          880,
+          980,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T18/g8/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T25/g4/groove",
+        "status": "pass",
+        "back": [
+          858,
+          958,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T25/g4/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T25/g8/groove",
+        "status": "pass",
+        "back": [
+          866,
+          966,
+          8
+        ]
+      },
+      {
+        "section": "back",
+        "name": "T25/g8/overlay",
+        "status": "pass",
+        "back": [
+          900,
+          1000,
+          8
+        ]
+      },
+      {
+        "section": "front",
+        "name": "inset/1",
+        "status": "pass",
+        "widths": [
+          410
+        ]
+      },
+      {
+        "section": "front",
+        "name": "inset/2",
+        "status": "pass",
+        "widths": [
+          203.5,
+          203.5
+        ]
+      },
+      {
+        "section": "front",
+        "name": "full-overlay/1",
+        "status": "pass",
+        "widths": [
+          446
+        ]
+      },
+      {
+        "section": "front",
+        "name": "full-overlay/2",
+        "status": "pass",
+        "widths": [
+          221.5,
+          221.5
+        ]
+      },
+      {
+        "section": "sliding",
+        "name": "tracks2",
+        "status": "pass",
+        "pieces": 2
+      },
+      {
+        "section": "sliding",
+        "name": "tracks3",
+        "status": "pass",
+        "pieces": 3
+      },
+      {
+        "section": "sliding",
+        "name": "tracks4",
+        "status": "pass",
+        "pieces": 4
+      },
+      {
+        "section": "internal",
+        "name": "count1/under",
+        "status": "pass",
+        "boxPieces": 5
+      },
+      {
+        "section": "internal",
+        "name": "count1/groove",
+        "status": "pass",
+        "boxPieces": 5
+      },
+      {
+        "section": "internal",
+        "name": "count2/under",
+        "status": "pass",
+        "boxPieces": 10
+      },
+      {
+        "section": "internal",
+        "name": "count2/groove",
+        "status": "pass",
+        "boxPieces": 10
+      },
+      {
+        "section": "internal",
+        "name": "count3/under",
+        "status": "pass",
+        "boxPieces": 15
+      },
+      {
+        "section": "internal",
+        "name": "count3/groove",
+        "status": "pass",
+        "boxPieces": 15
+      },
+      {
+        "section": "locks",
+        "name": "W1800",
+        "status": "pass",
+        "openings": [
+          400,
+          664,
+          664
+        ]
+      },
+      {
+        "section": "locks",
+        "name": "W2100",
+        "status": "pass",
+        "openings": [
+          400,
+          814,
+          814
+        ]
+      },
+      {
+        "section": "locks",
+        "name": "W2400",
+        "status": "pass",
+        "openings": [
+          400,
+          964,
+          964
+        ]
+      },
+      {
+        "section": "component",
+        "name": "shelves-independent-target",
+        "status": "pass",
+        "shelves": 2
+      },
+      {
+        "section": "room-project",
+        "name": "two copies-resize-pose-snapshot-roundtrip",
+        "status": "pass",
+        "pieces": 52,
+        "sheets": 6,
+        "orderPreserved": true
+      },
+      {
+        "section": "hardware",
+        "name": "independent quantities and current prices",
+        "status": "pass",
+        "total": 900,
+        "handles": 3,
+        "slidePairs": 3
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed0",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed1",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed2",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed3",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed4",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed5",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed6",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed7",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed8",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "asymmetric-mirror",
+        "name": "seed9",
+        "status": "pass",
+        "parts": 26
+      },
+      {
+        "section": "actual-mixed-project",
+        "name": "kitchen-wardrobe-desk-tv-storage-blind to physical sheets",
+        "status": "pass",
+        "units": [
+          "base2",
+          "wardrobe3",
+          "studyDeskDrawBoth",
+          "tvDrawer",
+          "storageDraw3",
+          "blindBaseLeft"
+        ],
+        "wardrobeBackSections": 2,
+        "woodRows": 155,
+        "sheets": 17,
+        "hardware": 12
+      }
+    ]
+  },
+  "nesting": {
+    "results": [
+      {
+        "seed": 4611901,
+        "pass": true,
+        "pieces": 21,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 4,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611902,
+        "pass": true,
+        "pieces": 22,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611903,
+        "pass": true,
+        "pieces": 23,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 8930400,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611904,
+        "pass": true,
+        "pieces": 24,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 5,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611905,
+        "pass": true,
+        "pieces": 25,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 4500,
+        "advancedMetric": 4300
+      },
+      {
+        "seed": 4611906,
+        "pass": true,
+        "pieces": 26,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611907,
+        "pass": true,
+        "pieces": 27,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 4,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611908,
+        "pass": true,
+        "pieces": 28,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 4500,
+        "advancedMetric": 4500
+      },
+      {
+        "seed": 4611909,
+        "pass": true,
+        "pieces": 29,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611910,
+        "pass": true,
+        "pieces": 30,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611911,
+        "pass": true,
+        "pieces": 20,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 2250,
+        "advancedMetric": 2250
+      },
+      {
+        "seed": 4611912,
+        "pass": true,
+        "pieces": 21,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 4465200,
+        "advancedMetric": 4465200
+      },
+      {
+        "seed": 4611913,
+        "pass": true,
+        "pieces": 22,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611914,
+        "pass": true,
+        "pieces": 23,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 2250,
+        "advancedMetric": 2250
+      },
+      {
+        "seed": 4611915,
+        "pass": true,
+        "pieces": 24,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611916,
+        "pass": true,
+        "pieces": 25,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 5,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611917,
+        "pass": true,
+        "pieces": 26,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 4500,
+        "advancedMetric": 4300
+      },
+      {
+        "seed": 4611918,
+        "pass": true,
+        "pieces": 27,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611919,
+        "pass": true,
+        "pieces": 28,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611920,
+        "pass": true,
+        "pieces": 29,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 4500,
+        "advancedMetric": 4500
+      },
+      {
+        "seed": 4611921,
+        "pass": true,
+        "pieces": 30,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611922,
+        "pass": true,
+        "pieces": 20,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611923,
+        "pass": true,
+        "pieces": 21,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 4500,
+        "advancedMetric": 4300
+      },
+      {
+        "seed": 4611924,
+        "pass": true,
+        "pieces": 22,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611925,
+        "pass": true,
+        "pieces": 23,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611926,
+        "pass": true,
+        "pieces": 24,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611927,
+        "pass": true,
+        "pieces": 25,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611928,
+        "pass": true,
+        "pieces": 26,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611929,
+        "pass": true,
+        "pieces": 27,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 4500,
+        "advancedMetric": 4500
+      },
+      {
+        "seed": 4611930,
+        "pass": true,
+        "pieces": 28,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611931,
+        "pass": true,
+        "pieces": 29,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 6,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611932,
+        "pass": true,
+        "pieces": 30,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 4500,
+        "advancedMetric": 4100
+      },
+      {
+        "seed": 4611933,
+        "pass": true,
+        "pieces": 20,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611934,
+        "pass": true,
+        "pieces": 21,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611935,
+        "pass": true,
+        "pieces": 22,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 3750,
+        "advancedMetric": 3550
+      },
+      {
+        "seed": 4611936,
+        "pass": true,
+        "pieces": 23,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611937,
+        "pass": true,
+        "pieces": 24,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611938,
+        "pass": true,
+        "pieces": 25,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611939,
+        "pass": true,
+        "pieces": 26,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611940,
+        "pass": true,
+        "pieces": 27,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611941,
+        "pass": true,
+        "pieces": 28,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611942,
+        "pass": true,
+        "pieces": 29,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 7442000,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611943,
+        "pass": true,
+        "pieces": 30,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611944,
+        "pass": true,
+        "pieces": 20,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611945,
+        "pass": true,
+        "pieces": 21,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611946,
+        "pass": true,
+        "pieces": 22,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 4,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611947,
+        "pass": true,
+        "pieces": 23,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611948,
+        "pass": true,
+        "pieces": 24,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 3,
+        "fastMetric": 7442000,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611949,
+        "pass": true,
+        "pieces": 25,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 5,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611950,
+        "pass": true,
+        "pieces": 26,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 3750,
+        "advancedMetric": 3550
+      },
+      {
+        "seed": 4611951,
+        "pass": true,
+        "pieces": 27,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611952,
+        "pass": true,
+        "pieces": 28,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611953,
+        "pass": true,
+        "pieces": 29,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 4500,
+        "advancedMetric": 4500
+      },
+      {
+        "seed": 4611954,
+        "pass": true,
+        "pieces": 30,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611955,
+        "pass": true,
+        "pieces": 20,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611956,
+        "pass": true,
+        "pieces": 21,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611957,
+        "pass": true,
+        "pieces": 22,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611958,
+        "pass": true,
+        "pieces": 23,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 4,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611959,
+        "pass": true,
+        "pieces": 24,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611960,
+        "pass": true,
+        "pieces": 25,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611961,
+        "pass": true,
+        "pieces": 26,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611962,
+        "pass": true,
+        "pieces": 27,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 4500,
+        "advancedMetric": 4500
+      },
+      {
+        "seed": 4611963,
+        "pass": true,
+        "pieces": 28,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611964,
+        "pass": true,
+        "pieces": 29,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611965,
+        "pass": true,
+        "pieces": 30,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611966,
+        "pass": true,
+        "pieces": 20,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611967,
+        "pass": true,
+        "pieces": 21,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 5,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611968,
+        "pass": true,
+        "pieces": 22,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 3750,
+        "advancedMetric": 3550
+      },
+      {
+        "seed": 4611969,
+        "pass": true,
+        "pieces": 23,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 4,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611970,
+        "pass": true,
+        "pieces": 24,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611971,
+        "pass": true,
+        "pieces": 25,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611972,
+        "pass": true,
+        "pieces": 26,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611973,
+        "pass": true,
+        "pieces": 27,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 5,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611974,
+        "pass": true,
+        "pieces": 28,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 3000,
+        "advancedMetric": 3000
+      },
+      {
+        "seed": 4611975,
+        "pass": true,
+        "pieces": 29,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611976,
+        "pass": true,
+        "pieces": 30,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 5,
+        "advancedMetric": 5
+      },
+      {
+        "seed": 4611977,
+        "pass": true,
+        "pieces": 20,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611978,
+        "pass": true,
+        "pieces": 21,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 5953600,
+        "advancedMetric": 5953600
+      },
+      {
+        "seed": 4611979,
+        "pass": true,
+        "pieces": 22,
+        "objective": "count",
+        "kerf": 4.5,
+        "trim": 8,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611980,
+        "pass": true,
+        "pieces": 23,
+        "objective": "cost",
+        "kerf": 0,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 5,
+        "fastMetric": 4500,
+        "advancedMetric": 4300
+      },
+      {
+        "seed": 4611981,
+        "pass": true,
+        "pieces": 24,
+        "objective": "area",
+        "kerf": 1,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      },
+      {
+        "seed": 4611982,
+        "pass": true,
+        "pieces": 25,
+        "objective": "count",
+        "kerf": 3,
+        "trim": 8,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 6,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611983,
+        "pass": true,
+        "pieces": 26,
+        "objective": "cost",
+        "kerf": 4.5,
+        "trim": 12,
+        "fastSheets": 6,
+        "advancedSheets": 4,
+        "fastMetric": 4500,
+        "advancedMetric": 3550
+      },
+      {
+        "seed": 4611984,
+        "pass": true,
+        "pieces": 27,
+        "objective": "area",
+        "kerf": 0,
+        "trim": 0,
+        "fastSheets": 6,
+        "advancedSheets": 6,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611985,
+        "pass": true,
+        "pieces": 28,
+        "objective": "count",
+        "kerf": 1,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 4,
+        "fastMetric": 4,
+        "advancedMetric": 4
+      },
+      {
+        "seed": 4611986,
+        "pass": true,
+        "pieces": 29,
+        "objective": "cost",
+        "kerf": 3,
+        "trim": 12,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 3900,
+        "advancedMetric": 3900
+      },
+      {
+        "seed": 4611987,
+        "pass": true,
+        "pieces": 30,
+        "objective": "area",
+        "kerf": 4.5,
+        "trim": 0,
+        "fastSheets": 3,
+        "advancedSheets": 3,
+        "fastMetric": 8930400,
+        "advancedMetric": 8930400
+      },
+      {
+        "seed": 4611988,
+        "pass": true,
+        "pieces": 20,
+        "objective": "count",
+        "kerf": 0,
+        "trim": 8,
+        "fastSheets": 4,
+        "advancedSheets": 3,
+        "fastMetric": 4,
+        "advancedMetric": 3
+      },
+      {
+        "seed": 4611989,
+        "pass": true,
+        "pieces": 21,
+        "objective": "cost",
+        "kerf": 1,
+        "trim": 12,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 3750,
+        "advancedMetric": 3750
+      },
+      {
+        "seed": 4611990,
+        "pass": true,
+        "pieces": 22,
+        "objective": "area",
+        "kerf": 3,
+        "trim": 0,
+        "fastSheets": 5,
+        "advancedSheets": 5,
+        "fastMetric": 7442000,
+        "advancedMetric": 7442000
+      }
+    ],
+    "faults": [
+      {
+        "name": "missing",
+        "detected": true
+      },
+      {
+        "name": "duplicate",
+        "detected": true
+      },
+      {
+        "name": "out-of-bounds",
+        "detected": true
+      },
+      {
+        "name": "wrong-dimensions",
+        "detected": true
+      },
+      {
+        "name": "wrong-grain",
+        "detected": true
+      },
+      {
+        "name": "wrong-thickness",
+        "detected": true
+      },
+      {
+        "name": "wrong-material",
+        "detected": true
+      },
+      {
+        "name": "insufficient-kerf",
+        "detected": true
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "name": "internal slide profile material rebind",
+      "atomicUpdateAccepted": true,
+      "rejected": true,
+      "message": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+      "alternateError": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+      "oldSide": 12.5,
+      "newSide": 14
+    },
+    {
+      "name": "inner false-return fallback on body drawer material thickness",
+      "T": 25
+    },
+    {
+      "name": "internal effective form settings inspect saved",
+      "saved": {
+        "count": 2,
+        "left": 25,
+        "right": 0,
+        "recess": 3,
+        "slide": 14,
+        "rear": 45,
+        "topOffset": 20,
+        "bottomOffset": 25,
+        "heights": "",
+        "bottomMode": "groove",
+        "bottomGroove": 8,
+        "bottomRise": 10,
+        "id": "ID_1",
+        "space": "SOURCE_0",
+        "bounds": {
+          "left": "$left",
+          "right": "$right",
+          "bottom": "$bottom",
+          "top": "$top"
+        }
+      }
+    },
+    {
+      "name": "groove vs manual drill in removed wood",
+      "accepted": true,
+      "issues": [],
+      "side": "TP_box_b0t0c0_0SideL",
+      "hole": {
+        "id": "audit-hole",
+        "kind": "drill",
+        "side": "front",
+        "u": 100,
+        "v": 14,
+        "diameter": 4,
+        "depth": 5,
+        "note": "Synthetic hole in routed strip"
+      },
+      "groove": {
+        "rise": 10,
+        "width": 8,
+        "depth": 8
+      }
+    },
+    {
+      "name": "internal group and outer source shelf collision",
+      "regions": [
+        "SOURCE_0"
+      ],
+      "configs": [
+        {
+          "mode": "drawer",
+          "mount": "inset",
+          "gap": 2,
+          "betweenGap": 2,
+          "thickness": 18,
+          "drawers": 3,
+          "doors": 1,
+          "hinge": "right",
+          "slide": 12.5,
+          "rear": 30,
+          "topOffset": 30,
+          "bottomOffset": 30,
+          "drawerT": 18,
+          "bottomT": 8,
+          "bottomMode": "groove",
+          "bottomRise": 10,
+          "bottomGroove": 8,
+          "depth": 0,
+          "heights": "",
+          "handle": "bar",
+          "handleSize": 96,
+          "handlePosition": "auto",
+          "id": "C1",
+          "space": "SOURCE_0",
+          "regionLabel": "خلف واجهة القالب 0",
+          "region": {
+            "left": "$left",
+            "right": "$right",
+            "bottom": "$bottom",
+            "top": "$top"
+          },
+          "ownerId": "SOURCE_0"
+        }
+      ]
+    },
+    {
+      "name": "R02 original templates vs registered default stock dimensions",
+      "templates": 63,
+      "totalRows": 1071,
+      "trim": 10,
+      "blocked": [
+        {
+          "template": "wardrobe3",
+          "parts": [
+            {
+              "id": "TP_back",
+              "name": "لوح ظهر خلفي",
+              "L": 2200,
+              "W": 1500,
+              "T": 8
+            }
+          ]
+        },
+        {
+          "template": "wardrobe4",
+          "parts": [
+            {
+              "id": "TP_back",
+              "name": "لوح ظهر خلفي",
+              "L": 2200,
+              "W": 1800,
+              "T": 8
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ui": {
+    "checks": 9,
+    "results": [
+      {
+        "id": "S01",
+        "transport": "http",
+        "brokenBindings": [
+          {
+            "binding": "${prefix}slideClearance",
+            "value": "12.5"
+          },
+          {
+            "binding": "${prefix}drawerT",
+            "value": "18"
+          },
+          {
+            "binding": "${prefix}drawerBottomT",
+            "value": "8"
+          },
+          {
+            "binding": "${prefix}faceGap",
+            "value": "3"
+          },
+          {
+            "binding": "${prefix}drawerDepth",
+            "value": "0"
+          },
+          {
+            "binding": "${prefix}drawerRearClearance",
+            "value": "30"
+          },
+          {
+            "binding": "${prefix}drawerTopOffset",
+            "value": "30"
+          },
+          {
+            "binding": "${prefix}drawerBottomOffset",
+            "value": "30"
+          },
+          {
+            "binding": "${prefix}slideClearance",
+            "value": "12.5"
+          },
+          {
+            "binding": "${prefix}drawerT",
+            "value": "18"
+          },
+          {
+            "binding": "${prefix}drawerBottomT",
+            "value": "8"
+          },
+          {
+            "binding": "${prefix}faceGap",
+            "value": "3"
+          },
+          {
+            "binding": "${prefix}drawerDepth",
+            "value": "0"
+          },
+          {
+            "binding": "${prefix}drawerRearClearance",
+            "value": "30"
+          },
+          {
+            "binding": "${prefix}drawerTopOffset",
+            "value": "30"
+          },
+          {
+            "binding": "${prefix}drawerBottomOffset",
+            "value": "30"
+          }
+        ],
+        "before": "12.5",
+        "requested": 14,
+        "displayAfter": "12.5",
+        "actualBoxWidth": 319,
+        "expectedBoxWidth": 316,
+        "alternatePathBoxWidth": 316,
+        "exportedDeskKeys": [
+          "left",
+          "right",
+          "${prefix}slideClearance"
+        ],
+        "pageErrors": [],
+        "dialogs": [
+          "تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع.",
+          "تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع."
+        ]
+      },
+      {
+        "id": "S02",
+        "transport": "http",
+        "before": {
+          "count": 2,
+          "left": 25,
+          "right": 0,
+          "recess": 3,
+          "slide": 14,
+          "rear": 45,
+          "topOffset": 20,
+          "bottomOffset": 25,
+          "heights": "",
+          "bottomMode": "groove",
+          "bottomGroove": 8,
+          "bottomRise": 10,
+          "id": "ID_1",
+          "space": "SOURCE_0",
+          "bounds": {
+            "left": "$left",
+            "right": "$right",
+            "bottom": "$bottom",
+            "top": "$top"
+          }
+        },
+        "displayed": {
+          "advInnerSlide": 12.5,
+          "advInnerRear": 30,
+          "advInnerTop": 30,
+          "advInnerBottom": 30
+        },
+        "after": {
+          "count": 2,
+          "heights": "",
+          "bottomMode": "groove",
+          "bottomGroove": 8,
+          "bottomRise": 10,
+          "left": 25,
+          "right": 0,
+          "recess": 3,
+          "slide": 12.5,
+          "rear": 30,
+          "topOffset": 30,
+          "bottomOffset": 30,
+          "id": "ID_1",
+          "space": "SOURCE_0",
+          "bounds": {
+            "left": "$left",
+            "right": "$right",
+            "bottom": "$bottom",
+            "top": "$top"
+          }
+        },
+        "sideBefore": {
+          "depth": 512,
+          "height": 296
+        },
+        "sideAfter": {
+          "depth": 527,
+          "height": 281
+        },
+        "floorBefore": {
+          "width": 341,
+          "depth": 492
+        },
+        "floorAfter": {
+          "width": 344,
+          "depth": 507
+        },
+        "pageErrors": [],
+        "dialogs": [
+          "تم حفظ التصميم وتنزيل نسخة JSON. راجع تحذيرات التجميع قبل التصنيع."
+        ]
+      }
+    ]
+  }
+}
