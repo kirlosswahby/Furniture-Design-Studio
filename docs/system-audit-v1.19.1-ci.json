@@ -1,0 +1,581 @@
+{
+  "version": "1.19.1",
+  "runtimeCommit": "2840481a3ffa26c76627727add504676638733af",
+  "auditCommit": "babbe6236aaed3a53cc0a09d5de3a71f17093e69",
+  "runtimeUnchanged": true,
+  "baselineRun": 45822542254,
+  "diagnosticRun": 45822542188,
+  "note": "Positive engineering/nesting tests pass. The diagnostic UI harness intentionally reproduces S01/S02. S03 is a blocked valid transition. This is NOT a fix or a claim of zero defects.",
+  "platforms": [
+    {
+      "platform": "windows-2022",
+      "baseline": {
+        "jobId": 139918223231,
+        "unit": {
+          "tests": 1096,
+          "pass": 1096,
+          "fail": 0
+        },
+        "browserTotal": 1017,
+        "browser": [
+          {
+            "count": 128,
+            "label": "browser checks"
+          },
+          {
+            "count": 39,
+            "label": "Free Studio browser checks"
+          },
+          {
+            "count": 28,
+            "label": "free cell browser checks"
+          },
+          {
+            "count": 28,
+            "label": "group and unified save browser checks"
+          },
+          {
+            "count": 18,
+            "label": "hardware, clearance and toolbar browser checks"
+          },
+          {
+            "count": 18,
+            "label": "nested design and thumbnail browser checks"
+          },
+          {
+            "count": 50,
+            "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+          },
+          {
+            "count": 14,
+            "label": "contextual cell and edge browser checks"
+          },
+          {
+            "count": 20,
+            "label": "folding, depth, redistribution and front split browser checks"
+          },
+          {
+            "count": 23,
+            "label": "draft, batch, category, fixed piece and focus view browser checks"
+          },
+          {
+            "count": 15,
+            "label": "nesting browser checks"
+          },
+          {
+            "count": 25,
+            "label": "appearance browser checks"
+          },
+          {
+            "count": 31,
+            "label": "catalog integration browser checks"
+          },
+          {
+            "count": 20,
+            "label": "plinth material, migration and manufacturing browser checks"
+          },
+          {
+            "count": 36,
+            "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+          },
+          {
+            "count": 19,
+            "label": "sliding and anchored resize browser checks"
+          },
+          {
+            "count": 49,
+            "label": "room workspace browser checks"
+          },
+          {
+            "count": 48,
+            "label": "room interaction and appliance browser checks"
+          },
+          {
+            "count": 37,
+            "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+          },
+          {
+            "count": 19,
+            "label": "room magnet and clipboard browser checks"
+          },
+          {
+            "count": 67,
+            "label": "full system public engineering workflow checks"
+          },
+          {
+            "count": 151,
+            "label": "JSON producer and full round-trip browser checks"
+          },
+          {
+            "count": 34,
+            "label": "manufacturing preflight browser checks"
+          },
+          {
+            "count": 74,
+            "label": "designer flexibility, installation and trace browser checks"
+          },
+          {
+            "count": 26,
+            "label": "drawer-bottom groove browser checks"
+          }
+        ],
+        "offlineGates": [
+          "file:// passed",
+          "nesting file:// Worker passed",
+          "materials file:// passed",
+          "room file:// WebGL passed",
+          "room devices file:// passed",
+          "kitchen file:// picker and fitting passed",
+          "JSON round-trip file:// all five cases passed",
+          "Preflight file:// offline issue, measured clearance and nesting export passed",
+          "Designer tools file:// all eight feature workflows and worker passed",
+          "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed"
+        ],
+        "conclusion": "success",
+        "formatCheck": "passed",
+        "checkBuild": "passed",
+        "strictFileGate": true
+      },
+      "audit": {
+        "jobId": 139918222239,
+        "engineering": {
+          "cases": 318,
+          "passed": 318,
+          "checkedParts": 5755,
+          "investigate": []
+        },
+        "nesting": {
+          "cases": 90,
+          "passed": 90,
+          "pieces": 2243,
+          "intentionalFaultsDetected": 8,
+          "failures": []
+        },
+        "uiObservations": 18,
+        "offlineReproduced": true,
+        "integrityMatched": true,
+        "diagnostics": [
+          {
+            "name": "internal slide profile material rebind",
+            "atomicUpdateAccepted": true,
+            "rejected": true,
+            "message": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+            "alternateError": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+            "oldSide": 12.5,
+            "newSide": 14
+          },
+          {
+            "name": "inner false-return fallback on body drawer material thickness",
+            "T": 25
+          },
+          {
+            "name": "internal effective form settings inspect saved",
+            "saved": {
+              "count": 2,
+              "left": 25,
+              "right": 0,
+              "recess": 3,
+              "slide": 14,
+              "rear": 45,
+              "topOffset": 20,
+              "bottomOffset": 25,
+              "heights": "",
+              "bottomMode": "groove",
+              "bottomGroove": 8,
+              "bottomRise": 10,
+              "id": "ID_1",
+              "space": "SOURCE_0",
+              "bounds": {
+                "left": "$left",
+                "right": "$right",
+                "bottom": "$bottom",
+                "top": "$top"
+              }
+            }
+          },
+          {
+            "name": "groove vs manual drill in removed wood",
+            "accepted": true,
+            "issues": [],
+            "side": "TP_box_b0t0c0_0SideL",
+            "hole": {
+              "id": "audit-hole",
+              "kind": "drill",
+              "side": "front",
+              "u": 100,
+              "v": 14,
+              "diameter": 4,
+              "depth": 5,
+              "note": "Synthetic hole in routed strip"
+            },
+            "groove": {
+              "rise": 10,
+              "width": 8,
+              "depth": 8
+            }
+          },
+          {
+            "name": "internal group and outer source shelf collision",
+            "regions": [
+              "SOURCE_0"
+            ],
+            "configs": [
+              {
+                "mode": "drawer",
+                "mount": "inset",
+                "gap": 2,
+                "betweenGap": 2,
+                "thickness": 18,
+                "drawers": 3,
+                "doors": 1,
+                "hinge": "right",
+                "slide": 12.5,
+                "rear": 30,
+                "topOffset": 30,
+                "bottomOffset": 30,
+                "drawerT": 18,
+                "bottomT": 8,
+                "bottomMode": "groove",
+                "bottomRise": 10,
+                "bottomGroove": 8,
+                "depth": 0,
+                "heights": "",
+                "handle": "bar",
+                "handleSize": 96,
+                "handlePosition": "auto",
+                "id": "C1",
+                "space": "SOURCE_0",
+                "regionLabel": "خلف واجهة القالب 0",
+                "region": {
+                  "left": "$left",
+                  "right": "$right",
+                  "bottom": "$bottom",
+                  "top": "$top"
+                },
+                "ownerId": "SOURCE_0"
+              }
+            ]
+          },
+          {
+            "name": "R02 original templates vs registered default stock dimensions",
+            "templates": 63,
+            "totalRows": 1071,
+            "trim": 10,
+            "blocked": [
+              {
+                "template": "wardrobe3",
+                "parts": [
+                  {
+                    "id": "TP_back",
+                    "name": "لوح ظهر خلفي",
+                    "L": 2200,
+                    "W": 1500,
+                    "T": 8
+                  }
+                ]
+              },
+              {
+                "template": "wardrobe4",
+                "parts": [
+                  {
+                    "id": "TP_back",
+                    "name": "لوح ظهر خلفي",
+                    "L": 2200,
+                    "W": 1800,
+                    "T": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conclusion": "success"
+      }
+    },
+    {
+      "platform": "ubuntu-24.04",
+      "baseline": {
+        "jobId": 139918223865,
+        "unit": {
+          "tests": 1096,
+          "pass": 1096,
+          "fail": 0
+        },
+        "browserTotal": 1017,
+        "browser": [
+          {
+            "count": 128,
+            "label": "browser checks"
+          },
+          {
+            "count": 39,
+            "label": "Free Studio browser checks"
+          },
+          {
+            "count": 28,
+            "label": "free cell browser checks"
+          },
+          {
+            "count": 28,
+            "label": "group and unified save browser checks"
+          },
+          {
+            "count": 18,
+            "label": "hardware, clearance and toolbar browser checks"
+          },
+          {
+            "count": 18,
+            "label": "nested design and thumbnail browser checks"
+          },
+          {
+            "count": 50,
+            "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+          },
+          {
+            "count": 14,
+            "label": "contextual cell and edge browser checks"
+          },
+          {
+            "count": 20,
+            "label": "folding, depth, redistribution and front split browser checks"
+          },
+          {
+            "count": 23,
+            "label": "draft, batch, category, fixed piece and focus view browser checks"
+          },
+          {
+            "count": 15,
+            "label": "nesting browser checks"
+          },
+          {
+            "count": 25,
+            "label": "appearance browser checks"
+          },
+          {
+            "count": 31,
+            "label": "catalog integration browser checks"
+          },
+          {
+            "count": 20,
+            "label": "plinth material, migration and manufacturing browser checks"
+          },
+          {
+            "count": 36,
+            "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+          },
+          {
+            "count": 19,
+            "label": "sliding and anchored resize browser checks"
+          },
+          {
+            "count": 49,
+            "label": "room workspace browser checks"
+          },
+          {
+            "count": 48,
+            "label": "room interaction and appliance browser checks"
+          },
+          {
+            "count": 37,
+            "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+          },
+          {
+            "count": 19,
+            "label": "room magnet and clipboard browser checks"
+          },
+          {
+            "count": 67,
+            "label": "full system public engineering workflow checks"
+          },
+          {
+            "count": 151,
+            "label": "JSON producer and full round-trip browser checks"
+          },
+          {
+            "count": 34,
+            "label": "manufacturing preflight browser checks"
+          },
+          {
+            "count": 74,
+            "label": "designer flexibility, installation and trace browser checks"
+          },
+          {
+            "count": 26,
+            "label": "drawer-bottom groove browser checks"
+          }
+        ],
+        "offlineGates": [
+          "file:// passed",
+          "nesting file:// Worker passed",
+          "materials file:// passed",
+          "room file:// WebGL passed",
+          "room devices file:// passed",
+          "kitchen file:// picker and fitting passed",
+          "JSON round-trip file:// all five cases passed",
+          "Preflight file:// offline issue, measured clearance and nesting export passed",
+          "Designer tools file:// all eight feature workflows and worker passed",
+          "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed"
+        ],
+        "conclusion": "success",
+        "formatCheck": "passed",
+        "checkBuild": "passed",
+        "strictFileGate": true
+      },
+      "audit": {
+        "jobId": 139918221688,
+        "engineering": {
+          "cases": 318,
+          "passed": 318,
+          "checkedParts": 5755,
+          "investigate": []
+        },
+        "nesting": {
+          "cases": 90,
+          "passed": 90,
+          "pieces": 2243,
+          "intentionalFaultsDetected": 8,
+          "failures": []
+        },
+        "uiObservations": 18,
+        "offlineReproduced": true,
+        "integrityMatched": true,
+        "diagnostics": [
+          {
+            "name": "internal slide profile material rebind",
+            "atomicUpdateAccepted": true,
+            "rejected": true,
+            "message": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+            "alternateError": "خلوص الدرج الداخلي لا يطابق مواصفات المجرى المختار.",
+            "oldSide": 12.5,
+            "newSide": 14
+          },
+          {
+            "name": "inner false-return fallback on body drawer material thickness",
+            "T": 25
+          },
+          {
+            "name": "internal effective form settings inspect saved",
+            "saved": {
+              "count": 2,
+              "left": 25,
+              "right": 0,
+              "recess": 3,
+              "slide": 14,
+              "rear": 45,
+              "topOffset": 20,
+              "bottomOffset": 25,
+              "heights": "",
+              "bottomMode": "groove",
+              "bottomGroove": 8,
+              "bottomRise": 10,
+              "id": "ID_1",
+              "space": "SOURCE_0",
+              "bounds": {
+                "left": "$left",
+                "right": "$right",
+                "bottom": "$bottom",
+                "top": "$top"
+              }
+            }
+          },
+          {
+            "name": "groove vs manual drill in removed wood",
+            "accepted": true,
+            "issues": [],
+            "side": "TP_box_b0t0c0_0SideL",
+            "hole": {
+              "id": "audit-hole",
+              "kind": "drill",
+              "side": "front",
+              "u": 100,
+              "v": 14,
+              "diameter": 4,
+              "depth": 5,
+              "note": "Synthetic hole in routed strip"
+            },
+            "groove": {
+              "rise": 10,
+              "width": 8,
+              "depth": 8
+            }
+          },
+          {
+            "name": "internal group and outer source shelf collision",
+            "regions": [
+              "SOURCE_0"
+            ],
+            "configs": [
+              {
+                "mode": "drawer",
+                "mount": "inset",
+                "gap": 2,
+                "betweenGap": 2,
+                "thickness": 18,
+                "drawers": 3,
+                "doors": 1,
+                "hinge": "right",
+                "slide": 12.5,
+                "rear": 30,
+                "topOffset": 30,
+                "bottomOffset": 30,
+                "drawerT": 18,
+                "bottomT": 8,
+                "bottomMode": "groove",
+                "bottomRise": 10,
+                "bottomGroove": 8,
+                "depth": 0,
+                "heights": "",
+                "handle": "bar",
+                "handleSize": 96,
+                "handlePosition": "auto",
+                "id": "C1",
+                "space": "SOURCE_0",
+                "regionLabel": "خلف واجهة القالب 0",
+                "region": {
+                  "left": "$left",
+                  "right": "$right",
+                  "bottom": "$bottom",
+                  "top": "$top"
+                },
+                "ownerId": "SOURCE_0"
+              }
+            ]
+          },
+          {
+            "name": "R02 original templates vs registered default stock dimensions",
+            "templates": 63,
+            "totalRows": 1071,
+            "trim": 10,
+            "blocked": [
+              {
+                "template": "wardrobe3",
+                "parts": [
+                  {
+                    "id": "TP_back",
+                    "name": "لوح ظهر خلفي",
+                    "L": 2200,
+                    "W": 1500,
+                    "T": 8
+                  }
+                ]
+              },
+              {
+                "template": "wardrobe4",
+                "parts": [
+                  {
+                    "id": "TP_back",
+                    "name": "لوح ظهر خلفي",
+                    "L": 2200,
+                    "W": 1800,
+                    "T": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conclusion": "success"
+      }
+    }
+  ]
+}
