@@ -1,3 +1,4 @@
+import { localGrooves, machiningGrooveIssues } from '../engine/groove-review.js';
 import { reviewDesign, clearances, assemblySteps } from '../engine/workshop.js';
 import {
   elevation,
@@ -31,6 +32,9 @@ export function mountWorkshop({
   piece.id = 'pieceMachining';
   piece.innerHTML =
     '<summary>الوصلات والتخريم — القطعة المحددة</summary><p>U باتجاه طول اللوح L وV باتجاه عرضه W، من نقطة صفر اللوح النهائي الموضحة في الرسم. نعرض أيضًا إحداثيات الخشب قبل شريط الحرف في التصدير.</p><div class="two"><label>نوع الوصلة<select id="jointType"><option value="">بدون وصلة مسجلة</option><option value="screw">براغي</option><option value="dowel">خوابير</option><option value="cam">كامة</option><option value="custom">وصلة مخصصة</option></select></label><label>القطعة المقابلة<select id="jointPartner"></select></label><label>إكسسوار الوصلة<select id="jointAccessory"></select></label><label>الكمية<input id="jointQuantity" type="number" min="1" max="1000" value="1"></label></div><label>ملاحظة التركيب<input id="jointNote" maxlength="300"></label><p>لا نولد ثقوب وصلات من اسمها فقط؛ أدخل مواقع الثقوب من مخططك المعتمد.</p><div class="table-scroll"><table><thead><tr><th>U مم</th><th>V مم</th><th>القطر</th><th>العمق</th><th>الوجه</th><th></th></tr></thead><tbody id="manualHoleRows"></tbody></table></div><button id="manualHoleAdd">إضافة ثقب</button><button id="pieceMachiningApply">معاينة اعتماد الوصلة والتخريم</button><p id="machiningStatus" role="status"></p>';
+  const grooveView = document.createElement('div');
+  grooveView.id = 'pieceGrooveReview';
+  piece.append(grooveView);
   $('freeInspector').closest('.card').append(piece);
   let data = null,
     tab = 'review',
@@ -64,8 +68,8 @@ export function mountWorkshop({
         input = document.createElement(key === 'side' ? 'select' : 'input');
       input.dataset.hole = key;
       if (key === 'side') {
-        input.add(new Option('الوجه الأول', 'front'));
-        input.add(new Option('الوجه المقابل', 'back'));
+        input.add(new Option('الأول: جهة إحداثي السمك الأقل', 'front'));
+        input.add(new Option('المقابل: جهة إحداثي السمك الأكبر', 'back'));
       } else {
         input.type = 'number';
         input.min = '0';
@@ -372,6 +376,13 @@ export function mountWorkshop({
     safe(() => {
       if (data.issues.some((i) => i.severity === 'error'))
         throw Error('صحح أخطاء التصنيع قبل تصدير التخريم.');
+      if (
+        data.issues.some((i) => i.code === 'DRILL_GROOVE') &&
+        !confirm(
+          'توجد ثقوب تدخل في مفحار. تصدير للمراجعة فقط بعد مراجعة الوجه والمرجع؛ هل تريد المتابعة؟',
+        )
+      )
+        return;
       const rows = [
         [
           'part',
@@ -443,7 +454,31 @@ export function mountWorkshop({
         [...$('manualHoleRows').rows].some((r) => r.dataset.holeId === 'manual-' + (counter + 1))
       )
         counter++;
-      $('machiningStatus').textContent = '';
+      const resolved = reviewDesign(s),
+        idx = resolved.parts.findIndex((q) => q.id === p.id),
+        actual = resolved.parts[idx];
+      if (actual && resolved.cuts[idx]) {
+        const ops = resolved.machining.filter((o) => o.partId === p.id),
+          grooves = localGrooves(s, actual, resolved.parts),
+          conflicts = machiningGrooveIssues(s, actual, ops, resolved.parts),
+          ids = new Set(conflicts.map((i) => i.operationId));
+        $('pieceGrooveReview').innerHTML =
+          '<p>الوجهان ثابتان بالنسبة للقطعة، ولا يتغيران مع الكاميرا. ' +
+          (grooves[0] ? 'محور السمك: ' + esc(grooves[0].normal.toUpperCase()) + '. ' : '') +
+          'U باتجاه L وV باتجاه W. الأزرق مفحار، والأحمر ثقب يدخل فيه.</p>' +
+          drillDiagram(
+            actual,
+            resolved.cuts[idx].final,
+            ops.map((o) => ({ ...o, conflict: ids.has(o.id) })),
+            grooves,
+          ) +
+          conflicts.map((i) => '<p class="error">' + esc(i.message) + '</p>').join('');
+        $('machiningStatus').textContent = conflicts.length
+          ? 'تنبيه عمليات: راجع التقاطع قبل تصدير التخريم؛ بيان قطعيات الخشب متاح.'
+          : '';
+      } else
+        $('pieceGrooveReview').textContent =
+          'تعذر حساب مخطط القطعة: ' + resolved.issues.map((i) => i.message).join(' | ');
       if (dialog.open) {
         data = reviewDesign(s);
         draw();

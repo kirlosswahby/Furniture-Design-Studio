@@ -125,7 +125,7 @@ export function assemblyImage(parts, highlight) {
   }
   return out + '</svg>';
 }
-export function drillDiagram(part, dimensions, ops) {
+export function drillDiagram(part, dimensions, ops, grooves = []) {
   const [L, W] = dimensions,
     scale = Math.min(430 / L, 270 / W);
   return (
@@ -134,6 +134,22 @@ export function drillDiagram(part, dimensions, ops) {
     '" height="' +
     n(W * scale) +
     '" fill="#f5e1b8" stroke="#444"/>' +
+    grooves
+      .map(
+        (g) =>
+          '<rect x="' +
+          n(45 + g.u * scale) +
+          '" y="' +
+          n(30 + g.v * scale) +
+          '" width="' +
+          n(g.L * scale) +
+          '" height="' +
+          n(g.W * scale) +
+          '" fill="#2563eb" fill-opacity=".25" stroke="#2563eb"><title>' +
+          escapeHtml('مفحار ' + g.sourceId + '؛ الوجه ' + g.face + '؛ عمق ' + g.depth + ' مم') +
+          '</title></rect>',
+      )
+      .join('') +
     ops
       .map(
         (o) =>
@@ -144,7 +160,7 @@ export function drillDiagram(part, dimensions, ops) {
           '" r="' +
           n((o.diameter * scale) / 2) +
           '" fill="none" stroke="' +
-          (o.side === 'back' ? '#a23e3e' : '#236cac') +
+          (o.conflict ? '#ff0000' : o.side === 'back' ? '#a23e3e' : '#236cac') +
           '"><title>' +
           escapeHtml(o.id + ' · ' + o.note) +
           '</title></circle>',

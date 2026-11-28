@@ -1,3 +1,4 @@
+import { mountBackStockReview } from './back-stock-review.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { mountDesignerTools } from './designer-tools.js';
 import { hasKitchenFeatures } from '../domain/fittings.js';
@@ -424,6 +425,7 @@ export function createFreeStudio({
     tools.render();
     advanced?.render();
     workshop?.update();
+    backReview?.update();
     contextControls.render();
     sections?.render();
     experience?.render();
@@ -489,7 +491,7 @@ export function createFreeStudio({
   $('freeCellMode').add(new Option('ضلف جرار', 'sliding'));
   for (const k of Object.keys(slidingDefaults)) $(k).onchange = () => dirtyFields.add(k);
   $('slidingReference').onchange = () => dirtyFields.add('slidingRef');
-  let drawerPlanner, workshop;
+  let drawerPlanner, workshop, backReview;
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
@@ -1391,6 +1393,7 @@ export function createFreeStudio({
     ids: () => (targets.size ? [...targets] : target ? [target] : []),
     changed: (key) => dirtyFields.add(key),
   });
+  backReview = mountBackStockReview({ element: $, read: snapshot, preview: propose, catalogStore });
   workshop = mountWorkshop({
     element: $,
     read: snapshot,

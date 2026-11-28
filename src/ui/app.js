@@ -2712,6 +2712,16 @@ $('createOrder').onclick = () => {
   if (!units.length) return alert('اختر وحدة واحدة على الأقل');
   const checked = prepareManufacturing(p, units, catalogPanel.store.read());
   if (!checked.ok) return alert(preflightMessage(checked));
+  const grooveWarnings = checked.issues.filter((e) => e.code === 'DRILL_GROOVE');
+  if (
+    grooveWarnings.length &&
+    !confirm(
+      'تنبيه تخريم/مفحار: ' +
+        grooveWarnings.map((e) => e.unitCode + ': ' + e.message).join('\n') +
+        '\nيمكن إصدار قطعيات الخشب للمراجعة؛ هذا لا يعتمد عمليات التخريم. هل تريد المتابعة؟',
+    )
+  )
+    return;
   const rows = checked.rows,
     accessories = checked.accessories;
   units = checked.units;

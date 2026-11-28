@@ -1,6 +1,9 @@
-# Furniture Design Studio — v1.19.2
+<!-- Current release: bounded back-stock and drill/groove review; prior releases retained. -->
+# Furniture Design Studio — v1.19.3
 
-**v1.19.2:** إصلاح الأخطاء الثلاثة المؤكدة في حقول أدراج المكتب واسترجاع إعدادات الأدراج الداخلية وتغيير مواصفة المجرى. [التفاصيل والاختبارات](docs/AUDIT_REPAIRS_v1_19_2_AR.md) · [v1.19.1 محفوظة](furniture_design_studio_v1_19_1.html).
+**v1.19.3:** مراجعة مقاس الظهر واقتراح تقسيمه بمعاينة صريحة، واختيار لوح بديل مسجل، وفحص تقاطع التخريم مع المفحار بالموقع والعمق الفعليين. [الدليل والاختبارات والحدود](docs/BACK_GROOVE_REVIEW_v1_19_3_AR.md).
+
+**v1.19.2 محفوظة:** إصلاح حقول أدراج المكتب واسترجاع إعدادات الأدراج الداخلية وتغيير مواصفة المجرى. [التقرير](docs/AUDIT_REPAIRS_v1_19_2_AR.md) · [ملف التشغيل السابق](furniture_design_studio_v1_19_2.html).
 
 **مراجعة شاملة v1.19.1:** [التقرير الهندسي ونتائج الاختبارات](docs/FULL_SYSTEM_AUDIT_v1_19_1_AR.md). رُصدت ثلاثة أخطاء مؤكدة في ترابط الإعدادات؛ لم يُغيّر كود البرنامج في مهمة المراجعة.
 
@@ -20,11 +23,11 @@
 
 ## تنزيل البرنامج وتشغيله
 
-1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_19_2.html).
+1. افتح [ملف التشغيل الجديد](./furniture_design_studio_v1_19_3.html).
 2. اضغط **Download raw file ⬇️** أعلى محتوى الملف.
 3. افتح ملف HTML بعد تنزيله في Chrome حديث. لا يحتاج تثبيت Node.js أو خادم أو اتصال بالإنترنت.
 
-يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_19_2.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
+يمكن تنزيل المشروع كاملًا من **Code → Download ZIP**، وفك الضغط ثم فتح **furniture_design_studio_v1_19_3.html** في المجلد الرئيسي. ملف README للتعليمات فقط.
 
 المستودع خاص؛ يجب تسجيل الدخول بحسابك للوصول إليه. [النسخة السابقة v1.17.0](./furniture_design_studio_v1_17_0.html)، و[مرجع v1.0.13](./furniture_design_studio_v1_0_13.html) محفوظة دون تغيير.
 
@@ -109,3 +112,5 @@ npm run format:check
 تفاصيل تحديث تحريك المساحة: [v1.18.1](RELEASE_NOTES_v1_18_1.md).
 
 [Manufacturing Pilot Readiness — نتائج البوابات وخطة العينات](pilot/v1.18.2/READINESS_AR.md): مرجع مرحلةv1.18.2 التاريخية قبل إصلاح الغلاف. [حالةالإصلاح والعينات الحالية](pilot/v1.18.3/STATUS_AR.md)؛ عينات الورشة تظل غير مطلقة.
+
+See [back stock and drill/groove review](docs/BACK_GROOVE_REVIEW_v1_19_3_AR.md) for v1.19.3 tool locations, explicit seam limitations and actual release gates.

@@ -251,7 +251,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_19_2.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_19_3.html')).href,
     );
   } catch (e) {
     if (

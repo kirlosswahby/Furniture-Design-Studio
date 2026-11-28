@@ -263,3 +263,12 @@ assert.equal(
   '43eb0c4946a74cce34a53e42dc5c14f9ce226907',
   'v1.19.1 historical release changed',
 );
+
+const preserved1192 = await readFile(
+  new URL('../furniture_design_studio_v1_19_2.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha256').update(preserved1192).digest('hex'),
+  'a5267621be62a86eca0457c758eecf402f88e992258547e7d0464108007f11d4',
+  'v1.19.2 must remain unchanged',
+);

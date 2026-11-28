@@ -1,3 +1,5 @@
+import { machiningGrooveIssues } from '../engine/groove-review.js';
+import { machiningForPart } from '../engine/machining.js';
 import { catalogDocument } from './catalog-document.js';
 import {
   collectWorkspaceCuts,
@@ -50,6 +52,15 @@ export function prepareManufacturing(project, units, catalog) {
           message:
             'ألواح يدوية بلا علاقة خلوص معرّفة: فُحصت المقاسات والتداخلات، ولم تُفترض خلوصات غير مسجلة.',
         });
+      for (const [i, p] of result.parts.entries())
+        issues.push(
+          ...machiningGrooveIssues(
+            state,
+            p,
+            machiningForPart(state, p, result.cuts[i].final),
+            result.parts,
+          ).map((e) => ({ ...e, unitCode: unit.code })),
+        );
       const cuts = collectWorkspaceCuts(project, unit);
       const auditRows = free
         ? cuts

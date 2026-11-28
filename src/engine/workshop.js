@@ -1,3 +1,4 @@
+import { machiningGrooveIssues } from './groove-review.js';
 import { calculateFreeDesign } from './free-designer.js';
 import { machiningForPart, jointForPart } from './machining.js';
 /** Review consumes the same resolved parts and dimensions as rendering/manufacturing. */
@@ -31,6 +32,14 @@ export function reviewDesign(state) {
     try {
       for (const op of machiningForPart(state, p, r.cuts[i].final))
         machining.push({ ...op, partId: p.id });
+      issues.push(
+        ...machiningGrooveIssues(
+          state,
+          p,
+          machining.filter((o) => o.partId === p.id),
+          r.parts,
+        ),
+      );
       const j = jointForPart(state, p);
       if (j) joints.push({ ...j, partId: p.id });
     } catch (e) {
