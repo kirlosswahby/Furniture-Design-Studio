@@ -194,3 +194,15 @@ test('top-panel groove uses Y thickness and X/Z coordinates, independent of came
     0,
   );
 });
+
+test('source geometry overrides and removed back IDs are never discarded by suggestions', () => {
+  for (const patch of [
+    { overrides: { back: { w: 1700 } } },
+    { deletedParts: ['back0'] },
+    { cutExcluded: ['back0'] },
+  ]) {
+    const s = make('wardrobe4');
+    Object.assign(s.sourceDocument, patch);
+    assert.deepEqual(backSplitProposals(s), []);
+  }
+});

@@ -38,6 +38,16 @@ export function backSplitProposals(state, trim = 10) {
     )
   )
     return [];
+  const source = state.sourceDocument;
+  if (
+    [
+      ...Object.keys(source?.overrides || {}),
+      ...Object.keys(source?.partConfig || {}),
+      ...(source?.deletedParts || []),
+      ...(source?.cutExcluded || []),
+    ].some((id) => /^back\d*$/.test(id))
+  )
+    return [];
   const proposals = [];
   for (let n = 2; n <= 4; n++) {
     if (n <= Number(m.backSections || 1)) continue;

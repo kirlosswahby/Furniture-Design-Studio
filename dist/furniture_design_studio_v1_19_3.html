@@ -12267,6 +12267,14 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
       (r) => Object.keys(state.partSettings?.[r.id] || {}).length || Object.keys(state.sourceDocument?.partConfig?.[r.id.replace(/^TP_/, "")] || {}).length
     ))
       return [];
+    let source = state.sourceDocument;
+    if ([
+      ...Object.keys(source?.overrides || {}),
+      ...Object.keys(source?.partConfig || {}),
+      ...source?.deletedParts || [],
+      ...source?.cutExcluded || []
+    ].some((id2) => /^back\d*$/.test(id2)))
+      return [];
     let proposals = [];
     for (let n3 = 2; n3 <= 4; n3++)
       if (!(n3 <= Number(m.backSections || 1)))
