@@ -1,0 +1,371 @@
+{
+  "version": "1.19.3",
+  "runtimeCommit": "e93942a04498f81a0a3a6522228f90bba1dfe3e3",
+  "tree": "3982fc2acbf5f3d2a5f995869036082dc8bb04cf",
+  "htmlGitBlob": "29774c03d37d1ee741d57bd9385428723996b2ee",
+  "htmlSha256": "4a6a0a4b26c2d46a93552e6c713c98d8f2fefe59ea908a0af35f35d9d3d9e981",
+  "rootEqualsDist": true,
+  "preserved1192Sha256": "a5267621be62a86eca0457c758eecf402f88e992258547e7d0464108007f11d4",
+  "workflow": {
+    "runId": 46143699456,
+    "url": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/46143699456",
+    "strictFileLaunch": true,
+    "conclusion": "success",
+    "runtimeHeadVerified": true
+  },
+  "local": {
+    "unit": {
+      "tests": 1113,
+      "pass": 1113,
+      "fail": 0
+    },
+    "fileLaunch": "blocked by managed Chromium policy; require CI proof",
+    "formatCheck": "passed",
+    "checkBuild": "passed",
+    "npmTestExitCode": 0,
+    "browserChecks": 995,
+    "newBrowserChecks": 25,
+    "engineeringCases": 318,
+    "checkedPartAppearances": 5755,
+    "nestingCases": 90,
+    "nestingPieces": 2243,
+    "intentionalFaultsDetected": 8
+  },
+  "platforms": [
+    {
+      "runner": "windows-2022",
+      "jobId": 140975029905,
+      "unit": {
+        "tests": 1113,
+        "pass": 1113,
+        "fail": 0
+      },
+      "browserChecks": 1237,
+      "browserSuites": [
+        {
+          "count": 128,
+          "label": "browser checks"
+        },
+        {
+          "count": 39,
+          "label": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "label": "free cell browser checks"
+        },
+        {
+          "count": 28,
+          "label": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "label": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "label": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 50,
+          "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "label": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "label": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "label": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 15,
+          "label": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "label": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "label": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "label": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "label": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "label": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "label": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "label": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "label": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "label": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "label": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "label": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "label": "drawer-bottom groove browser checks"
+        },
+        {
+          "count": 170,
+          "label": "audit repair production browser checks"
+        },
+        {
+          "count": 50,
+          "label": "back stock and groove review browser checks"
+        }
+      ],
+      "fileGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed",
+        "Audit repairs file:// S01/S02/S03 correct values, cuts, profile transition and undo passed",
+        "Back and groove file:// offline split, larger sheet, drill volume and undo passed"
+      ],
+      "audits": {
+        "independent": {
+          "cases": 39,
+          "passed": 39,
+          "pieces": 1091
+        },
+        "parametric": {
+          "tested": 567,
+          "accepted": 567,
+          "failed": 0,
+          "cells": 16,
+          "cellPassed": 16
+        },
+        "engineering": {
+          "cases": 318,
+          "passed": 318,
+          "checkedParts": 5755,
+          "investigate": []
+        },
+        "nesting": {
+          "cases": 90,
+          "passed": 90,
+          "pieces": 2243,
+          "intentionalFaultsDetected": 8,
+          "failures": []
+        }
+      },
+      "conclusion": "success",
+      "formatCheck": "passed",
+      "checkBuild": "passed",
+      "fileLaunch": "passed, network offline"
+    },
+    {
+      "runner": "ubuntu-24.04",
+      "jobId": 140975030121,
+      "unit": {
+        "tests": 1113,
+        "pass": 1113,
+        "fail": 0
+      },
+      "browserChecks": 1237,
+      "browserSuites": [
+        {
+          "count": 128,
+          "label": "browser checks"
+        },
+        {
+          "count": 39,
+          "label": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "label": "free cell browser checks"
+        },
+        {
+          "count": 28,
+          "label": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "label": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "label": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 50,
+          "label": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "label": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "label": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "label": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 15,
+          "label": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "label": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "label": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "label": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "label": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "label": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "label": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "label": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "label": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "label": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "label": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "label": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "label": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "label": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "label": "drawer-bottom groove browser checks"
+        },
+        {
+          "count": 170,
+          "label": "audit repair production browser checks"
+        },
+        {
+          "count": 50,
+          "label": "back stock and groove review browser checks"
+        }
+      ],
+      "fileGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed",
+        "Audit repairs file:// S01/S02/S03 correct values, cuts, profile transition and undo passed",
+        "Back and groove file:// offline split, larger sheet, drill volume and undo passed"
+      ],
+      "audits": {
+        "independent": {
+          "cases": 39,
+          "passed": 39,
+          "pieces": 1091
+        },
+        "parametric": {
+          "tested": 567,
+          "accepted": 567,
+          "failed": 0,
+          "cells": 16,
+          "cellPassed": 16
+        },
+        "engineering": {
+          "cases": 318,
+          "passed": 318,
+          "checkedParts": 5755,
+          "investigate": []
+        },
+        "nesting": {
+          "cases": 90,
+          "passed": 90,
+          "pieces": 2243,
+          "intentionalFaultsDetected": 8,
+          "failures": []
+        }
+      },
+      "conclusion": "success",
+      "formatCheck": "passed",
+      "checkBuild": "passed",
+      "fileLaunch": "passed, network offline"
+    }
+  ],
+  "limits": [
+    "No physical workshop, structural, machine or supplier certification.",
+    "Back split suggestions retain existing equal-width butt joins without invented seam allowance; support and fixing require workshop decisions.",
+    "Drill/groove warnings cover current bounded back/bottom grooves and normal cylindrical drills only; intentional intersections remain an explicit review decision."
+  ]
+}
