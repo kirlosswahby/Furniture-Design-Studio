@@ -108,6 +108,7 @@ test('drawer groove warning is operation scoped and never blocks wood cuts', () 
   let s = make('drawer3');
   const b = s.panels.find((p) => p.meta?.drawerGroove),
     p = s.panels.find((p) => p.meta?.orient === 'drawerSide' && p.id.endsWith('SideL'));
+  assert.deepEqual(localGrooves(s, b), [], 'Drawer bottom is intact; only its hosts are routed');
   const grooves = localGrooves(s, p),
     g = grooves[0];
   assert.ok(g);

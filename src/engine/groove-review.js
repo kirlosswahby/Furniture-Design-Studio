@@ -13,7 +13,7 @@ export function grooveVolumes(state, p, parts = state.panels) {
         (backMode === 'groove' &&
           b.layoutKind === 'back' &&
           ['sideL', 'sideR', 'top', 'bottom', 'rail'].includes(p.layoutKind)) ||
-        drawerGrooveJoint(p, b),
+        (b.meta?.drawerGroove && drawerGrooveJoint(p, b)),
     )
     .map((b) => ({
       sourceId: b.id,

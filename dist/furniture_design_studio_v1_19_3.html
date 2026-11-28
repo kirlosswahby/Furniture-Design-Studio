@@ -3182,7 +3182,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   function grooveVolumes(state, p, parts2 = state.panels) {
     let backMode = state.backConfig?.mode || state.sourceDocument?.model.back || state.bodyConfig?.back;
     return parts2.filter(
-      (b) => backMode === "groove" && b.layoutKind === "back" && ["sideL", "sideR", "top", "bottom", "rail"].includes(p.layoutKind) || drawerGrooveJoint(p, b)
+      (b) => backMode === "groove" && b.layoutKind === "back" && ["sideL", "sideR", "top", "bottom", "rail"].includes(p.layoutKind) || b.meta?.drawerGroove && drawerGrooveJoint(p, b)
     ).map((b) => ({
       sourceId: b.id,
       ...Object.fromEntries(
