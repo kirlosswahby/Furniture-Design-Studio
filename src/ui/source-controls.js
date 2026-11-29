@@ -58,10 +58,9 @@ export function createSourceControls({
     $('unitDrawerDefaults').hidden = !!read().sourceDocument?.template?.startsWith('studyDesk');
     const mount = $('deskSettings').querySelector('[data-desk="mount"]');
     if (mount) mount.closest('.field').hidden = true;
-    $('splitSection').querySelector('h2').textContent = 'تقسيم الفتحات والمستويات وأرفف الوحدة';
-    $('deskSettings')
-      .querySelector('h2')
-      ?.replaceChildren(document.createTextNode('تكوين المكتب والجسم الجانبي'));
+    $('splitSection').querySelector('h2').hidden = true;
+    const deskHeading = $('deskSettings').querySelector('h2');
+    if (deskHeading) deskHeading.hidden = true;
   }
   function selector(el) {
     if (el.id) return '#' + CSS.escape(el.id);

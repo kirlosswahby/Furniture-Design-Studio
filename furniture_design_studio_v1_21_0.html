@@ -12416,7 +12416,9 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
       }
       $2("unitDrawerDefaults").hidden = !!read().sourceDocument?.template?.startsWith("studyDesk");
       let mount = $2("deskSettings").querySelector('[data-desk="mount"]');
-      mount && (mount.closest(".field").hidden = !0), $2("splitSection").querySelector("h2").textContent = "تقسيم الفتحات والمستويات وأرفف الوحدة", $2("deskSettings").querySelector("h2")?.replaceChildren(document.createTextNode("تكوين المكتب والجسم الجانبي"));
+      mount && (mount.closest(".field").hidden = !0), $2("splitSection").querySelector("h2").hidden = !0;
+      let deskHeading = $2("deskSettings").querySelector("h2");
+      deskHeading && (deskHeading.hidden = !0);
     }
     function selector(el) {
       if (el.id) return "#" + CSS.escape(el.id);
@@ -14257,7 +14259,8 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     redistributeButton.id = "redistributeShelves", redistributeButton.textContent = "إضافة وإعادة توزيع أرفف المساحة بالتساوي", redistributeButton.onclick = redistribute, $2("freeCellShelvesApply").after(redistributeButton);
     let folded = /* @__PURE__ */ new Map(), lastSelected = null, lastTarget = null;
     for (let [i, card] of [...$2("free").querySelectorAll(".grid .card")].entries()) {
-      if (card === cuts || card.contains($2("freeCanvas"))) continue;
+      if (card === cuts || card.contains($2("freeCanvas")) || card.closest("#unitDivisionSettings, #unitDeskSettings, #unitManufacturingSettings"))
+        continue;
       let heading = card.querySelector(":scope > h2");
       if (!heading) continue;
       let details = document.createElement("details");

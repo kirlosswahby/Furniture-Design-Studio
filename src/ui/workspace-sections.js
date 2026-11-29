@@ -39,7 +39,12 @@ export function mountWorkspaceSections({ element: $, selected, redistribute }) {
   let lastSelected = null,
     lastTarget = null;
   for (const [i, card] of [...$('free').querySelectorAll('.grid .card')].entries()) {
-    if (card === cuts || card.contains($('freeCanvas'))) continue;
+    if (
+      card === cuts ||
+      card.contains($('freeCanvas')) ||
+      card.closest('#unitDivisionSettings, #unitDeskSettings, #unitManufacturingSettings')
+    )
+      continue;
     const heading = card.querySelector(':scope > h2');
     if (!heading) continue;
     const details = document.createElement('details');

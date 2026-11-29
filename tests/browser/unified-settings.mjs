@@ -71,6 +71,12 @@ async function scenario(url, offline) {
       'old template interface removed',
     );
     await load('base2');
+    eq(await p.locator('#unitDivisionSettings h2:visible').count(), 0, 'one visible section title');
+    eq(
+      await p.locator('#unitDivisionSettings [data-section]').count(),
+      0,
+      'one fold level for borrowed source card',
+    );
     eq(
       await p.locator('#unitDivisionSettings').isVisible(),
       true,
