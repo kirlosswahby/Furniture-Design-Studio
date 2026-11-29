@@ -150,8 +150,15 @@ $('rearUpgradeRepeat').onclick = () => {
       )
     )
       return;
-    rearUpgradeReport = upgradeStoredRearGaps(repository, { force: true });
-    showRearReport();
+    if (!freeStudio.pauseDraftWrites()) throw Error('تعذر حفظ المسودة قبل تحديث المحفوظات.');
+    try {
+      rearUpgradeReport = upgradeStoredRearGaps(repository, { force: true });
+      showRearReport();
+      window.location.reload();
+    } catch (e) {
+      freeStudio.resumeDraftWrites();
+      throw e;
+    }
   } catch (e) {
     alert(e.message);
   }

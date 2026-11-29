@@ -60,6 +60,7 @@ async function scenario(url, offline) {
     await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
     const input = make('wardrobe4');
     await p.locator('#freeImportFile').setInputFiles(payload(input));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     eq(
       (await p.locator('#backStockReview summary').textContent()).includes('تنبيه مقاس'),
       true,
@@ -102,6 +103,7 @@ async function scenario(url, offline) {
     out = await save(p);
     eq(out.sourceDocument.model.backSections, 2, 'redo');
     await p.locator('#freeImportFile').setInputFiles(payload(input));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator('#backReviewRun').click();
     const option = await p
       .locator('#backReviewWood option')
@@ -120,6 +122,7 @@ async function scenario(url, offline) {
     eq(out.W, input.W, 'overall width unchanged');
     eq(out.H, input.H, 'overall height unchanged');
     await p.locator('#freeImportFile').setInputFiles(payload(out));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     eq(
       (await p.locator('#backStockReview summary').textContent()).includes('تنبيه مقاس'),
       false,
@@ -140,6 +143,7 @@ async function scenario(url, offline) {
     };
     s = setPartSettings(s, side.id, { machining: [hole] });
     await p.locator('#freeImportFile').setInputFiles(payload(s));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator(`[data-free-part="${side.id}"]`).click();
     await p.locator('#pieceMachining').evaluate((x) => (x.open = true));
     eq(
@@ -175,6 +179,7 @@ async function scenario(url, offline) {
     hole.side = hole.side === 'front' ? 'back' : 'front';
     s = setPartSettings(s, side.id, { machining: [hole] });
     await p.locator('#freeImportFile').setInputFiles(payload(s));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator(`[data-free-part="${side.id}"]`).click();
     eq(
       await p.locator('#pieceGrooveReview circle[stroke="#ff0000"]').count(),

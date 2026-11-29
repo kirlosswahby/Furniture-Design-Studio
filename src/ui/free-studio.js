@@ -95,6 +95,7 @@ export function createFreeStudio({
     }
     return setAssemblyClearances(s, 0);
   };
+  let draftWritesPaused = false;
   let state = fresh(),
     selected = null,
     pieceIds = new Set(),
@@ -1279,6 +1280,7 @@ export function createFreeStudio({
   let sections, experience, advanced;
   const draft = workspaceDraft(repository);
   function persistDraft() {
+    if (draftWritesPaused) return true;
     try {
       draft.write({
         state: snapshot(),
@@ -1492,6 +1494,14 @@ export function createFreeStudio({
       render(true);
     },
     flushDraft: persistDraft,
+    pauseDraftWrites() {
+      if (!persistDraft()) return false;
+      draftWritesPaused = true;
+      return true;
+    },
+    resumeDraftWrites() {
+      draftWritesPaused = false;
+    },
     startNew() {
       if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
       state = fresh();

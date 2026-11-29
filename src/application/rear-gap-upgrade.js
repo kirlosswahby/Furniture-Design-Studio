@@ -8,7 +8,8 @@ function touchNative(d) {
   for (const tiers of d.bayTiers || [])
     for (const tier of tiers)
       for (const c of tier.columns || []) if (c.shelfDepth !== undefined) c.shelfDepth = '';
-  for (const c of Object.values(d.model.deskCells || {})) c.shelfDepth = 0;
+  for (const c of Object.values(d.model.deskCells || {}))
+    if (c && typeof c === 'object') c.shelfDepth = 0;
   return d;
 }
 export function upgradeRearGap(data) {

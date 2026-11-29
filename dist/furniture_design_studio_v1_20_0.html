@@ -7357,7 +7357,8 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     for (let tiers of d.bayTiers || [])
       for (let tier of tiers)
         for (let c of tier.columns || []) c.shelfDepth !== void 0 && (c.shelfDepth = "");
-    for (let c of Object.values(d.model.deskCells || {})) c.shelfDepth = 0;
+    for (let c of Object.values(d.model.deskCells || {}))
+      c && typeof c == "object" && (c.shelfDepth = 0);
     return d;
   }
   function upgradeRearGap(data) {
@@ -14988,7 +14989,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
         alert("تعذر قراءة الكتالوج؛ استورد نسخته الاحتياطية من الخامات والإكسسوارات. " + e.message);
       }
       return setAssemblyClearances(s, 0);
-    }, state = fresh(), selected = null, pieceIds = /* @__PURE__ */ new Set(), target = null, targets = /* @__PURE__ */ new Set(), dirtyFields = /* @__PURE__ */ new Set(), editingId = null, projectLink = null, history2 = createHistory(60), camera = { yaw: -0.54, pitch: 0.26, zoom: 1 }, projected2 = [], error2 = "", pending = null, pendingSelection = null, context = createFreeContext(state), showNames = !1, view = {
+    }, draftWritesPaused = !1, state = fresh(), selected = null, pieceIds = /* @__PURE__ */ new Set(), target = null, targets = /* @__PURE__ */ new Set(), dirtyFields = /* @__PURE__ */ new Set(), editingId = null, projectLink = null, history2 = createHistory(60), camera = { yaw: -0.54, pitch: 0.26, zoom: 1 }, projected2 = [], error2 = "", pending = null, pendingSelection = null, context = createFreeContext(state), showNames = !1, view = {
       hardware: !0,
       hideFaces: !1,
       hideBack: !1,
@@ -15682,6 +15683,7 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
     }
     let sections, experience, advanced, draft = workspaceDraft(repository2);
     function persistDraft() {
+      if (draftWritesPaused) return !0;
       try {
         return draft.write({
           state: snapshot2(),
@@ -15840,6 +15842,12 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
         show2("free"), render(!0);
       },
       flushDraft: persistDraft,
+      pauseDraftWrites() {
+        return persistDraft() ? (draftWritesPaused = !0, !0) : !1;
+      },
+      resumeDraftWrites() {
+        draftWritesPaused = !1;
+      },
       startNew() {
         state.panels.length && !confirm("بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.") || (state = fresh(), editingId = null, projectLink = null, selected = null, target = null, targets.clear(), history2.clear(), pieceIds.clear(), show2("free"), render(!0));
       },
@@ -15952,7 +15960,12 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
         "سيتم تحديث جميع الوحدات الحالية إلى خلوص خلفي صفر، بما فيها القيم المخصصة؛ ستُحفظ نسخة احتياطية وتبقى الأوامر القديمة كما هي. متابعة؟"
       ))
         return;
-      rearUpgradeReport = upgradeStoredRearGaps(repository, { force: !0 }), showRearReport();
+      if (!freeStudio.pauseDraftWrites()) throw Error("تعذر حفظ المسودة قبل تحديث المحفوظات.");
+      try {
+        rearUpgradeReport = upgradeStoredRearGaps(repository, { force: !0 }), showRearReport(), window.location.reload();
+      } catch (e) {
+        throw freeStudio.resumeDraftWrites(), e;
+      }
     } catch (e) {
       alert(e.message);
     }

@@ -308,3 +308,11 @@ test('all current catalogue units pass manufacturing preparation after rear-cont
     assert.ok(r.rows.length, id);
   }
 });
+
+test('rear upgrade retains old literal desk binding records without treating them as banks', () => {
+  const s = make('studyDeskDrawBoth');
+  s.sourceDocument.model.deskCells['${prefix}slideClearance'] = 14;
+  const d = upgradeRearGap({ documentType: 'free', state: s });
+  assert.equal(d.state.sourceDocument.model.deskCells['${prefix}slideClearance'], 14);
+  assert.equal(d.state.sourceDocument.model.interiorRearGap, 0);
+});

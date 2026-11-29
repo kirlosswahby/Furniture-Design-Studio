@@ -105,6 +105,7 @@ async function scenario(url, offline) {
     await p.locator('#newBtn').click();
     await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
     await p.locator('#freeImportFile').setInputFiles(upload(state));
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator('#freeSpaceTarget').selectOption('SOURCE_1');
     await p.locator('#freeCellHinge').selectOption('left');
     await p.locator('#freeCellApply').click();
@@ -196,11 +197,54 @@ async function scenario(url, offline) {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(data)),
     });
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     eq(await p.locator('#depthInputMode').inputValue(), 'overall', 'roundtrip depth reference');
+    await p.locator('#interiorRearGap').fill('3');
+    await p.locator('#interiorRearGapApply').click();
+    await p.locator('#freePlanConfirm').click();
+    data = await save(p);
+    eq(
+      data.item.state.sourceDocument.model.interiorRearGap,
+      3,
+      'custom rear gap before explicit bulk reset',
+    );
+    await p.locator('[data-screen=home]:visible').first().click();
+    const reloaded = p.waitForNavigation({ waitUntil: 'load' });
+    await p.locator('#rearUpgradeRepeat').click();
+    await reloaded;
+    await p.locator('#newBtn').click();
+    eq(
+      await p.locator('#interiorRearGap').inputValue(),
+      '0',
+      'bulk reset reloads the active draft',
+    );
+    data = await save(p);
+    eq(
+      data.item.state.sourceDocument.model.interiorRearGap,
+      0,
+      'saving resumed draft cannot restore old gap',
+    );
+    const afterBulk = await p.evaluate(() => ({
+      free: JSON.parse(localStorage.getItem('furnitureStudioFreeDesignerV1')),
+      projects: JSON.parse(localStorage.getItem('furnitureStudioProjectsV1')),
+      report: JSON.parse(localStorage.getItem('furnitureStudioRearGapUpgrade120')),
+    }));
+    eq(
+      afterBulk.free.find((x) => x.name === 'Synthetic design sync').state.sourceDocument.model
+        .interiorRearGap,
+      0,
+      'stored current unit stays upgraded',
+    );
+    eq(afterBulk.projects[0].orders, [oldOrder], 'bulk button preserves captured orders');
+    eq(afterBulk.report.failed, [], 'bulk repeat no errors');
+
     eq(errors, [], 'no runtime errors');
     eq(
       alerts.filter(
-        (t) => !t.startsWith('تم حفظ التصميم') && !t.startsWith('استبدال التصميم المفتوح'),
+        (t) =>
+          !t.startsWith('تم حفظ التصميم') &&
+          !t.startsWith('استبدال التصميم المفتوح') &&
+          !t.startsWith('سيتم تحديث جميع الوحدات الحالية'),
       ),
       [],
       'no unexpected alerts',
