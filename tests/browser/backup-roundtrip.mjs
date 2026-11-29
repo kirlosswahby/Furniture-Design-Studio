@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -140,7 +141,7 @@ function reindexed(expected, actual) {
   return q;
 }
 try {
-  const url = server.url + '/dist/furniture_design_studio_v1_19_3.html';
+  const url = server.url + '/dist/furniture_design_studio_v1_20_0.html';
   for (const c of backupCases()) await ordinaryRoundTrip(c, url);
   // Retained native editor paths: diagnostic setup only, then actual save/export buttons.
   const legacy = await pageAt(server.url + '/work/test.html');
@@ -198,7 +199,10 @@ try {
       () => JSON.parse(localStorage.getItem('furnitureStudioCustomLibraryV1') || '[]').length === 4,
     );
     const exported = await downloaded(lib.p, () => lib.p.locator('#exportLibrary').click());
-    check(exported.libraryVersion === 7, 'library feature envelope7');
+    check(
+      exported.libraryVersion === (hasDesignOptions(exported) ? 10 : 7),
+      'library feature envelope7',
+    );
     const decoded = decodeLibraryBackup(JSON.stringify(exported));
     same(
       decoded.filter((x) => x.kind !== 'free').map((x) => x.data),
@@ -237,7 +241,10 @@ try {
     const exported = await downloaded(free.p, () =>
       free.p.locator('#freeSaveForm button[type=submit]').click(),
     );
-    check(exported.freeDesignerVersion === 14, 'free fitting envelope14');
+    check(
+      exported.freeDesignerVersion === (hasDesignOptions(exported) ? 17 : 14),
+      'free fitting envelope14',
+    );
     same(
       decodeFreeBackup(JSON.stringify(exported)),
       state,
@@ -320,9 +327,12 @@ try {
   const projects = await pageAt(url);
   try {
     await projects.p.locator('#projectsBtn').click();
-    await projects.p
-      .locator('#projectFile')
-      .setInputFiles(file('projects.json', { projectVersion: 10, projects: [project] }));
+    await projects.p.locator('#projectFile').setInputFiles(
+      file('projects.json', {
+        projectVersion: hasDesignOptions(project) ? 13 : 10,
+        projects: [project],
+      }),
+    );
     await projects.p.waitForFunction(
       () => JSON.parse(localStorage.getItem('furnitureStudioProjectsV1') || '[]').length === 1,
     );
@@ -330,7 +340,7 @@ try {
       projects.p.locator('#projectExport').click(),
     );
     check(
-      exported.projectVersion === 10,
+      exported.projectVersion === (hasDesignOptions(exported) ? 13 : 10),
       'project version10 even when features only remain in captured order',
     );
     same(
@@ -364,7 +374,10 @@ try {
     );
     await projects.p.locator('[data-roomproject]').first().click();
     const roomFile = await downloaded(projects.p, () => projects.p.locator('#roomExport').click());
-    check(roomFile.projectVersion === 10, 'room export includes captured feature metadata');
+    check(
+      roomFile.projectVersion === (hasDesignOptions(roomFile) ? 13 : 10),
+      'room export includes captured feature metadata',
+    );
     same(roomFile.projects[0], first, 'room export preserves whole project snapshot');
     check(projects.errors.length === 0, projects.errors.join(';'));
     findings.push({

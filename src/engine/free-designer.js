@@ -1,3 +1,4 @@
+import { validateDesignOptions } from '../domain/design-options.js';
 import { validateDesignerTools } from '../domain/designer-tools.js';
 import { validateFitting } from '../domain/fittings.js';
 import { machiningForPart, jointForPart } from './machining.js';
@@ -21,6 +22,8 @@ export function freeRound(v) {
   return Math.round(v * 100) / 100;
 }
 export function validateFreeData(state) {
+  validateDesignOptions(state);
+  if (state.bodyConfig) validateDesignOptions(state.bodyConfig);
   validateDesignerTools(state);
   validateFitting(state?.fitting);
   if (

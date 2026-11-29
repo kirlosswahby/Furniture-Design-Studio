@@ -1,5 +1,7 @@
-<!-- Current release: bounded back-stock and drill/groove review; prior releases retained. -->
-# Furniture Design Studio — v1.19.3
+<!-- Current release: v1.20.0 design synchronization and rear-contact upgrade; prior releases retained. -->
+# Furniture Design Studio — v1.20.0
+
+**v1.20.0:** خلوص خلفي قابل للتعديل مع ترقية المحفوظات إلى صفر ونسخة احتياطية؛ ترابط تعديل الضلفة الأصلية من الخلايا، وقياس نقطتين من الرسم، وإدخال عمق الجسم أو العمق الكلي. [الدليل ومراجعة الترابط والاختبارات](docs/DESIGN_SYNC_v1_20_0_AR.md).
 
 **v1.19.3:** مراجعة مقاس الظهر واقتراح تقسيمه بمعاينة صريحة، واختيار لوح بديل مسجل، وفحص تقاطع التخريم مع المفحار بالموقع والعمق الفعليين. [الدليل والاختبارات والحدود](docs/BACK_GROOVE_REVIEW_v1_19_3_AR.md).
 
@@ -114,3 +116,5 @@ npm run format:check
 [Manufacturing Pilot Readiness — نتائج البوابات وخطة العينات](pilot/v1.18.2/READINESS_AR.md): مرجع مرحلةv1.18.2 التاريخية قبل إصلاح الغلاف. [حالةالإصلاح والعينات الحالية](pilot/v1.18.3/STATUS_AR.md)؛ عينات الورشة تظل غير مطلقة.
 
 See [back stock and drill/groove review](docs/BACK_GROOVE_REVIEW_v1_19_3_AR.md) for v1.19.3 tool locations, explicit seam limitations and actual release gates.
+
+[ملف التشغيل الحالي v1.20.0](furniture_design_studio_v1_20_0.html) · [v1.19.3 محفوظ](furniture_design_studio_v1_19_3.html).

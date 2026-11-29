@@ -187,7 +187,7 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_19_3.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_20_0.html', false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(

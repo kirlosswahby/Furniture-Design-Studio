@@ -139,7 +139,10 @@ try {
   let unitBytes = [];
   for await (const c of st) unitBytes.push(c);
   const unitBackup = Buffer.concat(unitBytes);
-  check('saved unit produces legacy JSON', JSON.parse(unitBackup).version === 8);
+  check(
+    'current unit protects zero-rear-gap semantics in JSON14',
+    JSON.parse(unitBackup).version === 14,
+  );
   await p.reload();
   await p
     .locator('#free details[data-section]')
@@ -208,7 +211,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const projectBackup = await downloadText(p, '#projectExport');
-  check('new nesting backup is versioned', JSON.parse(projectBackup).projectVersion === 12);
+  check('new nesting backup is versioned', JSON.parse(projectBackup).projectVersion === 13);
   await importFile(p, '#projectFile', {
     name: 'project.json',
     mimeType: 'application/json',
@@ -265,7 +268,7 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_19_3.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_20_0.html');
   await release
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
@@ -288,7 +291,7 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_19_3.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_20_0.html', import.meta.url).href,
     );
     await local
       .locator('#free details[data-section]')

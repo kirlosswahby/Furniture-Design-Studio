@@ -1,3 +1,4 @@
+import { validateDesignOptions } from './design-options.js';
 import { validateFitting } from './fittings.js';
 import { validateBlind, validateKitchen } from './kitchen.js';
 import { validateMachining, validateJoint } from './machining.js';
@@ -68,6 +69,7 @@ export function validateDesignData(data) {
     throw Error('بيانات الوحدة غير مكتملة أو نوع القالب غير معروف.');
   const d = clone(data),
     m = { ...clone(defaults), ...d.model };
+  validateDesignOptions(m);
   validateBlind(m);
   if (m.kitchenProfile) {
     if (m.kitchenProfile.version !== 1) throw Error('افتراضيات مطبخ غير مدعومة.');

@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -139,7 +140,10 @@ try {
   const last = s.layout.boards.at(-1);
   check('shelf linked to selected space', last.bounds.right !== '$right');
   const backup = JSON.parse((await downloaded(p, '#freeSave')).toString());
-  check('new layout backup version', backup.freeDesignerVersion === 12);
+  check(
+    'new layout backup version',
+    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12),
+  );
   check(
     'backup retains source boards and part ID map',
     backup.item.state.layout.boards.length === s.layout.boards.length &&

@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -218,7 +219,10 @@ try {
   const dl = p.waitForEvent('download');
   await p.locator('#roomExport').click();
   const data = JSON.parse(await readFile(await (await dl).path(), 'utf8'));
-  check(data.projectVersion === 9, 'device projects export version9');
+  check(
+    data.projectVersion === (hasDesignOptions(data) ? 13 : 9),
+    'device projects export version9',
+  );
   const imported = decodeProjectBackup(JSON.stringify(data));
   assert.deepEqual(imported[0].rooms, data.projects[0].rooms);
   checks++;
@@ -272,7 +276,9 @@ try {
     order.parts.length === cuts.length && order.parts.every((r) => r.materialId),
     'manufacturing only contains original wood',
   );
-  const backup = decodeProjectBackup(JSON.stringify({ projectVersion: 9, projects: [captured] }));
+  const backup = decodeProjectBackup(
+    JSON.stringify({ projectVersion: hasDesignOptions(captured) ? 13 : 9, projects: [captured] }),
+  );
   assert.deepEqual(backup[0].orders[0].roomSnapshot.appliances, order.roomSnapshot.appliances);
   checks++;
   await p.locator('[data-screen=home]:visible').first().click();

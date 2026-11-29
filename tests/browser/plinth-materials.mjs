@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -141,7 +142,8 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const backup = JSON.parse(await readFile(await (await event).path(), 'utf8'));
   check(
-    backup.freeDesignerVersion === 12 && backup.item.state.materialSet.version === 2,
+    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12) &&
+      backup.item.state.materialSet.version === 2,
     'new envelope protects front-linked plinth semantics',
   );
   await p.locator('#freeImportFile').setInputFiles({

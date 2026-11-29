@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -140,7 +141,10 @@ async function designScenario(url, offline) {
     await confirm(p);
     let exported = await save(p, 'Designer 19 synthetic');
     s = decodeFreeBackup(JSON.stringify(exported));
-    check(exported.freeDesignerVersion === 15, 'advanced unit uses protected JSON envelope15');
+    check(
+      exported.freeDesignerVersion === (hasDesignOptions(exported) ? 17 : 15),
+      'advanced unit uses protected JSON envelope15',
+    );
     const lock = s.designerTools.locks[0],
       areas = freeSpaces(s);
     check(lock.bounds.right === '$right', 'mirror transfers opening lock to opposite side');
@@ -253,7 +257,10 @@ async function designScenario(url, offline) {
     await p.locator('[data-screen=home]:visible').first().click();
     await p.locator('#projectsBtn').click();
     const backup = await downloaded(p, () => p.locator('#projectExport').click());
-    check(backup.projectVersion === 12, 'project export protects drawer groove semantics');
+    check(
+      backup.projectVersion === (hasDesignOptions(backup) ? 13 : 12),
+      'project export protects drawer groove semantics',
+    );
     check(
       decodeProjectBackup(JSON.stringify(backup))[0].orders.length === 1,
       'project round trip retains matched captured order',
@@ -263,7 +270,10 @@ async function designScenario(url, offline) {
     await p.locator('[data-screen=home]:visible').first().click();
     await p.locator('#libraryBtn').click();
     const lib = await downloaded(p, () => p.locator('#exportLibrary').click());
-    check(lib.libraryVersion === 9, 'actual library producer chooses groove envelope9');
+    check(
+      lib.libraryVersion === (hasDesignOptions(lib) ? 10 : 9),
+      'actual library producer chooses groove envelope9',
+    );
     check(
       decodeLibraryBackup(JSON.stringify(lib)).some(
         (i) => i.state?.designerTools?.grainGroups.length,
@@ -312,9 +322,12 @@ async function roomScenario(url, offline) {
       },
     ];
     await p.locator('#projectsBtn').click();
-    await p
-      .locator('#projectFile')
-      .setInputFiles(upload('room.json', { projectVersion: 10, projects: [project] }));
+    await p.locator('#projectFile').setInputFiles(
+      upload('room.json', {
+        projectVersion: hasDesignOptions(project) ? 13 : 10,
+        projects: [project],
+      }),
+    );
     await p.waitForFunction(
       () => JSON.parse(localStorage.getItem('furnitureStudioProjectsV1') || '[]').length === 1,
     );
@@ -374,7 +387,10 @@ async function roomScenario(url, offline) {
       'plinth replacement, undo and redo preserve captured orders',
     );
     const backup = await downloaded(p, () => p.locator('#roomExport').click());
-    check(backup.projectVersion === 11, 'room export uses same feature envelope11');
+    check(
+      backup.projectVersion === (hasDesignOptions(backup) ? 13 : 11),
+      'room export uses same feature envelope11',
+    );
     check(
       decodeProjectBackup(JSON.stringify(backup))[0].units.length === 4,
       'installation material and geometry survive project round trip',
@@ -388,8 +404,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_19_3.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_19_3.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_20_0.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_20_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

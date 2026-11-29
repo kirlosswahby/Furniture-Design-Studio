@@ -1,3 +1,4 @@
+import { rearGap, interiorBackLimit } from '../domain/design-options.js';
 import {
   drawerBottomDepth,
   drawerGrooveJoint,
@@ -38,6 +39,7 @@ export function createCalculationContext(input) {
   let cutExcluded = new Set(excluded),
     deletedParts = new Set(deleted),
     parts = [],
+    openings = [],
     error = '';
   const isStudyDesk = () => template.startsWith('studyDesk');
   function legacyTiers(i) {
@@ -494,7 +496,7 @@ export function createCalculationContext(input) {
       }
       const deskInset = m.mount === 'inset',
         frontInset = deskInset && c.mode === 'door' ? panelThickness(prefix + 'Door', FT) + G : 0;
-      const shelfDepthMax = D - (c.hasBack ? B + 2 : 0) - frontInset,
+      const shelfDepthMax = D - (c.hasBack ? B + rearGap(m) : 0) - frontInset,
         shelfDepth = Number(c.shelfDepth) || shelfDepthMax;
       if (c.mode !== 'drawer') {
         const n = +c.shelves;
@@ -843,7 +845,7 @@ export function createCalculationContext(input) {
         0,
         T,
         innerH,
-        m.hasBack === 'yes' && m.back === 'groove' ? D - m.setback - B - 2 : D,
+        interiorBackLimit(m, D, B),
         'divider',
         0,
         0,
@@ -1068,6 +1070,7 @@ export function createCalculationContext(input) {
       const c = bayTiers[bayi][tieri].columns[coli],
         prefix = `b${bayi}t${tieri}c${coli}`,
         desc = `فتحة ${bayi + 1} / مستوى ${tieri + 1} / خلية ${coli + 1}`;
+      openings.push({ key: prefix, x, y, w, h });
       const shelfStart = Math.max(
         m.shelfRecess,
         c.mode === 'door' && m.mount === 'inset'
@@ -1079,7 +1082,7 @@ export function createCalculationContext(input) {
             ) + m.G
           : 0,
       );
-      const backLimit = m.hasBack === 'yes' && m.back === 'groove' ? D - m.setback - m.B - 2 : D;
+      const backLimit = interiorBackLimit(m, D, m.B);
       // Default shelf depth clears the recessed back; explicitly entered depths are validated.
       let shelfDepth = c.shelfDepth === '' ? backLimit - shelfStart : Number(c.shelfDepth);
       if (c.shelves > 0 && shelfStart + shelfDepth > backLimit + 0.05)
@@ -1317,7 +1320,7 @@ export function createCalculationContext(input) {
               0,
               T,
               h,
-              m.hasBack === 'yes' && m.back === 'groove' ? D - m.setback - B - 2 : D,
+              interiorBackLimit(m, D, B),
               'divider',
               0,
               0,
@@ -1336,7 +1339,7 @@ export function createCalculationContext(input) {
             0,
             bw[i],
             T,
-            m.hasBack === 'yes' && m.back === 'groove' ? D - m.setback - B - 2 : D,
+            interiorBackLimit(m, D, B),
             'shelf',
             0,
             0,
@@ -1383,6 +1386,7 @@ export function createCalculationContext(input) {
 
   function build() {
     parts = [];
+    openings = [];
     error = '';
     try {
       valid();
@@ -1390,7 +1394,12 @@ export function createCalculationContext(input) {
       if (model.blindCorner) {
         parts = parts.filter((p) => p.kind !== 'face' && p.kind !== 'drawerbox');
         for (const p of blindFronts(model))
-          addPanel(p.id, p.name, p.x, p.y, p.z, p.w, p.h, p.d, p.kind, 0, 0, p.meta);
+          addPanel(p.id, p.name, p.x, p.y, p.z, p.w, p.h, p.d, p.kind, 0, 0, {
+            ...p.meta,
+            ...(p.id === 'blindDoor' && partConfig[p.id]?.hinge
+              ? { hinge: partConfig[p.id].hinge }
+              : {}),
+          });
       }
       parts = parts.filter((p) => !deletedParts.has(p.id));
       checkPanels();
@@ -1501,7 +1510,7 @@ export function createCalculationContext(input) {
         )) {
           if (Math.abs(p.x - x0) > eps || Math.abs(p.x + p.w - x1) > eps)
             throw Error('رف أو ظهر لا يتصل بالجوانب: ' + p.name);
-          if (p.meta.role === 'shelf' && c.hasBack && p.z + p.d > model.D - model.B - eps)
+          if (p.meta.role === 'shelf' && c.hasBack && p.z + p.d > model.D - model.B + eps)
             throw Error('رف يتداخل مع ظهر الخلية ' + side);
         }
         for (const p of parts.filter((q) => q.id.startsWith(pre) && q.kind === 'drawerbox')) {
@@ -1651,6 +1660,7 @@ export function createCalculationContext(input) {
   function result() {
     return {
       document: document(),
+      openings: clone(openings),
       parts: parts.map((p) => {
         const q = {
           ...clone(p),

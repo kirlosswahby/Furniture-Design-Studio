@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -87,7 +88,8 @@ try {
   for await (const c of stream) chunks.push(c);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === 12 && backup.item.state.layout.version === 8,
+    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12) &&
+      backup.item.state.layout.version === 8,
     'region backup versioned',
   );
   check(backup.item.thumbnail.startsWith('data:image/png;base64,'), 'saved front thumbnail PNG');

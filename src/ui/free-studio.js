@@ -1,3 +1,8 @@
+import { applyTemplateSource } from '../engine/template-ownership.js';
+import { mountPointMeasurement } from './point-measurement.js';
+import { mountAssemblyOptions } from './assembly-options.js';
+import { hasDesignOptions } from '../domain/design-options.js';
+import { updateSourceCell } from '../engine/source-cell-edit.js';
 import { mountBackStockReview } from './back-stock-review.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { mountDesignerTools } from './designer-tools.js';
@@ -129,13 +134,14 @@ export function createFreeStudio({
         invalidIds,
         showNames,
         selectedSource: source()?.id,
-        measurement: advanced?.measurement(),
+        measurement: pointMeasure?.measurement() || advanced?.measurement(),
       }),
     });
   const snapshot = () => structuredClone(state),
     source = () => selectedBoard(state, selected),
     currentParts = () => calculateFreeDesign(state).parts;
   function apply(next, { selection = selected } = {}) {
+    pointMeasure?.clear();
     history.remember(state);
     state = next;
     selected = state.panels.some((p) => p.id === selection) ? selection : null;
@@ -253,6 +259,7 @@ export function createFreeStudio({
       });
   }
   function render(sync = false) {
+    pointMeasure?.sync(state);
     context = createFreeContext(state);
     const calc = calculateFreeDesign(state);
     error = calc.issues.join(' | ');
@@ -426,6 +433,7 @@ export function createFreeStudio({
     advanced?.render();
     workshop?.update();
     backReview?.update();
+    assemblyOptions?.update();
     contextControls.render();
     sections?.render();
     experience?.render();
@@ -491,7 +499,7 @@ export function createFreeStudio({
   $('freeCellMode').add(new Option('ضلف جرار', 'sliding'));
   for (const k of Object.keys(slidingDefaults)) $(k).onchange = () => dirtyFields.add(k);
   $('slidingReference').onchange = () => dirtyFields.add('slidingRef');
-  let drawerPlanner, workshop, backReview;
+  let drawerPlanner, workshop, backReview, assemblyOptions, pointMeasure;
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
@@ -634,6 +642,11 @@ export function createFreeStudio({
           ['mount', 'gap', 'betweenGap', 'mode'].some((k) => dirtyFields.has(k));
         const effective = cellConfigurations(next, id)[0];
         const destination = !dirtyFields.has('mode') ? effective?.ownerId || id : id;
+        const routed = updateSourceCell(next, destination, patch);
+        if (routed) {
+          next = routed;
+          continue;
+        }
         next = equipLeaf(next, destination, {
           mode: old?.mode || 'open',
           ...(sourceFace || effective?.ownerId?.startsWith('SOURCE_') ? old : {}),
@@ -1146,19 +1159,21 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: hasDrawerGroove(state)
-              ? 16
-              : state.designerTools
-                ? 15
-                : hasKitchenFeatures({ documentType: 'free', state })
-                  ? 14
-                  : state.layout?.cells?.some((c) => c.mode === 'sliding')
-                    ? 13
-                    : state.materialSet?.version === 2
-                      ? 12
-                      : state.materialSet
-                        ? 10
-                        : 9,
+            freeDesignerVersion: hasDesignOptions(state)
+              ? 17
+              : hasDrawerGroove(state)
+                ? 16
+                : state.designerTools
+                  ? 15
+                  : hasKitchenFeatures({ documentType: 'free', state })
+                    ? 14
+                    : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                      ? 13
+                      : state.materialSet?.version === 2
+                        ? 12
+                        : state.materialSet
+                          ? 10
+                          : 9,
             item,
           },
           null,
@@ -1362,7 +1377,9 @@ export function createFreeStudio({
       onTemplateOptions?.(doc, (next) =>
         action(() => {
           let s = snapshot();
-          s.sourceDocument = next;
+          s = applyTemplateSource(s, next);
+          if (next.model.interiorRearGap !== undefined)
+            s.rearClearance = next.model.interiorRearGap;
           if (next.model.materialSet) s.materialSet = structuredClone(next.model.materialSet);
           if (next.model.accessorySet) s.accessorySet = structuredClone(next.model.accessorySet);
           s.finish = next.model.finish;
@@ -1393,6 +1410,16 @@ export function createFreeStudio({
     ids: () => (targets.size ? [...targets] : target ? [target] : []),
     changed: (key) => dirtyFields.add(key),
   });
+  pointMeasure = mountPointMeasurement({
+    element: $,
+    canvas,
+    faces: () => projected,
+    view,
+    redraw: () => {
+      projected = renderer.draw();
+    },
+  });
+  assemblyOptions = mountAssemblyOptions({ element: $, read: snapshot, preview: propose });
   backReview = mountBackStockReview({ element: $, read: snapshot, preview: propose, catalogStore });
   workshop = mountWorkshop({
     element: $,

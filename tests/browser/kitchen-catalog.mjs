@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
@@ -176,7 +177,10 @@ try {
   const dl = p.waitForEvent('download');
   await p.locator('#roomExport').click();
   const data = JSON.parse(await readFile(await (await dl).path(), 'utf8'));
-  check(data.projectVersion === 10, 'project envelope protects new features');
+  check(
+    data.projectVersion === (hasDesignOptions(data) ? 13 : 10),
+    'project envelope protects new features',
+  );
   const imported = decodeProjectBackup(JSON.stringify(data));
   check(
     imported[0].units.some((u) => u.data.model?.fitting?.type === 'sinkDouble'),
@@ -203,7 +207,7 @@ try {
     'equipment does not enter wood quantities',
   );
   const roundtrip = decodeProjectBackup(
-    JSON.stringify({ projectVersion: 10, projects: [project] }),
+    JSON.stringify({ projectVersion: hasDesignOptions(project) ? 13 : 10, projects: [project] }),
   );
   check(
     roundtrip[0].orders[0].units.some((u) => u.blindCorner),
@@ -251,7 +255,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_19_3.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_20_0.html')).href,
     );
   } catch (e) {
     if (

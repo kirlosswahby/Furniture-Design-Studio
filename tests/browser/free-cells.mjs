@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -141,7 +142,7 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === 16 &&
+    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 16) &&
       backup.item.state.layout.version === 8 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',

@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -163,7 +164,8 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.libraryVersion === 5 && backup.freeDesigns.length === 1,
+    backup.libraryVersion === (hasDesignOptions(backup) ? 10 : 5) &&
+      backup.freeDesigns.length === 1,
     'library backup includes only opted-in free designs',
   );
   await p.locator('#libraryFile').setInputFiles({

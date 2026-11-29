@@ -1,3 +1,5 @@
+import { upgradeStoredRearGaps } from '../application/rear-gap-upgrade.js';
+import { hasDesignOptions } from '../domain/design-options.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { mountPartTrace } from './part-trace.js';
 import { featureProjectVersion, hasDesignerFeatures } from '../domain/designer-tools.js';
@@ -5,7 +7,7 @@ import { prepareManufacturing, preflightMessage } from '../application/manufactu
 import { preflightNesting, sameCutSettings } from '../engine/cutting-preflight.js';
 import { manufacturingPieceMarks } from '../rendering/manufacturing-marks.js';
 import { hasKitchenFeatures, fittingOf } from '../domain/fittings.js';
-import { createCatalogTemplate } from '../domain/kitchen.js';
+import { createCatalogTemplate } from '../application/current-template.js';
 import { readKitchen } from './kitchen-controls.js';
 import { roomBackupVersion } from '../domain/room-appliances.js';
 import { createKitchenExample } from '../application/room-example.js';
@@ -81,6 +83,79 @@ window.addEventListener('error', (event) => {
 });
 const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
+let rearUpgradeReport;
+try {
+  rearUpgradeReport = upgradeStoredRearGaps(repository);
+} catch (e) {
+  alert(e.message);
+}
+if (rearUpgradeReport?.failed.length)
+  setTimeout(
+    () =>
+      alert(
+        'تعذر تحديث بعض الوحدات؛ بقيت كما هي. ' +
+          rearUpgradeReport.failed.map((x) => x.label + ': ' + x.message).join('\n'),
+      ),
+    0,
+  );
+const upgradeNotice = document.createElement('div');
+upgradeNotice.className = 'notice';
+upgradeNotice.id = 'rearUpgradeNotice';
+upgradeNotice.innerHTML =
+  '<p>تحديث خلوص الظهر: تم تجهيز نسخة احتياطية قبل التحديث. الوحدات التي تعذر تحديثها تبقى كما هي.</p><button id="rearUpgradeBackup">تنزيل النسخة قبل تحديث الظهر</button><button id="rearUpgradeRepeat">تحديث جميع المحفوظات إلى خلوص صفر مع نسخة احتياطية</button><p id="rearUpgradeStatus"></p>';
+$('home').append(upgradeNotice);
+const showRearReport = () => {
+  $('rearUpgradeStatus').textContent =
+    'وحدات محدثة: ' +
+    (rearUpgradeReport?.changed || 0) +
+    '؛ تحتاج مراجعة: ' +
+    (rearUpgradeReport?.failed.length || 0) +
+    (rearUpgradeReport?.failed.length
+      ? ' — ' + rearUpgradeReport.failed.map((x) => x.label + ': ' + x.message).join(' | ')
+      : '');
+};
+showRearReport();
+$('rearUpgradeBackup').onclick = () => {
+  try {
+    download(
+      'before-rear-gap-upgrade.json',
+      JSON.stringify(
+        (() => {
+          const b = repository.readJson(rearUpgradeReport.backupKey);
+          return {
+            version: 14,
+            items: b[storageKeys.units] || [],
+            libraryVersion: 10,
+            templates: b[storageKeys.library] || [],
+            freeDesigns: b[storageKeys.free] || [],
+            projectVersion: 13,
+            projects: b[storageKeys.projects] || [],
+            originalCollections: b,
+          };
+        })(),
+        null,
+        2,
+      ),
+      'application/json',
+    );
+  } catch (e) {
+    alert(e.message);
+  }
+};
+$('rearUpgradeRepeat').onclick = () => {
+  try {
+    if (
+      !confirm(
+        'سيتم تحديث جميع الوحدات الحالية إلى خلوص خلفي صفر، بما فيها القيم المخصصة؛ ستُحفظ نسخة احتياطية وتبقى الأوامر القديمة كما هي. متابعة؟',
+      )
+    )
+      return;
+    rearUpgradeReport = upgradeStoredRearGaps(repository, { force: true });
+    showRearReport();
+  } catch (e) {
+    alert(e.message);
+  }
+};
 const catalogPanel = mountMaterialCatalog({ element: $, repository, download });
 catalogPanel.home.onclick = () => show('materials');
 catalogPanel.screen.querySelector('[data-catalog-home]').onclick = () => show('home');
@@ -2051,15 +2126,17 @@ $('addToLibrary').onclick = () => {
       'furniture-template-' + item.id + '.json',
       JSON.stringify(
         {
-          libraryVersion: hasDrawerGroove(item.data)
-            ? 9
-            : hasKitchenFeatures(item.data)
-              ? 7
-              : item.data.model.materialSet?.version === 2
-                ? 5
-                : item.data.model.materialSet
-                  ? 3
-                  : 1,
+          libraryVersion: hasDesignOptions(item.data)
+            ? 10
+            : hasDrawerGroove(item.data)
+              ? 9
+              : hasKitchenFeatures(item.data)
+                ? 7
+                : item.data.model.materialSet?.version === 2
+                  ? 5
+                  : item.data.model.materialSet
+                    ? 3
+                    : 1,
           templates: [item],
         },
         null,
@@ -2077,18 +2154,20 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: hasDrawerGroove([customLibrary(), freeSaved()])
-          ? 9
-          : freeSaved().some((f) => hasDesignerFeatures(f.state))
-            ? 8
-            : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
-                freeSaved().some((f) =>
-                  hasKitchenFeatures({ documentType: 'free', state: f.state }),
-                )
-              ? 7
-              : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
-                ? 6
-                : 5,
+        libraryVersion: hasDesignOptions([customLibrary(), freeSaved()])
+          ? 10
+          : hasDrawerGroove([customLibrary(), freeSaved()])
+            ? 9
+            : freeSaved().some((f) => hasDesignerFeatures(f.state))
+              ? 8
+              : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
+                  freeSaved().some((f) =>
+                    hasKitchenFeatures({ documentType: 'free', state: f.state }),
+                  )
+                ? 7
+                : freeSaved().some((f) => f.state?.layout?.cells?.some((c) => c.mode === 'sliding'))
+                  ? 6
+                  : 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2559,43 +2638,46 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: hasDrawerGroove(projectsStore())
-          ? 12
-          : featureProjectVersion(projectsStore())
-            ? 11
-            : roomBackupVersion(projectsStore()) === 10
-              ? 10
-              : projectsStore().some(
-                    (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
-                  )
-                ? roomBackupVersion(projectsStore())
+        projectVersion: hasDesignOptions(projectsStore())
+          ? 13
+          : hasDrawerGroove(projectsStore())
+            ? 12
+            : featureProjectVersion(projectsStore())
+              ? 11
+              : roomBackupVersion(projectsStore()) === 10
+                ? 10
                 : projectsStore().some(
-                      (p) =>
-                        p.units.some((u) =>
-                          u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-                        ) || p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
+                      (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
                     )
-                  ? 7
+                  ? roomBackupVersion(projectsStore())
                   : projectsStore().some(
                         (p) =>
                           p.units.some((u) =>
-                            isFreeDocument(u.data)
-                              ? u.data.state.materialSet
-                              : u.data.model.materialSet,
-                          ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
+                            u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                          ) ||
+                          p.orders?.some((o) => o.parts.some((x) => x.id.includes('_sliding_'))),
                       )
-                    ? 6
-                    : projectsStore().some((p) =>
-                          (p.orders || []).some(
-                            (o) =>
-                              o.settings?.engineVersion === 2 ||
-                              o.layouts?.some((sh) => sh.schemaVersion === 2),
-                          ),
+                    ? 7
+                    : projectsStore().some(
+                          (p) =>
+                            p.units.some((u) =>
+                              isFreeDocument(u.data)
+                                ? u.data.state.materialSet
+                                : u.data.model.materialSet,
+                            ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
                         )
-                      ? 3
-                      : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
-                        ? 2
-                        : 1,
+                      ? 6
+                      : projectsStore().some((p) =>
+                            (p.orders || []).some(
+                              (o) =>
+                                o.settings?.engineVersion === 2 ||
+                                o.layouts?.some((sh) => sh.schemaVersion === 2),
+                            ),
+                          )
+                        ? 3
+                        : projectsStore().some((p) => p.units.some((u) => isFreeDocument(u.data)))
+                          ? 2
+                          : 1,
         projects: projectsStore(),
       },
       null,

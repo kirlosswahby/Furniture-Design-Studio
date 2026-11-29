@@ -241,7 +241,7 @@ async function inner(url, offline) {
   }
 }
 try {
-  const http = server.url + '/dist/furniture_design_studio_v1_19_3.html';
+  const http = server.url + '/dist/furniture_design_studio_v1_20_0.html';
   await desk(http, false);
   await inner(http, false);
   let direct = true;

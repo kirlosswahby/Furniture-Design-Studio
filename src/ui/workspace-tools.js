@@ -1,6 +1,6 @@
 import { createUnitPicker } from './unit-picker.js';
 import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
-import { createCatalogTemplate } from '../domain/kitchen.js';
+import { createCatalogTemplate } from '../application/current-template.js';
 import { mountFittingControls } from './fitting-controls.js';
 import { withFitting } from '../domain/fittings.js';
 import { validateBlind } from '../domain/kitchen.js';
@@ -291,10 +291,14 @@ export function mountWorkspaceTools({
             s.bodyConfig ||
             (s.sourceDocument
               ? Object.fromEntries(
-                  [...Object.keys(fields), 'hasBack', 'back', 'groove', 'setback'].map((k) => [
-                    k,
-                    s.sourceDocument.model[k],
-                  ]),
+                  [
+                    ...Object.keys(fields),
+                    'hasBack',
+                    'back',
+                    'groove',
+                    'setback',
+                    'interiorRearGap',
+                  ].map((k) => [k, s.sourceDocument.model[k]]),
                 )
               : null),
         },
@@ -348,6 +352,9 @@ export function mountWorkspaceTools({
       $('workspaceOrigin').textContent = s.sourceDocument
         ? 'قالب مرتبط: ألواحه وتجهيزاته تتبع إعدادات القالب التفصيلية. الخلايا والتقسيمات الحرة هنا لإضافاتك الجديدة؛ راجع أي تداخل قبل التصنيع.'
         : 'ألواح حرة: اختر ارتباط اللوح بالخلية أو تثبيت مقاسه.';
+      if (s.generatedDeleted?.length && s.layout?.cells?.length)
+        $('workspaceOrigin').textContent +=
+          ' بعض الواجهات أصبحت تجهيزًا حرًا مستقلًا: عدّلها من ضبط الخلايا. إعدادات القالب التفصيلية تظل تخص المصدر؛ راجع معاينة أي تغيير مشترك.';
       appearanceControls.render();
       const board = s.layout?.boards.find((b) => b.id === (p?.sourceId || p?.id)) || p;
       $('workspaceBinding').value =

@@ -65,6 +65,7 @@ export function createFreeRenderer(bindings) {
         if ((b.x - aa.x) * (cc.y - aa.y) - (b.y - aa.y) * (cc.x - aa.x) <= 0) continue;
         polys.push({
           vs,
+          world: ids.map((i) => mesh.points[i]),
           local: ids.map((i) => mesh.localPoints[i].map((n, k) => n - [p.x, p.y, p.z][k])),
           depth: vs.reduce((s, z) => s + z.depth, 0) / 4,
           id: p.id,
@@ -195,6 +196,11 @@ export function createFreeRenderer(bindings) {
       freeCtx.moveTo(a.x, a.y);
       freeCtx.lineTo(b.x, b.y);
       freeCtx.stroke();
+      for (const q of [a, b]) {
+        freeCtx.beginPath();
+        freeCtx.arc(q.x, q.y, 4, 0, Math.PI * 2);
+        freeCtx.fill();
+      }
       freeCtx.font = 'bold 13px Arial';
       freeCtx.fillText(
         measurement.distance.toFixed(2) + ' mm',

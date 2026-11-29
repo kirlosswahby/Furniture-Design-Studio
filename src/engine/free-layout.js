@@ -1315,8 +1315,16 @@ export function configureCell(input, space, settings) {
     (p) =>
       p.templatePart &&
       p.meta?.role === 'face' &&
-      Math.min(p.x + p.w, area.x + area.w) - Math.max(p.x, area.x) > 0.1 &&
-      Math.min(p.y + p.h, area.y + area.h) - Math.max(p.y, area.y) > 0.1,
+      (area.sourceFaces
+        ? area.sourceFaces.includes(p.id)
+        : (p.x + p.w / 2 >= area.x &&
+            p.x + p.w / 2 <= area.x + area.w &&
+            p.y + p.h / 2 >= area.y &&
+            p.y + p.h / 2 <= area.y + area.h) ||
+          (area.x + area.w / 2 >= p.x &&
+            area.x + area.w / 2 <= p.x + p.w &&
+            area.y + area.h / 2 >= p.y &&
+            area.y + area.h / 2 <= p.y + p.h)),
   );
   for (const face of sourceFaces) {
     if (
@@ -1397,7 +1405,7 @@ export function isGrooveJoint(state, a, b) {
 export function setAssemblyClearances(input, frontRecess = 0) {
   const s = enableLayout(input);
   s.layout.version = Math.max(s.layout.version, 3);
-  s.rearClearance = 0;
+  s.rearClearance = input.rearClearance ?? 0;
   s.frontRecess = frontRecess;
   for (const b of s.layout.boards) delete b.depthOverride;
   return resolveFreeLayout(s);
@@ -1504,7 +1512,9 @@ export function freeRegions(input) {
   const desk = deskAreas(input);
   if (desk) return regions.concat(desk.filter((a) => !a.seating));
   const groups = new Map();
-  for (const p of input.panels.filter((p) => p.templatePart && p.meta?.role === 'face')) {
+  for (const p of input.panels.filter(
+    (p) => p.templatePart && p.meta?.role === 'face' && !p.meta.blindFixed,
+  )) {
     const key = p.meta.bay ?? p.id;
     const list = groups.get(key) || [];
     list.push(p);
@@ -1513,11 +1523,16 @@ export function freeRegions(input) {
   const leaves = freeSpaces(input);
   for (const [key, faces] of groups) {
     const members = leaves.filter((c) =>
-      faces.some(
-        (p) =>
-          Math.min(c.x + c.w, p.x + p.w) - Math.max(c.x, p.x) > 0.1 &&
-          Math.min(c.y + c.h, p.y + p.h) - Math.max(c.y, p.y) > 0.1,
-      ),
+      input.sourceDocument?.model.blindCorner
+        ? faces.some(
+            (p) =>
+              Math.min(c.x + c.w, p.x + p.w) - Math.max(c.x, p.x) > 0.1 &&
+              Math.min(c.y + c.h, p.y + p.h) - Math.max(c.y, p.y) > 0.1,
+          )
+        : c.x + c.w / 2 >= Math.min(...faces.map((p) => p.x)) &&
+          c.x + c.w / 2 <= Math.max(...faces.map((p) => p.x + p.w)) &&
+          c.y + c.h / 2 >= Math.min(...faces.map((p) => p.y)) &&
+          c.y + c.h / 2 <= Math.max(...faces.map((p) => p.y + p.h)),
     );
     if (!members.length) continue;
     const left = members.reduce((a, b) => (a.x < b.x ? a : b)),
@@ -1555,6 +1570,7 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
     B: m.B,
     E: m.E,
     sourceDocument: clone(document),
+    ...(m.interiorRearGap !== undefined ? { rearClearance: m.interiorRearGap } : {}),
     ...(m.fitting ? { fitting: clone(m.fitting) } : {}),
     ...(m.materialSet ? { materialSet: clone(m.materialSet) } : {}),
     ...(m.accessorySet ? { accessorySet: clone(m.accessorySet) } : {}),
@@ -1564,6 +1580,7 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
 }
 export function configureBody(input, settings) {
   const s = enableLayout(input);
+  if (settings.interiorRearGap !== undefined) s.rearClearance = settings.interiorRearGap;
   if (s.sourceDocument) Object.assign(s.sourceDocument.model, settings);
   else {
     if (!s.bodyConfig)
@@ -1585,6 +1602,7 @@ export function configureBody(input, settings) {
       groove: s.backConfig?.groove ?? 8,
       setback: s.backConfig?.setback ?? 10,
       backSections: 1,
+      interiorRearGap: s.rearClearance ?? 0,
       ...s.bodyConfig,
       ...settings,
     };

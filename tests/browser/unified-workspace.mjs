@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -290,7 +291,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 12, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 13, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',
@@ -311,7 +312,7 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === 16 &&
+    saved.freeDesignerVersion === (hasDesignOptions(saved) ? 17 : 16) &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',

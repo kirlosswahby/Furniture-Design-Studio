@@ -1,3 +1,4 @@
+import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
 import { pathToFileURL } from 'node:url';
 import { decodeProjectBackup } from '../../src/storage/backups.js';
@@ -187,7 +188,8 @@ try {
   await p.locator('#roomExport').click();
   const downloaded = JSON.parse(await readFile(await (await event).path(), 'utf8'));
   check(
-    downloaded.projectVersion === 8 && downloaded.projects[0].rooms.length === 1,
+    downloaded.projectVersion === (hasDesignOptions(downloaded) ? 13 : 8) &&
+      downloaded.projects[0].rooms.length === 1,
     'self-contained project room backup',
   );
   await p.locator('#roomHome').click();
@@ -253,7 +255,10 @@ try {
   const capturedProject = await p.evaluate(() => __fdsTest.readProjects()[0]),
     order = capturedProject.orders[0];
   const imported = decodeProjectBackup(
-    JSON.stringify({ projectVersion: 8, projects: [capturedProject] }),
+    JSON.stringify({
+      projectVersion: hasDesignOptions(capturedProject) ? 13 : 8,
+      projects: [capturedProject],
+    }),
     [capturedProject],
     (id) => id + 'import',
   )[0];
@@ -333,7 +338,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_19_3.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_20_0.html')).href,
     );
   } catch (e) {
     if (
