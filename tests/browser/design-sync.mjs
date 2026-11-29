@@ -120,13 +120,12 @@ async function scenario(url, offline) {
       'stable identities',
     );
     eq(s.panels.filter((p) => p.id.startsWith('FCC')).length, 0, 'no duplicate free front');
-    await p.locator('#workspaceTemplateOptions').click();
     eq(
-      await p.locator('[data-cell$=":hinge"]').nth(1).inputValue(),
+      await p.locator('#freeCellHinge').inputValue(),
       'left',
-      'native dialog reflects cell edit',
+      'single cell interface reflects source edit',
     );
-    await p.locator('#workspaceTemplateCancel').click();
+    eq(await p.locator('#workspaceTemplateOptions').count(), 0, 'old dialog entry removed');
     await p.locator('#freeUndo').click();
     s = (await save(p)).item.state;
     eq(
@@ -254,7 +253,7 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_20_0.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_21_0.html', false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(

@@ -1,3 +1,4 @@
+import { deskAreas } from '../../src/engine/desk-cells.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -59,7 +60,8 @@ async function desk(url, offline) {
     const d = createTemplateDesign('studyDeskDrawBoth');
     d.model.workshopVersion = 1;
     await p.locator('#freeImportFile').setInputFiles(upload(fromCabinetDocument(d)));
-    await p.locator('#workspaceTemplateOptions').click();
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
+    await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
     eq(
       await p
         .locator('#deskSettings [data-dcell]')
@@ -77,15 +79,29 @@ async function desk(url, offline) {
       drawerTopOffset: 35,
       drawerBottomOffset: 35,
     };
-    for (const side of ['left', 'right'])
+    const fieldIds = {
+      slideClearance: 'freeCellSlide',
+      drawerT: 'freeCellDrawerT',
+      drawerBottomT: 'freeCellBottomT',
+      faceGap: 'freeCellBetweenGap',
+      drawerDepth: 'freeCellDepth',
+      drawerRearClearance: 'freeCellRear',
+      drawerTopOffset: 'freeCellTopOffset',
+      drawerBottomOffset: 'freeCellBottomOffset',
+    };
+    const sideOption = async (side) =>
+      deskAreas(fromCabinetDocument(d)).find((a) => a.deskSide === side).id;
+    for (const side of ['left', 'right']) {
+      await p.locator('#freeSpaceTarget').selectOption(await sideOption(side));
       for (const [key, value] of Object.entries(fields)) {
-        const selector = `#deskSettings [data-dcell="${side}:${key}"]`;
+        const selector = '#' + fieldIds[key];
         await p.locator(selector).fill(String(value));
         await p.locator(selector).dispatchEvent('change');
         eq(Number(await p.locator(selector).inputValue()), value, `${side}:${key}`);
       }
-    await p.locator('#workspaceTemplateApply').click();
-    await confirm(p);
+      await p.locator('#freeCellApply').click();
+      await confirm(p);
+    }
     let s = await save(p);
     for (const side of ['left', 'right'])
       for (const [key, value] of Object.entries(fields))
@@ -100,11 +116,13 @@ async function desk(url, offline) {
       eq(s.panels.find((x) => x.id === `TP_deskPed${letter}Box0Bottom`).h, 6);
     }
     await p.locator('#freeImportFile').setInputFiles(upload(s));
-    await p.locator('#workspaceTemplateOptions').click();
-    for (const side of ['left', 'right'])
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
+    await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
+    for (const side of ['left', 'right']) {
+      await p.locator('#freeSpaceTarget').selectOption(await sideOption(side));
       for (const [key, value] of Object.entries(fields))
-        eq(Number(await p.locator(`[data-dcell="${side}:${key}"]`).inputValue()), value);
-    await p.locator('#workspaceTemplateCancel').click();
+        eq(Number(await p.locator('#' + fieldIds[key]).inputValue()), value);
+    }
     const legacy = fromCabinetDocument(d);
     legacy.sourceDocument.model.deskCells['${prefix}slideClearance'] = {
       mode: 'open',
@@ -112,9 +130,9 @@ async function desk(url, offline) {
     };
     const legacyCells = structuredClone(legacy.sourceDocument.model.deskCells);
     await p.locator('#freeImportFile').setInputFiles(upload(legacy));
-    await p.locator('#workspaceTemplateOptions').click();
+    await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
+    await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
     eq((await p.locator('#deskSettings').textContent()).includes('حقول قديمة غير مرتبطة'), true);
-    await p.locator('#workspaceTemplateCancel').click();
     eq(
       (await save(p)).sourceDocument.model.deskCells,
       legacyCells,
@@ -241,7 +259,7 @@ async function inner(url, offline) {
   }
 }
 try {
-  const http = server.url + '/dist/furniture_design_studio_v1_20_0.html';
+  const http = server.url + '/dist/furniture_design_studio_v1_21_0.html';
   await desk(http, false);
   await inner(http, false);
   let direct = true;

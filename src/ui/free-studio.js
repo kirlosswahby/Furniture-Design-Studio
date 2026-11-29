@@ -77,7 +77,7 @@ export function createFreeStudio({
   show,
   repository,
   download,
-  onTemplateOptions,
+  sourceControls,
   pickerSources,
   onProject,
   onSaveProject,
@@ -431,6 +431,7 @@ export function createFreeStudio({
         .join('');
     }
     tools.render();
+    sourceControls?.sync();
     advanced?.render();
     workshop?.update();
     backReview?.update();
@@ -1375,26 +1376,31 @@ export function createFreeStudio({
     projectIdentity: () => projectLink,
     onProject,
     onSaveProject,
-    onTemplateOptions: (doc) =>
-      onTemplateOptions?.(doc, (next) =>
-        action(() => {
-          let s = snapshot();
-          s = applyTemplateSource(s, next);
-          if (next.model.interiorRearGap !== undefined)
-            s.rearClearance = next.model.interiorRearGap;
-          if (next.model.materialSet) s.materialSet = structuredClone(next.model.materialSet);
-          if (next.model.accessorySet) s.accessorySet = structuredClone(next.model.accessorySet);
-          s.finish = next.model.finish;
-          if (next.model.appearance) s.appearance = structuredClone(next.model.appearance);
-          else delete s.appearance;
-          Object.assign(
-            s,
-            Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, next.model[k]])),
-          );
-          propose(resolveFreeLayout(s), 'تطبيق إعدادات القالب على نفس الوحدة');
-        }),
-      ),
   });
+  sourceControls?.mount({
+    read: snapshot,
+    commit: (next) =>
+      action(() => {
+        let s = snapshot();
+        s = applyTemplateSource(s, next);
+        if (next.model.interiorRearGap !== undefined) s.rearClearance = next.model.interiorRearGap;
+        if (next.model.materialSet) s.materialSet = structuredClone(next.model.materialSet);
+        if (next.model.accessorySet) s.accessorySet = structuredClone(next.model.accessorySet);
+        s.finish = next.model.finish;
+        if (next.model.appearance) s.appearance = structuredClone(next.model.appearance);
+        else delete s.appearance;
+        Object.assign(
+          s,
+          Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, next.model[k]])),
+        );
+        propose(resolveFreeLayout(s), 'مراجعة تعديل إعدادات الوحدة');
+      }),
+  });
+  const delete3d = document.createElement('button');
+  delete3d.id = 'freeViewRemove';
+  delete3d.textContent = 'حذف المحدد';
+  delete3d.onclick = () => $('freeRemove').click();
+  $('freeViewUndo').before(delete3d);
   sections = mountWorkspaceSections({
     element: $,
     selected: () => selected,

@@ -61,29 +61,25 @@ try {
   );
   const cabinetSession = await p.evaluate(() => __fdsTest.snapshot()),
     beforeDialog = await read();
-  await p.locator('#workspaceTemplateOptions').click();
-  await p.locator('#W').fill('820');
-  await p.locator('#W').dispatchEvent('change');
-  await p.locator('#workspaceTemplateCancel').click();
+  await p.locator('#freeW').fill('820');
+  await p.locator('#freeW').dispatchEvent('change');
+  await p.locator('#freePlanCancel').click();
   assert.deepEqual(await read(), beforeDialog);
   count++;
   assert.deepEqual(await p.evaluate(() => __fdsTest.snapshot()), cabinetSession);
   count++;
-  await p.locator('#workspaceTemplateOptions').click();
-  await p.locator('#W').fill('820');
-  await p.locator('#W').dispatchEvent('change');
-  await p.locator('#workspaceTemplateApply').click();
+  await p.locator('#freeW').fill('820');
+  await p.locator('#freeW').dispatchEvent('change');
   await confirm();
   check(
     (await read()).W === 820 && (await read()).sourceDocument.model.W === 820,
-    'advanced template edits applied in same workspace',
+    'main dimensions edit same source workspace',
   );
   assert.deepEqual(await p.evaluate(() => __fdsTest.snapshot()), cabinetSession);
   count++;
   check(
-    (await p.locator('#editor .leftcol').count()) === 1 &&
-      (await p.locator('#workspaceTemplateFields').locator(':scope > *').count()) === 0,
-    'original parameter controls restored after dialog',
+    (await p.locator('#workspaceTemplateDialog, #workspaceTemplateOptions').count()) === 0,
+    'old template dialog removed',
   );
   const drawerFace = (await read()).panels.find((q) => q.meta.role === 'face');
   await p.locator(`[data-free-part="${drawerFace.id}"]`).click();

@@ -22,7 +22,7 @@ import { appearanceForFinish } from '../domain/appearance.js';
 import { createNestingJob } from '../platform/nesting-job.js';
 import { mountNestingControls } from './nesting-controls.js';
 import { comparePlans, planMetrics } from '../engine/nesting.js';
-import { createTemplateDialog } from './template-dialog.js';
+import { createSourceControls } from './source-controls.js';
 import {
   isFreeDocument,
   validateWorkspaceDocument,
@@ -3718,7 +3718,7 @@ $('factorySheetPrint').onclick = () => {
 function freeSaved() {
   return repository.readCollection(storageKeys.free);
 }
-const templateDialog = createTemplateDialog({
+const sourceControls = createSourceControls({
   element: $,
   captureSession: () => ({
     data: snapshot(),
@@ -3740,9 +3740,17 @@ const templateDialog = createTemplateDialog({
     dimensions,
     ghostBody,
     active: activeWorkspace,
+    parts,
+    error,
   }),
   restoreSession: (s) => {
-    openDocument(s.data, s.identity);
+    applyDesign(s.data);
+    savedId = s.identity.id;
+    savedName = s.identity.name;
+    currentProjectId = s.identity.projectId;
+    currentProjectUnitId = s.identity.unitCode;
+    parts = s.parts;
+    error = s.error;
     history.past = s.past;
     history.future = s.future;
     selectedId = s.selectedId;
@@ -3769,7 +3777,7 @@ const freeStudio = createFreeStudio({
   download,
   catalogStore: catalogPanel.store,
   openCatalog: () => show('materials'),
-  onTemplateOptions: (doc, commit) => templateDialog.open(doc, commit),
+  sourceControls,
   onSaveProject: saveProjectUnit,
   onProject: () => {
     const a = projectsStore();

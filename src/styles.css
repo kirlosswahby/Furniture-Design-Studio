@@ -911,37 +911,17 @@ th:has(.name-filter-panel) {
   color: #7d93ab;
 }
 
-.workspace-template-dialog {
-  width: min(1050px, 96vw);
-  max-height: 94vh;
-  overflow: auto;
+/* Inline source groups share the workspace's folding and responsive columns. */
+#unitDivisionSettings > .card,
+#unitDeskSettings > .card {
+  padding: 0;
   border: 0;
-  border-radius: 14px;
-  padding: 20px;
 }
-.workspace-template-dialog::backdrop {
-  background: #142437aa;
-}
-#workspaceTemplateFields {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 12px;
-}
-#workspaceTemplateFields .leftcol {
+#unitDivisionSettings input,
+#unitDeskSettings input,
+#unitManufacturingSettings input {
   min-width: 0;
-}
-#workspaceTemplateFields .card {
-  padding: 12px;
-}
-#workspaceTemplateFields input,
-#workspaceTemplateFields select {
   max-width: 100%;
-  min-width: 0;
-}
-@media (max-width: 800px) {
-  #workspaceTemplateFields {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 [hidden] {

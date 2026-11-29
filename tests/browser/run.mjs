@@ -268,7 +268,7 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_20_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_21_0.html');
   await release
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
@@ -291,7 +291,7 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_20_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_21_0.html', import.meta.url).href,
     );
     await local
       .locator('#free details[data-section]')

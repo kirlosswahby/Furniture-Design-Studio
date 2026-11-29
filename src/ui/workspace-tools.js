@@ -1,3 +1,4 @@
+import { sourceManufacturingDefaults } from '../application/unit-settings.js';
 import { createUnitPicker } from './unit-picker.js';
 import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
 import { createCatalogTemplate } from '../application/current-template.js';
@@ -36,7 +37,6 @@ export function mountWorkspaceTools({
   selectedIds = () => [],
   view,
   redraw,
-  onTemplateOptions,
   onProject,
   onSaveProject,
   projectIdentity,
@@ -121,7 +121,6 @@ export function mountWorkspaceTools({
       },
     },
   );
-  $('workspaceTemplateOptions').onclick = () => onTemplateOptions?.(read().sourceDocument);
   const fields = {
     assembly: 'bodyAssembly',
     baseType: 'bodyBase',
@@ -287,6 +286,9 @@ export function mountWorkspaceTools({
           finish: s.finish || 'wood',
           ...(s.appearance ? { appearance: s.appearance } : {}),
           ...(s.materialSet ? { materialSet: s.materialSet, accessorySet: s.accessorySet } : {}),
+          ...(s.sourceDocument
+            ? { sourceManufacturing: sourceManufacturingDefaults(s.sourceDocument.model) }
+            : {}),
           bodyConfig:
             s.bodyConfig ||
             (s.sourceDocument
@@ -303,13 +305,35 @@ export function mountWorkspaceTools({
               : null),
         },
       });
-      alert('تم حفظ إعدادات الجسم والخامة والارتداد كافتراضي.');
+      alert(
+        'تم حفظ إعدادات الجسم والخامة والتصنيع العامة كافتراضي؛ دون المقاسات والتقسيمات أو تخصيصات الخلايا.',
+      );
     });
   $('workspaceLoadDefaults').onclick = () =>
     act(() => {
-      const d = repository.readJson('furnitureStudioPreferences', {})?.freeWorkspace;
-      if (!d) throw Error('لا توجد إعدادات افتراضية للمصمم الموحّد.');
+      const stored = repository.readJson('furnitureStudioPreferences', {});
       let s = read();
+      const d =
+        stored?.freeWorkspace ||
+        (s.sourceDocument && stored?.T !== undefined
+          ? {
+              T: stored.T,
+              B: stored.B ?? s.B,
+              E: stored.E ?? s.E,
+              frontRecess: s.frontRecess ?? 0,
+              finish: stored.finish ?? s.finish,
+              sourceManufacturing: sourceManufacturingDefaults(stored),
+              bodyConfig: Object.fromEntries(
+                [...Object.keys(fields), 'hasBack', 'back', 'groove', 'setback', 'interiorRearGap']
+                  .filter((k) => stored[k] !== undefined)
+                  .map((k) => [k, stored[k]]),
+              ),
+            }
+          : null);
+      if (!d)
+        throw Error(
+          'لا توجد إعدادات افتراضية متوافقة؛ الإعدادات القديمة الخاصة بالقالب تُطبق على وحدة بارامترية.',
+        );
       Object.assign(s, { T: d.T, B: d.B, E: d.E, frontRecess: d.frontRecess, finish: d.finish });
       if (d.appearance) s.appearance = validateAppearance(d.appearance);
       else delete s.appearance;
@@ -317,6 +341,8 @@ export function mountWorkspaceTools({
         if (s.appearance) s.sourceDocument.model.appearance = structuredClone(s.appearance);
         else delete s.sourceDocument.model.appearance;
       }
+      if (s.sourceDocument && d.sourceManufacturing)
+        Object.assign(s.sourceDocument.model, sourceManufacturingDefaults(d.sourceManufacturing));
       if (d.bodyConfig) s = configureBody(s, d.bodyConfig);
       if (d.materialSet) s = bindFreeMaterials(s, d.materialSet, d.accessorySet);
       preview(resolveFreeLayout(s), 'تطبيق إعداداتك الافتراضية');
@@ -348,13 +374,12 @@ export function mountWorkspaceTools({
         if (el.type === 'checkbox') el.checked = !!value;
         else el.value = value;
       }
-      $('workspaceTemplateOptions').hidden = !s.sourceDocument;
       $('workspaceOrigin').textContent = s.sourceDocument
-        ? 'قالب مرتبط: ألواحه وتجهيزاته تتبع إعدادات القالب التفصيلية. الخلايا والتقسيمات الحرة هنا لإضافاتك الجديدة؛ راجع أي تداخل قبل التصنيع.'
+        ? 'وحدة بارامترية: عدّل الجسم من التجميع، والتقسيمات من أدوات التقسيم، والواجهات من ضبط الخلايا. كل تعديل له معاينة على نفس الوحدة.'
         : 'ألواح حرة: اختر ارتباط اللوح بالخلية أو تثبيت مقاسه.';
       if (s.generatedDeleted?.length && s.layout?.cells?.length)
         $('workspaceOrigin').textContent +=
-          ' بعض الواجهات أصبحت تجهيزًا حرًا مستقلًا: عدّلها من ضبط الخلايا. إعدادات القالب التفصيلية تظل تخص المصدر؛ راجع معاينة أي تغيير مشترك.';
+          ' بعض الواجهات لها تخصيص مستقل: عدّلها من ضبط الخلايا. الإعدادات العامة لا تلغي تخصيصاتها؛ راجع معاينة التغييرات المشتركة.';
       appearanceControls.render();
       const board = s.layout?.boards.find((b) => b.id === (p?.sourceId || p?.id)) || p;
       $('workspaceBinding').value =
