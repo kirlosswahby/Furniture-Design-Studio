@@ -81,6 +81,28 @@ try {
     (await p.locator('#workspaceTemplateDialog, #workspaceTemplateOptions').count()) === 0,
     'old template dialog removed',
   );
+  await p
+    .locator('#unitManufacturingSettings, #unitDrawerDefaults')
+    .evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
+  await p.locator('#drawerRearClearance').fill('40');
+  await p.locator('#drawerRearClearance').dispatchEvent('change');
+  assert.deepEqual(
+    await p.evaluate(() => __fdsTest.snapshot()),
+    cabinetSession,
+    'inline source transaction restores inactive native document before preview approval',
+  );
+  count++;
+  await confirm();
+  check(
+    (await read()).sourceDocument.model.drawerRearClearance === 40,
+    'inline manufacturing changes active workspace source',
+  );
+  assert.deepEqual(
+    await p.evaluate(() => __fdsTest.snapshot()),
+    cabinetSession,
+    'inline source commit keeps inactive document isolated',
+  );
+  count++;
   const drawerFace = (await read()).panels.find((q) => q.meta.role === 'face');
   await p.locator(`[data-free-part="${drawerFace.id}"]`).click();
   const geometry = await read();
