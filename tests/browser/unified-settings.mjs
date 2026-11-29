@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -156,13 +157,14 @@ async function scenario(url, offline) {
       [],
       'valid edits produce no error alerts',
     );
+    await fs.mkdir('work', { recursive: true });
     await p.screenshot({ path: 'work/unified-settings.png', fullPage: true });
   } finally {
     await c.close();
   }
 }
 try {
-  await scenario(server.url + '/dist/' + built.split('/').at(-1), false);
+  await scenario(server.url + '/dist/' + basename(built), false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(
