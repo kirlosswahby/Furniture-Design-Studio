@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -37,14 +38,14 @@ try {
   await p.locator('#newBtn').click();
   await expand();
   await chooseTemplate(p, 'studyDeskDrawBoth');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   let s = await read();
   const rail = s.panels.find((p) => p.templateId === 'deskRearRail');
   await p.locator(`[data-free-part="${rail.id}"]`).click();
   await expand();
   await p.locator('#fpH').fill(String(rail.h + 40));
   await p.locator('#fpH').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   const changed = s.panels.find((p) => p.id === rail.id);
   check(
@@ -54,7 +55,7 @@ try {
   assert.deepEqual(changed.edges, rail.edges);
   count++;
   await chooseTemplate(p, 'baseShelves2');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   const region = freeRegions(s)[0],
     shelf = s.panels.find((p) => p.id === 'TP_shelf_b0t0c0_0'),
@@ -63,8 +64,8 @@ try {
   await p.locator('#freeCellMode').selectOption('sliding');
   check(await p.locator('#slidingSettings').isVisible(), 'sliding controls shown');
   check(await p.locator('#freeCellHinge').isHidden(), 'hinge control hidden');
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   s = await read();
   check(s.panels.filter((p) => p.meta?.sliding).length === 2, 'two sliding panels generated');
   check(!s.panels.some((p) => region.sourceFaces.includes(p.id)), 'source hinged face replaced');
@@ -88,8 +89,8 @@ try {
   count++;
   await p.locator('#trackDepth').fill('100');
   await p.locator('#trackDepth').dispatchEvent('change');
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   s = await read();
   check(
     s.panels.find((p) => p.id === shelf.id).z === 102,
@@ -97,8 +98,8 @@ try {
   );
   await p.locator('#slidingCount').fill('3');
   await p.locator('#slidingCount').dispatchEvent('change');
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   check((await read()).panels.filter((p) => p.meta?.sliding).length === 3, 'editable panel count');
   await p.locator('#openMaterialCatalog').click();
   await p.locator('#catalogAccessoryTab').click();
@@ -113,8 +114,8 @@ try {
   await expand();
   await p.locator('#contextCellChoice').selectOption(region.id);
   await p.locator('#slidingReference').selectOption('ACC-0005');
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   check(
     (await read()).layout.cells.find((c) => c.mode === 'sliding').slidingRef.code === 'ACC-0005',
     'catalog kit reference saved',

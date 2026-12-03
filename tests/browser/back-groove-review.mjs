@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -80,7 +81,7 @@ async function scenario(url, offline) {
     );
     await p.locator('[data-back-proposal="0"]').click();
     eq(await p.locator('#freePlan').isVisible(), true, 'normal preview');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     let out = await save(p);
     eq(out.sourceDocument.model.backSections, 2, 'confirmed split saved');
     const backs = out.panels.filter((x) => x.layoutKind === 'back');
@@ -111,7 +112,7 @@ async function scenario(url, offline) {
     assert.ok(option !== undefined);
     await p.locator('#backReviewWood').selectOption(option);
     await p.locator('#backReviewWoodApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     out = await save(p);
     eq(out.sourceDocument.model.backSections, 1, 'larger sheet keeps one piece');
     eq(
@@ -162,7 +163,7 @@ async function scenario(url, offline) {
       'conflicting drill red',
     );
     await p.locator('#pieceMachiningApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     out = await save(p);
     eq(out.partSettings[side.id].machining, [hole], 'operation saved without relocating');
     await p.locator('#workshopOpen').click();
@@ -192,7 +193,7 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(

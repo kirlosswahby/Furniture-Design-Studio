@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -56,7 +57,7 @@ try {
       await p.locator(kind === 'shelf' ? '#freeAddShelves' : '#freeAddDividers').click();
     }
     check('preview opens before ' + kind, await p.locator('#freePlan').evaluate((el) => el.open));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   await p.locator('[data-free-add=shelf]').click();
   check('preview leaves document unchanged', (await read()).panels.length === 5);
@@ -93,7 +94,7 @@ try {
     'assembly change waits for approval',
     (await read()).layout.policy === 'divider-continuous',
   );
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   check(
     'continuous shelf, split divider',
@@ -107,7 +108,7 @@ try {
   await p.locator('#freeUndo').click();
   await p.locator('#freeJointGap').fill('1');
   await p.locator('#freeJointGap').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   assert.deepEqual(
     part(await read(), 'shelf').map((p) => p.w),
     [422, 422],
@@ -122,7 +123,7 @@ try {
   );
   await p.locator('#freeW').fill('1100');
   await p.locator('#freeW').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   assert.deepEqual(
     part(await read(), 'shelf').map((p) => p.w),
     [522, 522],
@@ -192,7 +193,7 @@ try {
     'preset preview preserves active design',
     (await read()).panels.length === before.panels.length,
   );
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   check(
     'storage preset creates nine cells',
     (await p.locator('#freeMetricSpaces').textContent()) === '9',
@@ -259,7 +260,7 @@ try {
     (await p.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
   );
   await p.locator('#freeResolve').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   check('explicit repair splits legacy shelf', part(await read(), 'shelf').length === 2);
   check(
     'repair clears geometric collision',
@@ -272,7 +273,7 @@ try {
     (await p.locator('#freeSourceInfo').textContent()).includes('التعديلات هنا تخص اللوح كله'),
   );
   await p.locator('#freeDetach').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   check(
     'detached physical piece is an independent source',
     !(await p.locator('#freeSourceInfo').textContent()).includes('التعديلات هنا تخص اللوح كله'),

@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
@@ -125,7 +126,7 @@ try {
   await p.locator('#free details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#freeW').fill('750');
   await p.locator('#freeW').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   await p.locator('#roomReturn').click();
   check(await p.locator('#rooms').isVisible(), 'save and return to room');
   s = await read();
@@ -344,7 +345,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_22_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_23_0.html')).href,
     );
   } catch (e) {
     if (

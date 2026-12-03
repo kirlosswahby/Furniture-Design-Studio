@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { basename } from 'node:path';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -57,6 +58,9 @@ async function scenario(url, offline) {
       await el.fill(String(value));
       await el.dispatchEvent('change');
     }
+    if (selector.startsWith('#general_')) await p.locator('#generalManufacturingApply').click();
+    if (!(await p.locator('#freePlan').isVisible()))
+      throw Error('No preview ' + selector + ': ' + alerts.at(-1));
     await p.locator('#freePlan').waitFor({ state: 'visible' });
     await p.locator(confirm ? '#freePlanConfirm' : '#freePlanCancel').click();
     await expand();
@@ -82,11 +86,7 @@ async function scenario(url, offline) {
       true,
       'source divisions in addition section',
     );
-    eq(
-      await p.locator('#unitManufacturingSettings').isVisible(),
-      true,
-      'manufacturing in assembly',
-    );
+    eq(await p.locator('#organizedManufacturing').isVisible(), true, 'manufacturing in assembly');
     eq(await p.locator('#deskSettings').isVisible(), false, 'desk options contextual');
     const original = await save();
     await change('[data-baywidth="0"]', 400, false);
@@ -105,14 +105,14 @@ async function scenario(url, offline) {
       'redo restores source split',
     );
     await load('drawer3');
-    await change('#drawerRearClearance', 40);
+    await change('#general_drawerRearClearance', 40);
     s = await save();
     eq(s.sourceDocument.model.drawerRearClearance, 40, 'global drawer manufacturing saved');
-    await change('#drawerBottomMode', 'under');
+    await change('#general_drawerBottomMode', 'under');
     s = await save();
     eq(s.sourceDocument.model.drawerBottomMode, 'under', 'under bottom preserved');
-    await change('#drawerBottomMode', 'groove');
-    await change('#drawerBottomGroove', 10);
+    await change('#general_drawerBottomMode', 'groove');
+    await change('#general_drawerBottomGroove', 10);
     s = await save();
     eq(s.sourceDocument.model.drawerBottomGroove, 10, 'groove depth editable');
     await load('studyDeskDrawBoth');
@@ -128,6 +128,7 @@ async function scenario(url, offline) {
       'duplicate drawer setting hidden',
     );
     eq(await p.locator('#freeViewRemove').isVisible(), true, '3D delete toolbar');
+    await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
     await p.locator('#workspaceSaveDefaults').click();
     const prefs = await p.evaluate(
       () => JSON.parse(localStorage.getItem('furnitureStudioPreferences')).freeWorkspace,
@@ -143,7 +144,7 @@ async function scenario(url, offline) {
     const deleteId = beforeDelete.panels.find((x) => x.id === 'TP_deskRearRail').id;
     await p.locator(`[data-free-part="${deleteId}"]`).click();
     await p.locator('#freeViewRemove').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     eq(
       (await save()).panels.some((x) => x.id === deleteId),
       false,

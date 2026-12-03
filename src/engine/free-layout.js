@@ -1,3 +1,4 @@
+import { validateManufacturingDefaults } from '../domain/manufacturing-defaults.js';
 import { validateDesignOptions } from '../domain/design-options.js';
 import { drawerGrooveJoint } from '../engine/drawer-bottom.js';
 import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
@@ -85,6 +86,7 @@ export function validateLayout(state) {
   validateDesignerTools(state);
   const l = state.layout;
   if (!l) return;
+  validateManufacturingDefaults(l.manufacturingDefaults);
   if (
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(l.version) ||
     !['divider-continuous', 'shelf-continuous'].includes(l.policy) ||

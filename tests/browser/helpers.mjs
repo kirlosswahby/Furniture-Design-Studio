@@ -51,3 +51,47 @@ export async function chooseTemplate(page, id, room = false) {
   await dialog.locator('[data-search]').fill(name || id);
   await dialog.locator('[data-picker-id="template:' + id + '"]').click();
 }
+
+/** Public v1.23 controls, shared by regression workflows after removing duplicate editors. */
+export async function customizeCell(page, id) {
+  const map = {
+    freeCellMount: 'mount',
+    freeCellGap: 'G',
+    freeCellBetweenGap: 'doorGap',
+    freeCellSlide: 'slideClearance',
+    freeCellDepth: 'drawerDepth',
+    freeCellRear: 'drawerRearClearance',
+    freeCellTopOffset: 'drawerTopOffset',
+    freeCellBottomOffset: 'drawerBottomOffset',
+    freeCellBottomMode: 'drawerBottomMode',
+    freeCellBottomGroove: 'drawerBottomGroove',
+    freeCellBottomRise: 'drawerBottomRise',
+  };
+  await page.locator('#free details').evaluateAll((xs) => xs.forEach((e) => (e.open = true)));
+  const toggle = page.locator(`[data-custom-setting="${map[id]}"]`);
+  if (!(await page.locator('#' + id).isVisible()) && (await toggle.isVisible()))
+    await toggle.check();
+}
+export async function chooseWood(page, group, code) {
+  await page
+    .locator('#assemblyMaterials details')
+    .evaluateAll((xs) => xs.forEach((e) => (e.open = true)));
+  await page.locator(`[data-wood-select="materialGroup_${group}"]`).click();
+  const index = await page
+    .locator('#materialGroup_' + group + ' option')
+    .evaluateAll((xs, code) => xs.findIndex((e) => e.value === code), code);
+  await page.locator(`#woodPicker [data-wood-option="${index}"]`).click();
+  await page.locator('#applyAssemblyMaterials').click();
+  if (await page.locator('#freePlan').isVisible()) await page.locator('#freePlanConfirm').click();
+}
+
+export async function applyCell(page) {
+  if (await page.locator('#freeCellApply').isEnabled())
+    await page.locator('#freeCellApply').click();
+}
+export async function confirmPlan(page) {
+  if (await page.locator('#freePlan').evaluate((e) => e.open))
+    await page.locator('#freePlanConfirm').click();
+  else if ((await page.locator('#freeStatus').getAttribute('data-edit-mode')) !== 'live')
+    throw Error('Expected an explicit preview or a committed live edit');
+}

@@ -1,5 +1,7 @@
-<!-- Current release: v1.22.0 designer refinements; prior releases retained. -->
-# Furniture Design Studio — v1.22.0
+<!-- Current release: v1.23.0 unified settings; prior releases retained. -->
+# Furniture Design Studio — v1.23.0
+
+**v1.23.0:** تنظيم الإعدادات وإزالة المدخلات المكررة، وقواعد تصنيع عامة بتطبيق صريح وتخصيصات للخلايا، وتحديث مباشر للإعدادات العادية. [دليل الأماكن والتوافق والاختبارات](docs/SETTINGS_ORGANIZATION_v1_23_0_AR.md). [ملف التشغيل](furniture_design_studio_v1_23_0.html).
 
 **v1.22.0:** اختصار Delete، خامات مصورة في قسم مستقل، خلوص رأسي20 مم للأدراج، تحديد الضلفة المشتركة وتعديل اتجاهها، وشريط3D مضغوط. [الدليل والاختبارات](docs/DESIGNER_POLISH_v1_22_0_AR.md).
 

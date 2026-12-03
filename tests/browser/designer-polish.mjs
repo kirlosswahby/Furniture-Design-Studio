@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import {
   createFreeCabinet,
   addSpaceBoards,
@@ -82,8 +83,8 @@ async function scenario(url, offline) {
     await p.locator(`[data-free-part="${face.id}"]`).click();
     eq(await p.locator('#freeCellMode').inputValue(), 'door', 'selected door shows its cell');
     await p.locator('#freeCellHinge').selectOption('left');
-    await p.locator('#freeCellApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await applyCell(p);
+    await confirmPlan(p);
     let data = await save();
     eq(data.freeDesignerVersion, 18, 'new hinge feature protected');
     eq(
@@ -103,7 +104,7 @@ async function scenario(url, offline) {
     await p.locator(`[data-free-part="${face.id}"]`).click();
     await p.keyboard.press('Delete');
     eq(await p.locator('#freePlan').evaluate((x) => x.open), true, 'keyboard uses preview');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     eq((await save()).item.state.panels.length, before - 1);
     await p.locator('#freeUndo').click();
     eq((await save()).item.state.panels.length, before, 'undo');
@@ -124,8 +125,8 @@ async function scenario(url, offline) {
     await p.locator(`[data-free-part="${sharedFace.id}"]`).click();
     eq(await p.locator('#freeCellMode').inputValue(), 'door', 'shared owner selected');
     await p.locator('#freeCellHinge').selectOption('left');
-    await p.locator('#freeCellApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await applyCell(p);
+    await confirmPlan(p);
     const edited = (await save()).item.state;
     eq(edited.layout.cells, shared.layout.cells, 'shared coverage and cell settings preserved');
     eq(
@@ -140,7 +141,7 @@ async function scenario(url, offline) {
     );
     const drawers = await load('drawer3');
     await p.locator('#enableDrawerVertical').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     data = await save();
     eq(data.item.state.drawerVerticalMin, 20, 'explicit old-unit upgrade');
     eq(

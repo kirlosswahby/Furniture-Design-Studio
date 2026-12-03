@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import {
@@ -40,15 +42,20 @@ try {
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   check(await p.locator('#freeViewUndo').isDisabled(), 'nearby undo starts disabled');
   await p.locator('#freeFrontPlan [data-free-space]').first().click();
   await p.locator('#freeCellMode').selectOption('door');
+  await customizeCell(p, 'freeCellMount');
   await p.locator('#freeCellMount').selectOption('full-overlay');
   await p.locator('#freeCellHandle').selectOption('knob');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   let s = await read(),
     f = s.panels.find((p) => p.cellId);
@@ -80,10 +87,11 @@ try {
     JSON.stringify(await read()) === data,
     'opening door with attached accessories preserves parts',
   );
+  await customizeCell(p, 'freeCellGap');
   await p.locator('#freeCellGap').fill('3');
   await p.locator('#freeCellGap').press('Tab');
   await p.locator('#freeCellDoors').selectOption('2');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   const pair = (await read()).panels
     .filter((p) => p.meta?.role === 'face')

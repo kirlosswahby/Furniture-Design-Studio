@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +35,7 @@ async function flow(p, diagnostic = false) {
       .locator('#free details[data-section]')
       .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
     await chooseTemplate(p, 'drawer3');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   }
   await p.locator(diagnostic ? '#addProjectUnitBtn' : '#workspaceProject').click();
   await p.locator('[data-screen=factory]:visible').first().click();
@@ -154,7 +155,7 @@ try {
     release = await prod.newPage(),
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_22_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_23_0.html');
   await prod.setOffline(true);
   await flow(release);
   await release.locator('#optimizeSheets').click();
@@ -173,7 +174,7 @@ try {
   const file = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_22_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_23_0.html', import.meta.url).href,
     );
     await flow(file);
     await file.locator('#optimizeSheets').click();

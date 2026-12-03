@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -45,11 +47,15 @@ try {
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const confirm = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     assert.ok(
       await p.locator('#freePlan').evaluate((e) => e.open),
       'preview expected: ' + messages.at(-1),
     );
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   check(
     'automatic independent shelves default enabled',
@@ -80,7 +86,7 @@ try {
   await p.locator('#freeFrontPlan [data-free-space]').first().click();
   await p.locator('#freeCellMode').selectOption('door');
   await p.locator('#freeCellDoors').selectOption('2');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await confirm();
   s = await read();
   check('cell generates two doors', s.panels.filter((p) => p.cellId).length === 2);
@@ -93,9 +99,10 @@ try {
   );
   await p.locator('#freeFrontPlan [data-free-space]').last().click();
   await p.locator('#freeCellMode').selectOption('drawer');
+  await customizeCell(p, 'freeCellMount');
   await p.locator('#freeCellMount').selectOption('overlay');
   await p.locator('#freeCellDrawers').fill('2');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await confirm();
   s = await read();
   check(
@@ -169,7 +176,7 @@ try {
   await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
   await p.locator('#freeFrontPlan [data-free-space]').first().click();
   await p.locator('#freeCellMode').selectOption('open');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await confirm();
   check('open cell removes equipment only', (await read()).layout.cells.length === 1);
   await p.locator('#freeUndo').click();

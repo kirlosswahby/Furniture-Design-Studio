@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { deskAreas } from '../../src/engine/desk-cells.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -52,13 +54,16 @@ async function save(p) {
   return JSON.parse(await fs.readFile(await (await e).path(), 'utf8')).item.state;
 }
 async function confirm(p) {
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
 }
 async function desk(url, offline) {
   const { c, p, errors } = await session(url, offline);
   try {
     const d = createTemplateDesign('studyDeskDrawBoth');
     d.model.workshopVersion = 1;
+    // Historical independent thickness customizations remain intact after removing duplicate inputs.
+    for (const side of ['left', 'right'])
+      Object.assign(d.model.deskCells[side], { drawerT: 16, drawerBottomT: 6 });
     await p.locator('#freeImportFile').setInputFiles(upload(fromCabinetDocument(d)));
     await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator('#free details').evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
@@ -95,11 +100,16 @@ async function desk(url, offline) {
       await p.locator('#freeSpaceTarget').selectOption(await sideOption(side));
       for (const [key, value] of Object.entries(fields)) {
         const selector = '#' + fieldIds[key];
+        if (['drawerT', 'drawerBottomT'].includes(key)) {
+          eq(Number(await p.locator(selector).inputValue()), value, 'legacy thickness retained');
+          continue;
+        }
+        await customizeCell(p, fieldIds[key]);
         await p.locator(selector).fill(String(value));
         await p.locator(selector).dispatchEvent('change');
         eq(Number(await p.locator(selector).inputValue()), value, `${side}:${key}`);
       }
-      await p.locator('#freeCellApply').click();
+      await applyCell(p);
       await confirm(p);
     }
     let s = await save(p);
@@ -260,7 +270,7 @@ async function inner(url, offline) {
   }
 }
 try {
-  const http = server.url + '/dist/furniture_design_studio_v1_22_0.html';
+  const http = server.url + '/dist/furniture_design_studio_v1_23_0.html';
   await desk(http, false);
   await inner(http, false);
   let direct = true;

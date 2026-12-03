@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -123,7 +124,7 @@ try {
   await expand();
   await p.locator('#materialGroup_front').selectOption('MAT-0006');
   await p.locator('#applyAssemblyMaterials').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   check(
     s.T === 18 &&

@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -191,7 +192,7 @@ async function run(url, offline = false) {
     const initial = await p.locator('#freeW').inputValue();
     await p.locator('#freeW').fill(String(+initial + 100));
     await p.locator('#freeW').dispatchEvent('change');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     await p.locator('#freeViewUndo').click();
     check(
       (await p.locator('#freeW').inputValue()) === initial,
@@ -215,7 +216,7 @@ async function run(url, offline = false) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_22_0.html');
+  await run(server.url + '/dist/furniture_design_studio_v1_23_0.html');
   const probe = await browser.newPage();
   let blocked = false;
   try {

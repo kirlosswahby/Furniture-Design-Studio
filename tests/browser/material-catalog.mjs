@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -114,7 +115,7 @@ try {
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await chooseTemplate(p, 'drawer3');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   const read = () => p.evaluate(() => __fdsTest.read().freeState),
     before = await read(),
     numeric = calculateFreeDesign(before).cuts;
@@ -135,7 +136,7 @@ try {
   await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_slide').selectOption('ACC-0005');
   await p.locator('#applyAssemblyMaterials').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   let s = await read();
   assert.deepEqual(calculateFreeDesign(s).cuts, numeric);
   count++;

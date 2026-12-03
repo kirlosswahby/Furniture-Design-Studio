@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -164,7 +165,7 @@ try {
   assert.deepEqual(await p.evaluate(() => __fdsTest.read().freeState), before);
   checks++;
   await chooseTemplate(p, 'blindWallRight');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   const free = await p.evaluate(() => __fdsTest.read().freeState);
   check(
     free.sourceDocument.model.blindCorner.side === 'right' && free.H === 900,
@@ -259,7 +260,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_22_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_23_0.html')).href,
     );
   } catch (e) {
     if (

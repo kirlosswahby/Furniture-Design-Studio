@@ -1,3 +1,6 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { chooseWood } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -32,18 +35,28 @@ try {
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview: ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   await p.locator('#freeFrontPlan [data-free-space]').first().click();
   await p.locator('#freeCellMode').selectOption('door');
+  await customizeCell(p, 'freeCellMount');
   await p.locator('#freeCellMount').selectOption('full-overlay');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   const original = (await read()).panels.find((p) => p.cellId);
-  await p.locator('#freeCellShelfCount').fill('2');
+  await p.locator('#freeShelfCount').fill('2');
+  await p.locator('#customShelfAddition').check();
   await p.locator('#freeCellShelfRecess').fill('30');
-  await p.locator('#freeCellShelvesApply').click();
+  await p.locator('#freeAddShelves').evaluate((e) => {
+    const d = e.closest('.card').querySelector(':scope > details');
+    if (d) d.open = true;
+  });
+  await p.locator('#freeAddShelves').click();
   await apply();
   check(
     (await p.locator('#freeFrontPlan [data-free-space]').count()) === 3,
@@ -62,9 +75,14 @@ try {
     'one child subdivided independently',
   );
   await p.locator('#freeFrontPlan [data-free-space]').last().click();
-  await p.locator('#freeCellShelfCount').fill('1');
+  await p.locator('#freeShelfCount').fill('1');
+  await p.locator('#customShelfAddition').check();
   await p.locator('#freeCellShelfRecess').fill('45');
-  await p.locator('#freeCellShelvesApply').click();
+  await p.locator('#freeAddShelves').evaluate((e) => {
+    const d = e.closest('.card').querySelector(':scope > details');
+    if (d) d.open = true;
+  });
+  await p.locator('#freeAddShelves').click();
   await apply();
   assert.deepEqual(
     (await read()).panels.find((p) => p.cellId),
@@ -148,8 +166,8 @@ try {
   // Grain intentionally varies across neighbouring pixels; use a solid finish to test coplanar shading.
   await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#appearanceOpen').click();
-  await p.locator('#appearanceBody').click();
-  await p.locator('[data-wood=MAT-0004]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'body', 'MAT-0004');
   const samples = await p.locator('#freeCanvas').evaluate((c) => {
     const r = c.getBoundingClientRect(),
       dpr = c.width / r.width,

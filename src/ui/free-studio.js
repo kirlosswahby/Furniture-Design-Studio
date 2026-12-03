@@ -1,3 +1,9 @@
+import { mountSettingsOrganization } from './settings-organization.js';
+import {
+  localDefaults,
+  editableCellConfiguration,
+  transitionCellManufacturing,
+} from '../application/manufacturing-settings.js';
 import { mountDesignerPolish } from './designer-polish.js';
 import { setSelectedDoorHinge, selectedDoorOwnsCell } from '../engine/door-selection.js';
 import { hasRefinements } from '../domain/design-options.js';
@@ -153,7 +159,10 @@ export function createFreeStudio({
     pending = null;
     render(true);
   }
+  let liveCellEdit = false;
   function propose(next, title, preview = true, allowIndependent = true) {
+    if (liveCellEdit) preview = false;
+    $('freeStatus').dataset.editMode = liveCellEdit ? 'live' : 'preview';
     if (allowIndependent && next.layout && $('freeIndependent').checked)
       next = independentShelves(next);
     const calc = calculateFreeDesign(next);
@@ -161,6 +170,12 @@ export function createFreeStudio({
     const info = layoutPreview(state, next);
     if (!preview) {
       apply(next);
+      if (liveCellEdit) {
+        $('freeStatus').textContent = calc.collisions.length
+          ? calc.collisions.join(' | ')
+          : 'تم التحديث المباشر للرسم والمساقط والقطعيات.';
+        if (calc.collisions.length) alert(calc.collisions.join(' | '));
+      }
       return;
     }
     pending = next;
@@ -469,6 +484,7 @@ export function createFreeStudio({
     contextControls.render();
     sections?.render();
     experience?.render();
+    organization?.sync();
     persistDraft();
     drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
       ownerPicked = null;
@@ -530,9 +546,16 @@ export function createFreeStudio({
     '</div><label>نظام الجرار من الكتالوج<select id="slidingReference"><option value="">غير محدد — مراجعة مطلوبة</option></select></label>';
   $('freeCellMode').closest('.card').append(slidingPanel);
   $('freeCellMode').add(new Option('ضلف جرار', 'sliding'));
-  for (const k of Object.keys(slidingDefaults)) $(k).onchange = () => dirtyFields.add(k);
-  $('slidingReference').onchange = () => dirtyFields.add('slidingRef');
-  let drawerPlanner, workshop, backReview, assemblyOptions, pointMeasure, polish;
+  for (const k of Object.keys(slidingDefaults))
+    $(k).onchange = () => {
+      dirtyFields.add(k);
+      $('freeCellApply').disabled = false;
+    };
+  $('slidingReference').onchange = () => {
+    dirtyFields.add('slidingRef');
+    $('freeCellApply').disabled = false;
+  };
+  let drawerPlanner, workshop, backReview, assemblyOptions, pointMeasure, polish, organization;
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
@@ -586,6 +609,7 @@ export function createFreeStudio({
       el.placeholder = mixed ? 'متعددة' : el.placeholder;
       el.onchange = () => {
         dirtyFields.add(key);
+        $('freeCellApply').disabled = false;
         contextControls.visibility();
         drawerPlanner?.sync();
       };
@@ -600,7 +624,7 @@ export function createFreeStudio({
     );
     $('slidingReference').value = saved?.code ?? '';
     $('deskCellWidth').closest('label').hidden = !configs[0]?.deskSide;
-    $('freeCellApply').disabled = !!configs[0]?.seating;
+    $('freeCellApply').disabled = !!configs[0]?.seating || !dirtyFields.size;
     drawerPlanner?.sync();
   }
   $('freeCellShelvesApply').onclick = () =>
@@ -650,7 +674,7 @@ export function createFreeStudio({
       };
       let next = { ...state, interiorVersion: 1 };
       const ids = targets.size ? [...targets] : [target];
-      if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
+      if (!dirtyFields.size) return;
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
       if (
         Object.keys(patch).length === 1 &&
@@ -676,7 +700,7 @@ export function createFreeStudio({
         !patch.bottomMode &&
         ids.every((id) => cellConfigurations(state, id).every((c) => c.mode !== 'drawer'))
       ) {
-        patch.bottomMode = 'groove';
+        patch.bottomMode = localDefaults(state, 'drawer').bottomMode || 'groove';
         patch.bottomGroove = Number($('freeCellBottomGroove').value);
       }
       if (patch.bottomMode === 'groove' && patch.bottomGroove === undefined)
@@ -706,13 +730,22 @@ export function createFreeStudio({
           continue;
         }
         next = equipLeaf(next, destination, {
+          ...localDefaults(next, patch.mode || old?.mode || 'door'),
           mode: old?.mode || 'open',
-          ...(sourceFace || effective?.ownerId?.startsWith('SOURCE_') ? old : {}),
+          ...(old?.mode !== 'open' || sourceFace
+            ? patch.mode && patch.mode !== old.mode
+              ? editableCellConfiguration(transitionCellManufacturing(next, old, patch.mode))
+              : editableCellConfiguration(old)
+            : {}),
           ...patch,
           ...(useNew
             ? {
                 clearanceVersion: 2,
-                betweenGap: patch.betweenGap ?? old?.betweenGap ?? old?.gap ?? 2,
+                betweenGap:
+                  patch.betweenGap ??
+                  (old?.mode === 'open'
+                    ? localDefaults(next, patch.mode).betweenGap
+                    : (old?.betweenGap ?? old?.gap ?? 2)),
               }
             : {}),
         });
@@ -1479,11 +1512,22 @@ export function createFreeStudio({
         ),
       ),
   });
+  window.addEventListener('fds-redistribute-request', () =>
+    action(() =>
+      propose(
+        redistributeShelves(state, target, Number($('freeShelfCount').value)),
+        'إعادة توزيع أرفف النطاق',
+      ),
+    ),
+  );
   drawerPlanner = mountDrawerPlanner({
     element: $,
     read: snapshot,
     ids: () => (targets.size ? [...targets] : target ? [target] : []),
-    changed: (key) => dirtyFields.add(key),
+    changed: (key) => {
+      dirtyFields.add(key);
+      $('freeCellApply').disabled = false;
+    },
   });
   pointMeasure = mountPointMeasurement({
     element: $,
@@ -1546,6 +1590,27 @@ export function createFreeStudio({
     read: snapshot,
     selected: () => selected,
     preview: (s, t) => propose(s, t, true, false),
+  });
+  organization = mountSettingsOrganization({
+    element: $,
+    read: snapshot,
+    ids: () => (targets.size ? [...targets] : target ? [target] : []),
+    preview: (s, t) => propose(s, t, true, false),
+    catalogStore,
+    liveCell: () => {
+      if (
+        [...dirtyFields].some((k) =>
+          ['mode', 'drawers', 'doors', 'width', 'slidingCount', 'trackCount'].includes(k),
+        )
+      )
+        return;
+      liveCellEdit = true;
+      try {
+        $('freeCellApply').click();
+      } finally {
+        liveCellEdit = false;
+      }
+    },
   });
   window.addEventListener('fds-confirm-new', () => {
     state = fresh();

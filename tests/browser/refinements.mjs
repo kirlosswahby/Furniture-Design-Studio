@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -26,8 +28,12 @@ try {
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await p.locator('#newBtn').click();
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   await chooseTemplate(p, 'base1');
@@ -40,13 +46,14 @@ try {
     'source door selected; drawer controls hidden',
   );
   await p.locator('#freeCellMode').selectOption('drawer');
+  await customizeCell(p, 'freeCellSlide');
   check(
     !(await p.locator('#freeCellHinge').isVisible()) &&
       (await p.locator('#freeCellSlide').isVisible()),
     'drawer choice switches context',
   );
   await p.locator('#freeCellDrawers').fill('2');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   let s = await read();
   check(

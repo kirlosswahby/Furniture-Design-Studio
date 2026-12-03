@@ -1,3 +1,7 @@
+import {
+  generalManufacturing,
+  applyGeneralManufacturing,
+} from '../application/manufacturing-settings.js';
 import { sourceManufacturingDefaults } from '../application/unit-settings.js';
 import { createUnitPicker } from './unit-picker.js';
 import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
@@ -286,9 +290,7 @@ export function mountWorkspaceTools({
           finish: s.finish || 'wood',
           ...(s.appearance ? { appearance: s.appearance } : {}),
           ...(s.materialSet ? { materialSet: s.materialSet, accessorySet: s.accessorySet } : {}),
-          ...(s.sourceDocument
-            ? { sourceManufacturing: sourceManufacturingDefaults(s.sourceDocument.model) }
-            : {}),
+          sourceManufacturing: sourceManufacturingDefaults(generalManufacturing(s)),
           bodyConfig:
             s.bodyConfig ||
             (s.sourceDocument
@@ -341,8 +343,11 @@ export function mountWorkspaceTools({
         if (s.appearance) s.sourceDocument.model.appearance = structuredClone(s.appearance);
         else delete s.sourceDocument.model.appearance;
       }
-      if (s.sourceDocument && d.sourceManufacturing)
-        Object.assign(s.sourceDocument.model, sourceManufacturingDefaults(d.sourceManufacturing));
+      if (d.sourceManufacturing) {
+        const patch = sourceManufacturingDefaults(d.sourceManufacturing);
+        if (s.materialSet) for (const k of ['FT', 'drawerT', 'drawerBottomT']) delete patch[k];
+        s = applyGeneralManufacturing(s, patch);
+      }
       if (d.bodyConfig) s = configureBody(s, d.bodyConfig);
       if (d.materialSet) s = bindFreeMaterials(s, d.materialSet, d.accessorySet);
       preview(resolveFreeLayout(s), 'تطبيق إعداداتك الافتراضية');

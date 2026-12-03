@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { chooseWood } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
@@ -34,8 +36,12 @@ try {
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const projects = () => p.evaluate(() => __fdsTest.readProjects());
   const confirm = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview opened: ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   const template = async (id) => {
     await chooseTemplate(p, id);
@@ -83,10 +89,11 @@ try {
     'old template dialog removed',
   );
   await p
-    .locator('#unitManufacturingSettings, #unitDrawerDefaults')
+    .locator('#organizedManufacturing details, #organizedManufacturing > details')
     .evaluateAll((xs) => xs.forEach((x) => (x.open = true)));
-  await p.locator('#drawerRearClearance').fill('40');
-  await p.locator('#drawerRearClearance').dispatchEvent('change');
+  await p.locator('#general_drawerRearClearance').fill('40');
+  await p.locator('#general_drawerRearClearance').dispatchEvent('change');
+  await p.locator('#generalManufacturingApply').click();
   assert.deepEqual(
     await p.evaluate(() => __fdsTest.snapshot()),
     cabinetSession,
@@ -156,7 +163,7 @@ try {
   );
   check(await p.evaluate(() => __fdsTest.read().freeError === ''), 'body assembly validates');
   // Square legs are a separate real 50 mm stock item, never mislabelled as 18 mm HPL.
-  await p.locator('#assemblyMaterials details').evaluate((e) => (e.open = true));
+  await p.locator('#assemblyMaterials > details').evaluate((e) => (e.open = true));
   await p.locator('#openMaterialCatalog').click();
   await p.locator('#catalogAdd').click();
   await p.locator('#catalogName').fill('خشب مصمت أرجل 50 مم — اختبار');
@@ -225,10 +232,12 @@ try {
       allCsv.includes('"لا"'),
     'CSV distinguishes requested cuts from all drawing parts',
   );
-  await p.locator('#appearanceBody').click();
-  await p.locator('[data-wood=MAT-0003]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'body', 'MAT-0003');
+  await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
   await p.locator('#workspaceSaveDefaults').click();
-  await p.locator('[data-wood=MAT-0004]').click();
+  await chooseWood(p, 'body', 'MAT-0004');
+  await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
   await p.locator('#workspaceLoadDefaults').click();
   await confirm();
   check(

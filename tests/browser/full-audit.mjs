@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -34,13 +35,13 @@ try {
   await p.locator('#newBtn').click();
   await p.locator('#free details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await chooseTemplate(p, 'baseShelves2');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   let s = await read();
   const originalW = s.W;
   await p.locator('#freeW').fill('1000');
   await p.locator('#freeW').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   check(s.W === 1000 && s.W !== originalW, 'public resize changes source and physical panels');
   const calculated = calculateFreeDesign(s);
@@ -164,7 +165,7 @@ try {
   await p.locator('[data-editunit]').first().click();
   await p.locator('#freeW').fill('1100');
   await p.locator('#freeW').dispatchEvent('change');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   await p.locator('#workspaceSaveProject').click();
   project = (await p.evaluate(() => __fdsTest.readProjects()))[0];
   check(project.units[0].revision === 2, 'project save increments unit revision');

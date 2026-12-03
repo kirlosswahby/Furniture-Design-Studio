@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -33,8 +35,12 @@ try {
   await p.locator('#freeCabinet').click();
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview: ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   await p.locator('[data-free-add=shelf]').click();
   await apply();
@@ -65,8 +71,9 @@ try {
     'Ctrl multi-selection',
   );
   await p.locator('#freeCellMode').selectOption('door');
+  await customizeCell(p, 'freeCellMount');
   await p.locator('#freeCellMount').selectOption('overlay');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   s = await read();
   check(
@@ -75,7 +82,7 @@ try {
   );
   await cells.first().click();
   await p.locator('#freeCellDoors').selectOption('2');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   s = await read();
   check(s.layout.cells.filter((c) => c.doors === 2).length === 1, 'single edit independent');
@@ -84,9 +91,10 @@ try {
     (await p.locator('#freeCellDoors').inputValue()) === '__mixed__',
     'mixed select is explicit',
   );
+  await customizeCell(p, 'freeCellGap');
   await p.locator('#freeCellGap').fill('3');
   await p.locator('#freeCellGap').press('Tab');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   s = await read();
   check(
@@ -104,8 +112,12 @@ try {
       s.panels.filter((p) => p.layoutKind === 'shelf').length === 1,
     'shared front retains internal shelf',
   );
-  await p.locator('#freeFrontRecess').fill('35');
-  await p.locator('#freeClearancesApply').click();
+  await p
+    .locator('#organizedManufacturing details')
+    .evaluateAll((xs) => xs.forEach((e) => (e.open = true)));
+  await p.locator('#general_shelfRecess').fill('35');
+  await p.locator('#general_shelfRecess').dispatchEvent('change');
+  await p.locator('#generalManufacturingApply').click();
   await apply();
   s = await read();
   check(

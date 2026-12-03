@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -47,7 +48,7 @@ async function run(url, offline) {
       await p.locator('#advInner' + id).fill(val);
     async function apply() {
       await p.locator('#advInnerApply').click();
-      await p.locator('#freePlanConfirm').click();
+      await confirmPlan(p);
     }
     await apply();
     async function save() {
@@ -107,7 +108,7 @@ async function run(url, offline) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
+  await run(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

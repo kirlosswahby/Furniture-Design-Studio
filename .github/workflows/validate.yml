@@ -28,5 +28,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: Furniture-Design-Studio-v1.22.0-${{ matrix.os }}
-          path: dist/furniture_design_studio_v1_22_0.html
+          name: Furniture-Design-Studio-v1.23.0-${{ matrix.os }}
+          path: dist/furniture_design_studio_v1_23_0.html

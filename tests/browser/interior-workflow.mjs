@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
 import { startServer, launchBrowser, root } from './helpers.mjs';
@@ -32,8 +33,12 @@ try {
       if (d) d.open = true;
     });
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview ' + alerts.at(-1));
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   await open('#freeCabinet');
@@ -41,13 +46,21 @@ try {
   await open('#contextCellChoice');
   await p.locator('#contextCellChoice').selectOption({ index: 1 });
   await p.locator('#freeCellMode').selectOption('door');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
-  await p.locator('#freeCellShelvesApply').click();
+  await p.locator('#freeAddShelves').evaluate((e) => {
+    const d = e.closest('.card').querySelector(':scope > details');
+    if (d) d.open = true;
+  });
+  await p.locator('#freeAddShelves').click();
   await apply();
   let s = await read(),
     shelf = s.panels.find((p) => p.layoutKind === 'shelf');
   check(shelf.z === 20 && shelf.z + shelf.d === 492, 'inset shelf fits front and back');
+  await p.locator('#freeAddShelves').evaluate((e) => {
+    const d = e.closest('.card').querySelector(':scope > details');
+    if (d) d.open = true;
+  });
   await p.locator('#redistributeShelves').click();
   await apply();
   s = await read();
@@ -63,7 +76,7 @@ try {
   await p.locator('#freeFrontPlan [data-free-space]').first().click();
   await p.locator('#freeCellMode').selectOption('drawer');
   await p.locator('#freeCellDrawers').fill('1');
-  await p.locator('#freeCellApply').click();
+  await applyCell(p);
   await apply();
   s = await read();
   check(

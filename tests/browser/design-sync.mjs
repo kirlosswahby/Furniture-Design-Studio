@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -109,9 +110,9 @@ async function scenario(url, offline) {
     await p.waitForFunction(() => document.getElementById('freeImportFile').value === '');
     await p.locator('#freeSpaceTarget').selectOption('SOURCE_1');
     await p.locator('#freeCellHinge').selectOption('left');
-    await p.locator('#freeCellApply').click();
+    await applyCell(p);
     eq(await p.locator('#freePlanConfirm').isEnabled(), true, 'hinge preview valid');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     let data = await save(p),
       s = data.item.state;
     eq(s.sourceDocument.bayTiers[1][0].columns[0].hinge, 'left', 'source updated');
@@ -138,21 +139,21 @@ async function scenario(url, offline) {
     await p.locator('#freeSpaceTarget').selectOption('SOURCE_1');
     await p.locator('#freeCellDoors').selectOption('2');
     await p.locator('#freeCellDoors').dispatchEvent('change');
-    await p.locator('#freeCellApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await applyCell(p);
+    await confirmPlan(p);
     s = (await save(p)).item.state;
     eq(s.sourceDocument.bayTiers[1][0].columns[0].doorCount, 2, 'door count source sync');
     eq(s.panels.filter((p) => p.meta.role === 'face').length, 3, 'three total source doors');
     await p.locator('#interiorRearGap').fill('0');
     await p.locator('#interiorRearGapApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     data = await save(p);
     eq(data.freeDesignerVersion, hasRefinements(data) ? 18 : 17, 'protected new format');
     eq(data.item.state.sourceDocument.model.interiorRearGap, 0, 'rear setting saved');
     await p.locator('#depthInputMode').selectOption('overall');
     await p.locator('#woodDepthValue').fill('600');
     await p.locator('#woodDepthApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     data = await save(p);
     s = data.item.state;
     eq(s.D, 574, 'independent body600-18-8');
@@ -201,7 +202,7 @@ async function scenario(url, offline) {
     eq(await p.locator('#depthInputMode').inputValue(), 'overall', 'roundtrip depth reference');
     await p.locator('#interiorRearGap').fill('3');
     await p.locator('#interiorRearGapApply').click();
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
     data = await save(p);
     eq(
       data.item.state.sourceDocument.model.interiorRearGap,
@@ -254,7 +255,7 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(

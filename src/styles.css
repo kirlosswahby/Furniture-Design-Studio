@@ -1567,3 +1567,39 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
 #free .designer-view-row {
   width: 100%;
 }
+
+/* v1.23: one visible editor per property; retained adapters are never user inputs. */
+#organizedManufacturing label {
+  display: block;
+  margin: 9px 0;
+  font-size: 13px;
+}
+#organizedManufacturing input:not([type='checkbox']),
+#organizedManufacturing select {
+  margin-top: 4px;
+}
+#organizedManufacturing input[type='checkbox'],
+[data-custom-setting] {
+  width: auto;
+}
+.organized-tools-row {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.organized-tools-row .designer-more-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#organizedManufacturing label[hidden] {
+  display: none;
+}
+.organized-tools-row .designer-more-items {
+  position: static;
+  width: 100%;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}

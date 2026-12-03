@@ -118,10 +118,13 @@ export function mountDrawerPlanner({ element: $, read, ids, changed }) {
         values[i] = Number(input.value);
         write();
       };
+      input.onchange = () =>
+        $('freeCellHeights').dispatchEvent(new Event('change', { bubbles: true }));
       auto.onchange = () => {
         values[i] = auto.checked ? 0 : last[i] || 100;
         write();
         sync();
+        $('freeCellHeights').dispatchEvent(new Event('change', { bubbles: true }));
       };
       row.append(l, autoLabel);
       $('drawerHeightRows').append(row);
@@ -133,11 +136,13 @@ export function mountDrawerPlanner({ element: $, read, ids, changed }) {
     if (!values.includes(0)) values[values.length - 1] = 0;
     write();
     sync();
+    $('freeCellHeights').dispatchEvent(new Event('change', { bubbles: true }));
   };
   $('drawerEqual').onclick = () => {
     values = values.map(() => 0);
     write();
     sync();
+    $('freeCellHeights').dispatchEvent(new Event('change', { bubbles: true }));
   };
   return { sync };
 }

@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -66,7 +67,7 @@ async function selectSpace(p, id) {
   await p.locator('#freeSpaceTarget').dispatchEvent('change');
 }
 async function confirm(p) {
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
 }
 async function save(p, name) {
   await p.locator('#freeSave').click();
@@ -115,8 +116,12 @@ async function designScenario(url, offline) {
     );
     await p.locator('#advMeasureClose').click();
     await selectSpace(p, 'SOURCE_0');
-    await p.locator('#freeCellShelfCount').fill('2');
-    await p.locator('#freeCellShelvesApply').click();
+    await p.locator('#freeShelfCount').fill('2');
+    await p.locator('#freeAddShelves').evaluate((e) => {
+      const d = e.closest('.card').querySelector(':scope > details');
+      if (d) d.open = true;
+    });
+    await p.locator('#freeAddShelves').click();
     await confirm(p);
     await selectSpace(p, 'SOURCE_0');
     await p.locator('#advComponentName').fill('Synthetic door and two shelves');
@@ -409,8 +414,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

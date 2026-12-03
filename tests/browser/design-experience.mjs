@@ -1,3 +1,4 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -31,8 +32,12 @@ try {
       .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await expand();
   const apply = async () => {
+    if (!(await p.locator('#freePlan').evaluate((e) => e.open))) {
+      await confirmPlan(p);
+      return;
+    }
     check(await p.locator('#freePlan').evaluate((e) => e.open), 'preview available');
-    await p.locator('#freePlanConfirm').click();
+    await confirmPlan(p);
   };
   const read = () => p.evaluate(() => __fdsTest.read().freeState);
   await p.locator('#freeCabinet').click();
@@ -42,6 +47,11 @@ try {
   check(!(await p.locator('#bodyRail').isVisible()), 'rails hidden when irrelevant');
   await p.locator('#bodyExtraRails').selectOption('1');
   check(await p.locator('#bodyRail').isVisible(), 'reinforcement also shows rail width');
+  await p.locator('#freeAddShelves').evaluate((e) => {
+    const d = e.closest('.card').querySelector(':scope > details');
+    if (d) d.open = true;
+  });
+  await p.locator('#freeShelfCount').fill('2');
   await p.locator('#freeAddShelves').click();
   await apply();
   let s = await read();

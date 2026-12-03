@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { chooseWood } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -27,7 +29,7 @@ async function load(p) {
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   await chooseTemplate(p, 'base2');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
 }
 try {
   const context = await browser.newContext({
@@ -52,10 +54,10 @@ try {
     original = calculateFreeDesign(before);
   check((await p.locator('[data-wood]').count()) === 5, 'five actual catalog wood swatches');
   await p.locator('#freeIndependent').check();
-  await p.locator('#appearanceBody').click();
-  await p.locator('[data-wood=MAT-0004]').click();
-  await p.locator('#appearanceFront').click();
-  await p.locator('[data-wood=MAT-0001]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'body', 'MAT-0004');
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'front', 'MAT-0001');
   let s = await read();
   check(
     appearanceOf(s).body === 'solid-white' && appearanceOf(s).front === 'walnut',
@@ -70,7 +72,7 @@ try {
   );
   await p.locator('#freeIndependent').uncheck();
   const image = await bitmap(p);
-  await p.locator('[data-wood=MAT-0004]').click();
+  await chooseWood(p, 'front', 'MAT-0004');
   check((await bitmap(p)) !== image, 'real canvas changes between wood grain and solid fronts');
   await p.locator('#freeViewUndo').click();
   check(
@@ -82,11 +84,13 @@ try {
   check(appearanceOf(await read()).grainScale === 1.5, 'grain scale applied');
   await p.locator('#freeViewUndo').click();
   check(appearanceOf(await read()).grainScale === 1, 'scale undo without geometry edits');
+  await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
   await p.locator('#workspaceSaveDefaults').click();
-  await p.locator('#appearanceBody').click();
-  await p.locator('[data-wood=MAT-0001]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'body', 'MAT-0001');
+  await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
   await p.locator('#workspaceLoadDefaults').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   check(
     appearanceOf(await read()).body === 'solid-white' &&
       appearanceOf(await read()).front === 'walnut',
@@ -99,21 +103,21 @@ try {
     await p.locator('#appearanceDialog').evaluate((e) => e.open),
     'palette remains usable in enlarged 3D view',
   );
-  await p.locator('#appearanceFront').click();
-  await p.locator('[data-wood=MAT-0003]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'front', 'MAT-0003');
   await p.keyboard.press('Escape');
   check(
     await p.evaluate(() => document.body.classList.contains('design-fullscreen')),
     'closing palette preserves enlarged view',
   );
-  await p.locator('#free #appearanceCard').waitFor({ state: 'attached' });
+  await p.locator('#free #assemblyMaterials').waitFor({ state: 'attached' });
   check(
-    (await p.locator('#free #appearanceCard').count()) === 1,
+    (await p.locator('#free #assemblyMaterials').count()) === 1,
     'palette returns to its normal section',
   );
   await p.keyboard.press('Escape');
-  await p.locator('#appearanceFront').click();
-  await p.locator('[data-wood=MAT-0001]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(p, 'front', 'MAT-0001');
   answers.push('1', 'White body and walnut fronts');
   await p.locator('#workspaceProject').click();
   check(
@@ -180,6 +184,7 @@ try {
     localStorage.setItem(k, JSON.stringify(d));
   });
   const safe = await read();
+  await p.locator('#organizedManufacturing > details').evaluate((e) => (e.open = true));
   await p.locator('#workspaceLoadDefaults').click();
   assert.deepEqual(await read(), safe);
   count++;
@@ -232,13 +237,15 @@ try {
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
   release.on('dialog', (d) => d.accept());
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_22_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_23_0.html');
   await offline.setOffline(true);
   await load(release);
-  await release.locator('#appearanceFront').click();
-  await release.locator('[data-wood=MAT-0003]').click();
+  // Physical material group selected by the shared catalogue helper.
+  await chooseWood(release, 'front', 'MAT-0003');
   check(
-    (await release.locator('#appearanceFront b').textContent()).includes('جراي'),
+    (await release.locator('[data-wood-select="materialGroup_front"]').textContent()).includes(
+      'جراي',
+    ),
     'production textures render offline',
   );
   check(requests.length === 1, 'no texture downloads or external assets');
@@ -247,13 +254,15 @@ try {
   local.on('dialog', (d) => d.accept());
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_22_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_23_0.html', import.meta.url).href,
     );
     await load(local);
-    await local.locator('#appearanceFront').click();
-    await local.locator('[data-wood=MAT-0001]').click();
+    // Physical material group selected by the shared catalogue helper.
+    await chooseWood(local, 'front', 'MAT-0001');
     check(
-      (await local.locator('#appearanceFront b').textContent()).includes('بني'),
+      (await local.locator('[data-wood-select="materialGroup_front"]').textContent()).includes(
+        'بني',
+      ),
       'direct file material selection',
     );
     console.log('materials file:// passed');

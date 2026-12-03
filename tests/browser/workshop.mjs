@@ -1,3 +1,5 @@
+import { applyCell, confirmPlan } from './helpers.mjs';
+import { customizeCell } from './helpers.mjs';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -44,7 +46,7 @@ try {
   await p.locator('#newBtn').click();
   await expand();
   await chooseTemplate(p, 'studyDeskDrawBoth');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   let s = await read();
   const areas = freeSpaces(s),
     left = areas.find((a) => a.deskSide === 'left'),
@@ -71,8 +73,8 @@ try {
     (await p.locator('#drawerBalance').textContent()).includes('427.00'),
     'system calculates remaining drawer height after gaps',
   );
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   s = await read();
   assert.deepEqual(
     s.panels.filter((p) => p.id.startsWith('TP_deskPedR')),
@@ -87,10 +89,11 @@ try {
     'left bank uses fixed and automatic heights',
   );
   check(freeSpaces(s).find((a) => a.seating).w === 700, 'independent bank width updates seating');
+  await customizeCell(p, 'freeCellDepth');
   await p.locator('#freeCellDepth').fill('450');
   await p.locator('#freeCellDepth').dispatchEvent('change');
-  await p.locator('#freeCellApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await applyCell(p);
+  await confirmPlan(p);
   await p.locator('#contextCellChoice').selectOption(right.id);
   check(
     (await p.locator('#freeCellDrawers').inputValue()) === '3' &&
@@ -139,7 +142,7 @@ try {
   await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_bar').selectOption('ACC-0007');
   await p.locator('#applyAssemblyMaterials').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   check(
     s.sourceDocument.model.slideClearance === 10 &&
@@ -175,7 +178,7 @@ try {
   for (const [key, v] of Object.entries({ u: 100, v: 100, diameter: 5, depth: 8 }))
     await p.locator('[data-hole="' + key + '"]').fill(String(v));
   await p.locator('#pieceMachiningApply').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   check(
     s.partSettings[top.id].machining.length === 1 &&
@@ -260,13 +263,13 @@ try {
   await p.locator('#newBtn').click();
   await expand();
   await chooseTemplate(p, 'base2');
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_hinge').selectOption('ACC-0006');
   await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_bar').selectOption('ACC-0007');
   await p.locator('#applyAssemblyMaterials').click();
-  await p.locator('#freePlanConfirm').click();
+  await confirmPlan(p);
   s = await read();
   const cups = displayScene(s, (p) => p).filter((p) => p.hardware === 'hinge-cup');
   check(
