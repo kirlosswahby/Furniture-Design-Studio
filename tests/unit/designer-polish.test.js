@@ -117,3 +117,16 @@ test('component copy preserves a shared per-leaf hinge rather than reverting to 
   blocked.panels.find((p) => p.id === face.id).meta.blindFixed = true;
   assert.throws(() => setSelectedDoorHinge(blocked, face.id, 'right'));
 });
+
+test('desk bank drawers use the same vertical fit without altering slide clearance', () => {
+  const d = createTemplateDesign('studyDeskDrawBoth');
+  d.model.workshopVersion = 1;
+  d.model.drawerVerticalMin = 20;
+  d.model.deskCells.left.drawerBottomMode = 'under';
+  d.model.deskCells.left.drawerBottomOffset = 5;
+  const s = fromCabinetDocument(d);
+  assert.ok(drawerSupportGaps(s.panels).every((g) => g.gap >= 20 - 0.001));
+  assert.equal(s.sourceDocument.model.deskCells.left.drawerBottomOffset, 5);
+  const sides = s.panels.filter((p) => p.meta?.orient === 'drawerSide');
+  assert.ok(sides.every((p) => p.w === 18));
+});

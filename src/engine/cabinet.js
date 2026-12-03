@@ -590,8 +590,8 @@ export function createCalculationContext(input) {
         for (let i = 0; i < n; i++) {
           const fh = hs[i],
             id = prefix + 'DrawerFace' + i,
-            ft = panelThickness(id, FT),
-            bh = fh - m.drawerTopOffset - m.drawerBottomOffset;
+            ft = panelThickness(id, FT);
+          let bh = fh - m.drawerTopOffset - m.drawerBottomOffset;
           if (bh <= bt + 15)
             throw Error('ارتفاع صندوق درج ' + (i + 1) + ' غير صالح؛ قلل خلوص أعلى وأسفل الوش.');
           addPanel(
@@ -623,9 +623,23 @@ export function createCalculationContext(input) {
             },
           );
           const bx = innerX + m.slideClearance,
-            by = yy + m.drawerBottomOffset,
             bz = deskInset ? ft : 0,
             bp = prefix + 'Box' + i;
+          let by = yy + m.drawerBottomOffset;
+          if (m.drawerVerticalMin === 20) {
+            const fit = fitDrawerVertical({
+              by,
+              height: bh,
+              under: m.drawerBottomMode === 'under' ? bt : 0,
+              floor: openingY,
+              ceiling: openingY + openingH,
+              faceBottom: yy,
+              faceTop: yy + fh,
+              minHeight: bt + 15,
+            });
+            by = fit.by;
+            bh = fit.height;
+          }
           const actualDepth = m.drawerDepth > 0 ? boxDepth : boxDepth + frontSetback - bz;
           if (bz + actualDepth > D - (c.hasBack ? B + 2 : 0) - m.drawerRearClearance + 0.01)
             throw Error('عمق الدرج يتجاوز الخلوص الخلفي.');

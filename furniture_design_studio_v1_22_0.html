@@ -4747,7 +4747,21 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
                 } : {}
               }
             );
-            let bx = innerX + m2.slideClearance, by = yy + m2.drawerBottomOffset, bz = deskInset ? ft : 0, bp = prefix + "Box" + i, actualDepth = m2.drawerDepth > 0 ? boxDepth : boxDepth + frontSetback - bz;
+            let bx = innerX + m2.slideClearance, bz = deskInset ? ft : 0, bp = prefix + "Box" + i, by = yy + m2.drawerBottomOffset;
+            if (m2.drawerVerticalMin === 20) {
+              let fit = fitDrawerVertical({
+                by,
+                height: bh,
+                under: m2.drawerBottomMode === "under" ? bt : 0,
+                floor: openingY,
+                ceiling: openingY + openingH,
+                faceBottom: yy,
+                faceTop: yy + fh,
+                minHeight: bt + 15
+              });
+              by = fit.by, bh = fit.height;
+            }
+            let actualDepth = m2.drawerDepth > 0 ? boxDepth : boxDepth + frontSetback - bz;
             if (bz + actualDepth > D - (c.hasBack ? B + 2 : 0) - m2.drawerRearClearance + 0.01)
               throw Error("عمق الدرج يتجاوز الخلوص الخلفي.");
             if (by < openingY || by + bh > H - T || by - m2.drawerBottomT < openingY && m2.drawerBottomMode === "under")
