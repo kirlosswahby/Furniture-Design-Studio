@@ -66,7 +66,7 @@ test('device save/import is self contained and rejects old or unsupported envelo
     incoming = decodeProjectBackup(JSON.stringify({ projectVersion: 9, projects: [p] }));
   assert.deepEqual(incoming[0].rooms, p.rooms);
   assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 8, projects: [p] })));
-  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 14, projects: [p] })));
+  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 15, projects: [p] })));
   const old = newRoom('R');
   assert.deepEqual(validateRoom(old, []), old);
   assert.throws(() => validateRoom({ ...old, appliances: [device()] }, []));

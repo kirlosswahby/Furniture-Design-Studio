@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -142,7 +143,8 @@ try {
   const backup = JSON.parse((await downloaded(p, '#freeSave')).toString());
   check(
     'new layout backup version',
-    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12),
+    backup.freeDesignerVersion ===
+      (hasRefinements(backup) ? 18 : hasDesignOptions(backup) ? 17 : 12),
   );
   check(
     'backup retains source boards and part ID map',
@@ -175,6 +177,7 @@ try {
     'front SVG export is standalone',
     svg.includes('http://www.w3.org/2000/svg') && svg.includes('فراغ'),
   );
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#freeLabels').click();
   await p.locator('#freeFront').click();
   check(

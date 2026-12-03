@@ -1459,3 +1459,111 @@ body.design-fullscreen #workspace3DCard #freeCanvas {
   max-height: 90vh;
   overflow: auto;
 }
+/* Compact, consistent desktop controls with adequate touch targets. */
+#free .free-view-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+}
+.designer-action-row,
+.designer-view-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.free-view-toolbar button,
+.free-view-toolbar summary,
+.free-view-toolbar select {
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  border-radius: 7px;
+  width: auto;
+}
+.designer-action-row > span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#pointMeasureStatus {
+  flex-basis: 100%;
+  font-size: 11px;
+}
+#designerMore {
+  position: relative;
+}
+.designer-more-items {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: min(380px, 80vw);
+  padding: 10px;
+  background: white;
+  border: 1px solid #ccd8e8;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #18304c22;
+}
+#designerMore:not([open]) .designer-more-items {
+  display: none;
+}
+#assemblyMaterialFields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wood-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.wood-native {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 38px;
+  bottom: 0;
+}
+.wood-choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  margin: 4px 0;
+  white-space: normal;
+}
+.wood-choice canvas {
+  width: 64px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid #d5cbbb;
+}
+#woodPicker {
+  width: min(560px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+}
+@media (pointer: coarse) {
+  .free-view-toolbar button,
+  .free-view-toolbar summary {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+#free .designer-action-row,
+#free .designer-view-row {
+  width: 100%;
+}

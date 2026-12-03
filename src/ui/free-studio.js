@@ -1,3 +1,6 @@
+import { mountDesignerPolish } from './designer-polish.js';
+import { setSelectedDoorHinge, selectedDoorOwnsCell } from '../engine/door-selection.js';
+import { hasRefinements } from '../domain/design-options.js';
 import { applyTemplateSource } from '../engine/template-ownership.js';
 import { mountPointMeasurement } from './point-measurement.js';
 import { mountAssemblyOptions } from './assembly-options.js';
@@ -85,7 +88,7 @@ export function createFreeStudio({
   openCatalog,
 }) {
   const fresh = () => {
-    const s = { ...newFreeDesign(), autoEdgeVersion: 1 };
+    const s = { ...newFreeDesign(), autoEdgeVersion: 1, drawerVerticalMin: 20 };
     try {
       const c = catalogStore.read();
       s.materialSet = defaultMaterialSet(c);
@@ -98,6 +101,7 @@ export function createFreeStudio({
   let draftWritesPaused = false;
   let state = fresh(),
     selected = null,
+    ownerPicked = null,
     pieceIds = new Set(),
     target = null,
     targets = new Set(),
@@ -302,6 +306,30 @@ export function createFreeStudio({
         )
         .join('');
     $('freeSpaceTarget').value = target || '';
+    const picked = state.panels.find((p) => p.id === selected);
+    if (
+      selected !== ownerPicked &&
+      picked?.meta?.role === 'face' &&
+      !picked.meta.sliding &&
+      !picked.meta.blindFixed
+    ) {
+      if (picked.cellSpace) {
+        target = picked.cellSpace;
+        const own = state.layout?.cells?.find((c) => c.id === picked.cellId);
+        targets = new Set(own?.spaces || [target]);
+      } else {
+        const a = freeRegions(state).find((a) => a.sourceFaces?.includes(picked.id));
+        if (a) {
+          target = a.id;
+          targets = new Set([target]);
+        }
+      }
+    }
+    if (selected !== ownerPicked && picked?.meta?.blindFixed) {
+      target = null;
+      targets.clear();
+    }
+    ownerPicked = selected;
     cellFields();
     if (sync) {
       $('freeFrontRecess').value = state.frontRecess ?? 0;
@@ -343,6 +371,7 @@ export function createFreeStudio({
             if (event.ctrlKey || event.metaKey) {
               pieceIds.has(id) ? pieceIds.delete(id) : pieceIds.add(id);
             } else pieceIds = new Set([id]);
+            ownerPicked = null;
             selected = id;
             const p = state.panels.find((p) => p.id === selected);
             if (p?.cellSpace) {
@@ -431,6 +460,7 @@ export function createFreeStudio({
         .join('');
     }
     tools.render();
+    polish?.sync();
     sourceControls?.sync();
     advanced?.render();
     workshop?.update();
@@ -441,6 +471,7 @@ export function createFreeStudio({
     experience?.render();
     persistDraft();
     drawSideSection($('workspaceSide'), state, calc.parts, selected, (id) => {
+      ownerPicked = null;
       selected = id;
       render();
     });
@@ -501,11 +532,17 @@ export function createFreeStudio({
   $('freeCellMode').add(new Option('ضلف جرار', 'sliding'));
   for (const k of Object.keys(slidingDefaults)) $(k).onchange = () => dirtyFields.add(k);
   $('slidingReference').onchange = () => dirtyFields.add('slidingRef');
-  let drawerPlanner, workshop, backReview, assemblyOptions, pointMeasure;
+  let drawerPlanner, workshop, backReview, assemblyOptions, pointMeasure, polish;
   function cellFields() {
     dirtyFields.clear();
     const selectedIds = targets.size ? [...targets] : target ? [target] : [];
-    const configs = selectedIds.flatMap((id) => cellConfigurations(state, id));
+    const configs = [
+      ...new Map(
+        selectedIds
+          .flatMap((id) => cellConfigurations(state, id))
+          .map((c) => [c.ownerId || JSON.stringify(c), c]),
+      ).values(),
+    ];
     $('freeSelectionInfo').textContent =
       `${selectedIds.length} خلايا محددة؛ التعديل يخص الحقول التي تغيّرها فقط. الواجهة المشتركة إجراء منفصل.`;
     for (const [id, key, def] of [
@@ -616,6 +653,25 @@ export function createFreeStudio({
       if (!dirtyFields.size) throw Error('غيّر إعداداً واحداً على الأقل قبل التطبيق.');
       const patch = Object.fromEntries(Object.entries(cfg).filter(([k]) => dirtyFields.has(k)));
       if (
+        Object.keys(patch).length === 1 &&
+        patch.hinge &&
+        ids.every((id) => selectedDoorOwnsCell(state, selected, id)) &&
+        state.panels.find((p) => p.id === selected)?.meta?.role === 'face'
+      ) {
+        propose(
+          setSelectedDoorHinge(state, selected, patch.hinge),
+          'تغيير اتجاه الضلفة المحددة فقط',
+          true,
+          false,
+        );
+        return;
+      }
+      if (
+        patch.mode === 'drawer' &&
+        ids.some((id) => cellConfigurations(state, id).some((c) => c.mode !== 'drawer'))
+      )
+        patch.drawerVerticalMin = 20;
+      if (
         patch.mode === 'drawer' &&
         !patch.bottomMode &&
         ids.every((id) => cellConfigurations(state, id).every((c) => c.mode !== 'drawer'))
@@ -660,6 +716,14 @@ export function createFreeStudio({
               }
             : {}),
         });
+      }
+      if (patch.hinge) {
+        for (const p of next.panels.filter((p) =>
+          ids.some((id) => selectedDoorOwnsCell(next, p.id, id)),
+        ))
+          if (next.partSettings?.[p.id]?.hinge !== undefined)
+            next.partSettings[p.id].hinge = patch.hinge;
+        next = resolveFreeLayout(next);
       }
       propose(next, 'استبدال تجهيز الخلية: راجع القطع المحذوفة والمضافة قبل الاعتماد');
     });
@@ -789,7 +853,7 @@ export function createFreeStudio({
       )
         return;
       let next = changeAssembly(
-        setAssemblyClearances(createFreeCabinet(readSettings()), 0),
+        setAssemblyClearances({ ...createFreeCabinet(readSettings()), drawerVerticalMin: 20 }, 0),
         $('freeAssembly').value,
         Number($('freeJointGap').value),
       );
@@ -820,7 +884,7 @@ export function createFreeStudio({
       if (state.panels.length && !confirm('إنشاء جسم جديد سيستبدل التصميم المفتوح. هل تكمل؟'))
         return;
       const next = changeAssembly(
-        setAssemblyClearances(createFreeCabinet(readSettings()), 0),
+        setAssemblyClearances({ ...createFreeCabinet(readSettings()), drawerVerticalMin: 20 }, 0),
         $('freeAssembly').value,
         Number($('freeJointGap').value),
       );
@@ -1089,6 +1153,7 @@ export function createFreeStudio({
           if (e.ctrlKey || e.metaKey) {
             pieceIds.has(id) ? pieceIds.delete(id) : pieceIds.add(id);
           } else pieceIds = new Set([id]);
+          ownerPicked = null;
           selected = id;
           const p = state.panels.find((p) => p.id === selected);
           if (p?.cellSpace) {
@@ -1161,21 +1226,23 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: hasDesignOptions(state)
-              ? 17
-              : hasDrawerGroove(state)
-                ? 16
-                : state.designerTools
-                  ? 15
-                  : hasKitchenFeatures({ documentType: 'free', state })
-                    ? 14
-                    : state.layout?.cells?.some((c) => c.mode === 'sliding')
-                      ? 13
-                      : state.materialSet?.version === 2
-                        ? 12
-                        : state.materialSet
-                          ? 10
-                          : 9,
+            freeDesignerVersion: hasRefinements(state)
+              ? 18
+              : hasDesignOptions(state)
+                ? 17
+                : hasDrawerGroove(state)
+                  ? 16
+                  : state.designerTools
+                    ? 15
+                    : hasKitchenFeatures({ documentType: 'free', state })
+                      ? 14
+                      : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                        ? 13
+                        : state.materialSet?.version === 2
+                          ? 12
+                          : state.materialSet
+                            ? 10
+                            : 9,
             item,
           },
           null,
@@ -1434,6 +1501,7 @@ export function createFreeStudio({
     read: snapshot,
     selected: () => selected,
     select: (id) => {
+      ownerPicked = null;
       selected = id;
       pieceIds.clear();
       pieceIds.add(id);
@@ -1472,6 +1540,12 @@ export function createFreeStudio({
     },
     projectIdentity: () => projectLink,
     show,
+  });
+  polish = mountDesignerPolish({
+    element: $,
+    read: snapshot,
+    selected: () => selected,
+    preview: (s, t) => propose(s, t, true, false),
   });
   window.addEventListener('fds-confirm-new', () => {
     state = fresh();
@@ -1576,6 +1650,7 @@ export function createFreeStudio({
       selectedIds: [...pieceIds],
     }),
     select(id) {
+      ownerPicked = null;
       selected = id;
       render();
     },

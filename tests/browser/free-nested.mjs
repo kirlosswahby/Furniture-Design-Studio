@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -74,6 +75,7 @@ try {
     !(await p.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
     'nested geometry collision-free',
   );
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#freeOpen').click();
   await p.locator('#freeGhost').click();
   await p.locator('#freeRear').click();
@@ -88,7 +90,8 @@ try {
   for await (const c of stream) chunks.push(c);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12) &&
+    backup.freeDesignerVersion ===
+      (hasRefinements(backup) ? 18 : hasDesignOptions(backup) ? 17 : 12) &&
       backup.item.state.layout.version === 8,
     'region backup versioned',
   );
@@ -129,6 +132,7 @@ try {
   });
   await p.screenshot({ path: path.join(root, 'work/nested-design.png'), fullPage: true });
   await p.locator('#freeCabinet').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   for (const id of ['freeOpen', 'freeGhost', 'freeHideBack', 'freeHideFaces', 'freeExplode'])
     if (await p.locator('#' + id).evaluate((e) => e.classList.contains('active')))
       await p.locator('#' + id).click();
@@ -142,6 +146,7 @@ try {
   await p.locator('#freeBackApply').click();
   await apply();
   // Grain intentionally varies across neighbouring pixels; use a solid finish to test coplanar shading.
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#appearanceOpen').click();
   await p.locator('#appearanceBody').click();
   await p.locator('[data-wood=MAT-0004]').click();

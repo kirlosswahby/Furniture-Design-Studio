@@ -235,6 +235,7 @@ async function inner(url, offline) {
     await p.locator('#newBtn').click();
     await p.locator('#freeImportFile').setInputFiles(upload(prof));
     await p.locator('#free details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
+    await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
     await p.locator('#accessoryGroup_slide').selectOption('ACC-9001');
     await p.locator('#applyAssemblyMaterials').click();
     await confirm(p);
@@ -259,7 +260,7 @@ async function inner(url, offline) {
   }
 }
 try {
-  const http = server.url + '/dist/furniture_design_studio_v1_21_0.html';
+  const http = server.url + '/dist/furniture_design_studio_v1_22_0.html';
   await desk(http, false);
   await inner(http, false);
   let direct = true;

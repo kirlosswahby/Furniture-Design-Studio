@@ -134,7 +134,9 @@ try {
   await p.locator('[data-catalog-home]').click();
   await p.locator('#newBtn').click();
   await expand();
+  await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_slide').selectOption('ACC-0005');
+  await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_bar').selectOption('ACC-0007');
   await p.locator('#applyAssemblyMaterials').click();
   await p.locator('#freePlanConfirm').click();
@@ -259,7 +261,9 @@ try {
   await expand();
   await chooseTemplate(p, 'base2');
   await p.locator('#freePlanConfirm').click();
+  await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_hinge').selectOption('ACC-0006');
+  await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_bar').selectOption('ACC-0007');
   await p.locator('#applyAssemblyMaterials').click();
   await p.locator('#freePlanConfirm').click();

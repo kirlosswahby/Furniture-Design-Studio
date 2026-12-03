@@ -1,3 +1,4 @@
+import { validateDesignOptions } from '../domain/design-options.js';
 import { drawerGrooveJoint } from '../engine/drawer-bottom.js';
 import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
 import { validateDesignerTools, designerTools } from '../domain/designer-tools.js';
@@ -126,6 +127,7 @@ export function validateLayout(state) {
         throw Error('الواجهة المشتركة للضلف فقط.');
       if (c.mount !== undefined && !['inset', 'overlay', 'full-overlay'].includes(c.mount))
         throw Error('تركيب الواجهة غير صالح.');
+      validateDesignOptions(c);
       if (c.bottomMode !== undefined && !['inside', 'under', 'groove'].includes(c.bottomMode))
         throw Error('تركيب قاع الدرج غير صالح.');
       if (c.hinge !== undefined && !['left', 'right'].includes(c.hinge))
@@ -516,6 +518,11 @@ export function resolveFreeLayout(input) {
       p.edges = { ...(input.panels.find((q) => q.id === p.id)?.edges ?? slidingEdges.get(p.id)) };
     const settings = s.partSettings?.[p.id] || {};
     Object.assign(p, { ...settings, edges: { ...p.edges, ...settings.edges } });
+    if (settings.hinge !== undefined) {
+      if (p.meta?.role !== 'face' || p.meta.drawer !== undefined || p.meta.sliding)
+        throw Error('اتجاه المفصلة يخص ضلفة مفصلية فقط.');
+      p.meta = { ...p.meta, hinge: settings.hinge };
+    }
     if (p.legRef && p.meta?.role !== 'leg') throw Error('لا يجوز تحويل لوح إلى رجل جاهزة.');
     if (Object.hasOwn(settings, 'woodRef')) p.woodInherited = false;
     Object.assign(p, decorateWood(s, p));

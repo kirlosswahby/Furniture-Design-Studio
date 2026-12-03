@@ -4,6 +4,7 @@ export function mountPointMeasurement({ element: $, canvas, faces, view, redraw 
   box.innerHTML =
     '<button id="pointMeasureToggle">قياس نقطتين</button><select id="pointMeasureAxis" aria-label="اتجاه القياس"><option value="direct">مباشر</option><option value="x">أفقي</option><option value="y">رأسي</option><option value="z">عمق</option></select><span id="pointMeasureStatus" role="status"></span>';
   $('freeViewUndo').parentElement.append(box);
+  $('pointMeasureAxis').hidden = true;
   let lastDocument = '';
   let active = false,
     start = null,
@@ -32,6 +33,7 @@ export function mountPointMeasurement({ element: $, canvas, faces, view, redraw 
       return;
     }
     active = !active;
+    $('pointMeasureAxis').hidden = !active;
     start = end = null;
     fixed = false;
     canvas.style.cursor = active ? 'crosshair' : '';
@@ -100,6 +102,7 @@ export function mountPointMeasurement({ element: $, canvas, faces, view, redraw 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && active) {
       active = false;
+      $('pointMeasureAxis').hidden = true;
       start = end = null;
       fixed = false;
       canvas.style.cursor = '';

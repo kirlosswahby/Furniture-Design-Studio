@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import {
   createFreeCabinet,
@@ -73,6 +74,7 @@ try {
   );
   check(JSON.stringify(await read()) === data, 'hardware toggle preserves manufacturing document');
   await p.locator('#freeHardware').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#freeOpen').click();
   check(
     JSON.stringify(await read()) === data,
@@ -116,7 +118,8 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 12) &&
+    backup.freeDesignerVersion ===
+      (hasRefinements(backup) ? 18 : hasDesignOptions(backup) ? 17 : 12) &&
       backup.item.state.layout.version === 8,
     'new clearance contract versioned',
   );

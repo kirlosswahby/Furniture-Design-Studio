@@ -53,6 +53,14 @@ export function cellParts(state, spaces) {
       bays: 1,
       slideClearance: cfg.slide,
       drawerRearClearance: cfg.rear,
+      drawerVerticalMin:
+        cfg.drawerVerticalMin ??
+        state.drawerVerticalMin ??
+        state.sourceDocument?.model.drawerVerticalMin,
+      drawerVerticalFloor: !(state.bodyConfig?.hasBottom === false && cell.y <= 0.01),
+      drawerVerticalCeiling: !(
+        state.bodyConfig?.hasTop === false && cell.y + cell.h >= state.H - 0.01
+      ),
       drawerTopOffset: cfg.topOffset,
       drawerBottomOffset: cfg.bottomOffset,
       drawerT: cfg.drawerT,

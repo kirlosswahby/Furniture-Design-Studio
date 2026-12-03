@@ -10,9 +10,12 @@ const keys = [
   'legRef',
   'machining',
   'joint',
+  'hinge',
 ];
 /** Only manufacturing metadata may override resolved parts; geometry remains in the layout. */
 export function validatePartSettings(p) {
+  if (p?.hinge !== undefined && !['left', 'right'].includes(p.hinge))
+    throw Error('اتجاه مفصلة غير صالح.');
   if (p?.machining !== undefined) validateMachining(p.machining);
   if (p?.joint !== undefined) {
     validateJoint(p.joint);

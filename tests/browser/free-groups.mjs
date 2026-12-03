@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -112,6 +113,7 @@ try {
       s.panels.find((p) => p.layoutKind === 'shelf').d === 457,
     'independent body recess and rear touch',
   );
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#freeOpen').click();
   await p.evaluate(() => {
     document.querySelector('#free .leftcol').scrollTop = 0;
@@ -164,7 +166,7 @@ try {
   for await (const b of stream) chunks.push(b);
   const backup = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   check(
-    backup.libraryVersion === (hasDesignOptions(backup) ? 10 : 5) &&
+    backup.libraryVersion === (hasRefinements(backup) ? 11 : hasDesignOptions(backup) ? 10 : 5) &&
       backup.freeDesigns.length === 1,
     'library backup includes only opted-in free designs',
   );

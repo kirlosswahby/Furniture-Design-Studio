@@ -1,5 +1,7 @@
-<!-- Current release: v1.21.0 unified unit settings; prior releases retained. -->
-# Furniture Design Studio — v1.21.0
+<!-- Current release: v1.22.0 designer refinements; prior releases retained. -->
+# Furniture Design Studio — v1.22.0
+
+**v1.22.0:** اختصار Delete، خامات مصورة في قسم مستقل، خلوص رأسي20 مم للأدراج، تحديد الضلفة المشتركة وتعديل اتجاهها، وشريط3D مضغوط. [الدليل والاختبارات](docs/DESIGNER_POLISH_v1_22_0_AR.md).
 
 **v1.21.0:** واجهة تعديل واحدة: نقل أدوات التقسيم وتصنيع الوحدة وتكوين المكتب إلى أقسامها، وإزالة نافذة القالب المكررة، وإضافة حذف المحدد لشريط3D. [الدليل والاختبارات](docs/UNIFIED_SETTINGS_v1_21_0_AR.md).
 
@@ -119,4 +121,4 @@ npm run format:check
 
 See [back stock and drill/groove review](docs/BACK_GROOVE_REVIEW_v1_19_3_AR.md) for v1.19.3 tool locations, explicit seam limitations and actual release gates.
 
-[ملف التشغيل الحالي v1.21.0](furniture_design_studio_v1_21_0.html) · [v1.20.0 محفوظ](furniture_design_studio_v1_20_0.html) · [v1.19.3 محفوظ](furniture_design_studio_v1_19_3.html).
+[ملف التشغيل الحالي v1.22.0](furniture_design_studio_v1_22_0.html) · [v1.21.0 محفوظ](furniture_design_studio_v1_21_0.html) · [v1.20.0 محفوظ](furniture_design_studio_v1_20_0.html) · [v1.19.3 محفوظ](furniture_design_studio_v1_19_3.html).

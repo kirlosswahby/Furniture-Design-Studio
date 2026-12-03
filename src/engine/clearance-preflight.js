@@ -1,3 +1,4 @@
+import { drawerSupportGaps } from './drawer-vertical.js';
 import { internalDrawerParts, internalDrawerAreas } from './internal-drawers.js';
 import { generateCabinet } from './generated-cabinet.js';
 import { cellParts } from './free-cell.js';
@@ -16,6 +17,9 @@ export function clearanceMeasurements(state, parts) {
     map = new Map(parts.map((p) => [p.id, p]));
   const add = (label, partIds, actual, required, exact = false) =>
     measurements.push({ label, partIds, actual, required, exact });
+  if (state.drawerVerticalMin === 20 || state.sourceDocument?.model.drawerVerticalMin === 20)
+    for (const g of drawerSupportGaps(parts))
+      add('خلوص رأسي للصندوق عند لوح ' + g.direction, g.ids, g.gap, 20);
   const generated = generateCabinet(state)?.parts || [];
   let cellReference = [];
   if (state.layout?.cells?.length) {

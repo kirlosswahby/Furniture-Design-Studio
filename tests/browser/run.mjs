@@ -140,8 +140,8 @@ try {
   for await (const c of st) unitBytes.push(c);
   const unitBackup = Buffer.concat(unitBytes);
   check(
-    'current unit protects zero-rear-gap semantics in JSON14',
-    JSON.parse(unitBackup).version === 14,
+    'current unit protects zero-rear-gap and vertical-clearance semantics in JSON15',
+    JSON.parse(unitBackup).version === 15,
   );
   await p.reload();
   await p
@@ -211,7 +211,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const projectBackup = await downloadText(p, '#projectExport');
-  check('new nesting backup is versioned', JSON.parse(projectBackup).projectVersion === 13);
+  check('new nesting backup is versioned', JSON.parse(projectBackup).projectVersion === 14);
   await importFile(p, '#projectFile', {
     name: 'project.json',
     mimeType: 'application/json',
@@ -242,7 +242,7 @@ try {
   const freeBackup = await downloadText(p, '#freeSave');
   check(
     'new free JSON envelope carries linked assembly version',
-    JSON.parse(freeBackup).freeDesignerVersion === 12,
+    JSON.parse(freeBackup).freeDesignerVersion === 18,
   );
   const freeCsv = await downloadText(p, '#freeExportCsv');
   check('free CSV exports panels', freeCsv.includes('FP001'));
@@ -268,7 +268,7 @@ try {
     release = await production.newPage();
   let requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_21_0.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_22_0.html');
   await release
     .locator('#free details[data-section]')
     .evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
@@ -291,7 +291,7 @@ try {
   const local = await browser.newPage();
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_21_0.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_22_0.html', import.meta.url).href,
     );
     await local
       .locator('#free details[data-section]')

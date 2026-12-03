@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -146,7 +147,7 @@ async function scenario(url, offline) {
     await p.locator('#interiorRearGapApply').click();
     await p.locator('#freePlanConfirm').click();
     data = await save(p);
-    eq(data.freeDesignerVersion, 17, 'protected new format');
+    eq(data.freeDesignerVersion, hasRefinements(data) ? 18 : 17, 'protected new format');
     eq(data.item.state.sourceDocument.model.interiorRearGap, 0, 'rear setting saved');
     await p.locator('#depthInputMode').selectOption('overall');
     await p.locator('#woodDepthValue').fill('600');
@@ -253,7 +254,7 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_21_0.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
   try {
     await scenario(pathToFileURL(built).href, true);
     console.log(

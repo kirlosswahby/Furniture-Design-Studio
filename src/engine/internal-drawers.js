@@ -62,6 +62,7 @@ export function internalDrawerParts(s, areas) {
             slide: cfg.slide,
             rear: cfg.rear,
             depth: cfg.depth ?? 0,
+            drawerVerticalMin: cfg.drawerVerticalMin,
             topOffset: cfg.topOffset,
             bottomOffset: cfg.bottomOffset,
             drawerT: s.materialSet?.drawers?.T ?? s.T,

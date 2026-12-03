@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
 import assert from 'node:assert/strict';
@@ -106,9 +107,13 @@ try {
   const drawerFace = (await read()).panels.find((q) => q.meta.role === 'face');
   await p.locator(`[data-free-part="${drawerFace.id}"]`).click();
   const geometry = await read();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#workspaceOpenPart').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#workspaceDims').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#workspaceHidePart').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#workspaceShowAll').click();
   assert.deepEqual(await read(), geometry);
   count++;
@@ -309,7 +314,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 13, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 14, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',
@@ -330,7 +335,8 @@ try {
   await p.locator('#freeSaveForm button[type=submit]').click();
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
-    saved.freeDesignerVersion === (hasDesignOptions(saved) ? 17 : 16) &&
+    saved.freeDesignerVersion ===
+      (hasRefinements(saved) ? 18 : hasDesignOptions(saved) ? 17 : 16) &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',

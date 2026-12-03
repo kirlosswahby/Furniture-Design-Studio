@@ -1,3 +1,4 @@
+import { hasRefinements } from '../domain/design-options.js';
 import { internalDrawerForArea } from '../engine/internal-drawers.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { lockMatchesArea } from '../engine/cell-locks.js';
@@ -162,7 +163,10 @@ export function mountDesignerTools({
       download(
         'furniture-components.json',
         JSON.stringify(
-          { componentVersion: hasDrawerGroove(list()) ? 2 : 1, components: list() },
+          {
+            componentVersion: hasRefinements(list()) ? 3 : hasDrawerGroove(list()) ? 2 : 1,
+            components: list(),
+          },
           null,
           2,
         ),
@@ -176,13 +180,15 @@ export function mountDesignerTools({
       if (!f) return;
       const d = JSON.parse(await f.text());
       if (
-        ![1, 2].includes(d.componentVersion) ||
+        ![1, 2, 3].includes(d.componentVersion) ||
         !Array.isArray(d.components) ||
         d.components.length > 200
       )
         throw Error('نسخة مكوّنات غير صالحة.');
-      if (hasDrawerGroove(d.components) && d.componentVersion !== 2)
+      if (hasDrawerGroove(d.components) && !(d.componentVersion >= 2))
         throw Error('المفحار يحتاج ملف مكونات2.');
+      if (hasRefinements(d.components) && d.componentVersion !== 3)
+        throw Error('الضبط الجديد يحتاج مكونات3.');
       const incoming = d.components.map(validateComponent),
         all = list();
       for (const c of incoming)

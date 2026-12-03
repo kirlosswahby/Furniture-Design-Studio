@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -141,7 +142,7 @@ function reindexed(expected, actual) {
   return q;
 }
 try {
-  const url = server.url + '/dist/furniture_design_studio_v1_21_0.html';
+  const url = server.url + '/dist/furniture_design_studio_v1_22_0.html';
   for (const c of backupCases()) await ordinaryRoundTrip(c, url);
   // Retained native editor paths: diagnostic setup only, then actual save/export buttons.
   const legacy = await pageAt(server.url + '/work/test.html');
@@ -200,7 +201,8 @@ try {
     );
     const exported = await downloaded(lib.p, () => lib.p.locator('#exportLibrary').click());
     check(
-      exported.libraryVersion === (hasDesignOptions(exported) ? 10 : 7),
+      exported.libraryVersion ===
+        (hasRefinements(exported) ? 11 : hasDesignOptions(exported) ? 10 : 7),
       'library feature envelope7',
     );
     const decoded = decodeLibraryBackup(JSON.stringify(exported));
@@ -242,7 +244,8 @@ try {
       free.p.locator('#freeSaveForm button[type=submit]').click(),
     );
     check(
-      exported.freeDesignerVersion === (hasDesignOptions(exported) ? 17 : 14),
+      exported.freeDesignerVersion ===
+        (hasRefinements(exported) ? 18 : hasDesignOptions(exported) ? 17 : 14),
       'free fitting envelope14',
     );
     same(
@@ -329,7 +332,7 @@ try {
     await projects.p.locator('#projectsBtn').click();
     await projects.p.locator('#projectFile').setInputFiles(
       file('projects.json', {
-        projectVersion: hasDesignOptions(project) ? 13 : 10,
+        projectVersion: hasRefinements(project) ? 14 : hasDesignOptions(project) ? 13 : 10,
         projects: [project],
       }),
     );
@@ -340,7 +343,8 @@ try {
       projects.p.locator('#projectExport').click(),
     );
     check(
-      exported.projectVersion === (hasDesignOptions(exported) ? 13 : 10),
+      exported.projectVersion ===
+        (hasRefinements(exported) ? 14 : hasDesignOptions(exported) ? 13 : 10),
       'project version10 even when features only remain in captured order',
     );
     same(
@@ -375,7 +379,8 @@ try {
     await projects.p.locator('[data-roomproject]').first().click();
     const roomFile = await downloaded(projects.p, () => projects.p.locator('#roomExport').click());
     check(
-      roomFile.projectVersion === (hasDesignOptions(roomFile) ? 13 : 10),
+      roomFile.projectVersion ===
+        (hasRefinements(roomFile) ? 14 : hasDesignOptions(roomFile) ? 13 : 10),
       'room export includes captured feature metadata',
     );
     same(roomFile.projects[0], first, 'room export preserves whole project snapshot');

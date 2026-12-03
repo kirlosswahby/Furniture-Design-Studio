@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import { buildHtml } from '../../scripts/build.mjs';
@@ -111,6 +112,7 @@ try {
     !(await p.locator('#freeValidation').textContent()).includes('تداخل فعلي'),
   );
   const before = JSON.stringify(await read());
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   for (const id of ['freeHideFaces', 'freeHideBack', 'freeGhost', 'freeExplode', 'freeOpen']) {
     const canvas = await p.locator('#freeCanvas').evaluate((e) => e.toDataURL());
     await p.locator('#' + id).click();
@@ -142,7 +144,8 @@ try {
   const backup = JSON.parse((await download(p, '#freeSave')).toString('utf8'));
   check(
     'backup includes cells and back settings',
-    backup.freeDesignerVersion === (hasDesignOptions(backup) ? 17 : 16) &&
+    backup.freeDesignerVersion ===
+      (hasRefinements(backup) ? 18 : hasDesignOptions(backup) ? 17 : 16) &&
       backup.item.state.layout.version === 8 &&
       backup.item.state.layout.cells.length === 2 &&
       backup.item.state.backConfig.mode === 'groove',
@@ -173,6 +176,7 @@ try {
   assert.deepEqual(await read(), backup.item.state);
   check('undo restores cell config and all physical cuts', true);
   await p.locator('#freeGhost').click();
+  await p.locator('#designerMore').evaluate((el) => (el.open = true));
   await p.locator('#freeOpen').click();
   await p.evaluate(() => {
     document.querySelector('#free .leftcol').scrollTop = 0;

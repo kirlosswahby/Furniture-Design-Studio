@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
 import { pathToFileURL } from 'node:url';
@@ -188,7 +189,8 @@ try {
   await p.locator('#roomExport').click();
   const downloaded = JSON.parse(await readFile(await (await event).path(), 'utf8'));
   check(
-    downloaded.projectVersion === (hasDesignOptions(downloaded) ? 13 : 8) &&
+    downloaded.projectVersion ===
+      (hasRefinements(downloaded) ? 14 : hasDesignOptions(downloaded) ? 13 : 8) &&
       downloaded.projects[0].rooms.length === 1,
     'self-contained project room backup',
   );
@@ -256,7 +258,11 @@ try {
     order = capturedProject.orders[0];
   const imported = decodeProjectBackup(
     JSON.stringify({
-      projectVersion: hasDesignOptions(capturedProject) ? 13 : 8,
+      projectVersion: hasRefinements(capturedProject)
+        ? 14
+        : hasDesignOptions(capturedProject)
+          ? 13
+          : 8,
       projects: [capturedProject],
     }),
     [capturedProject],
@@ -338,7 +344,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_21_0.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_22_0.html')).href,
     );
   } catch (e) {
     if (

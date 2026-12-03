@@ -1,3 +1,4 @@
+import { hasRefinements } from '../domain/design-options.js';
 import { hasDesignOptions } from '../domain/design-options.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
 import { hasDesignerFeatures } from '../domain/designer-tools.js';
@@ -11,13 +12,14 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 14, library: 10, project: 13, free: 17 });
+export const backupVersions = Object.freeze({ unit: 15, library: 11, project: 14, free: 18 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
 }
 /** Select only the envelope version; retain every stored item and design field verbatim. */
 export function unitBackupVersion(items) {
+  if (hasRefinements(items)) return 15;
   if (items.some((x) => hasDesignOptions(x.data))) return 14;
   if (items.some((x) => hasDrawerGroove(x.data))) return 13;
   if (items.some((x) => hasKitchenFeatures(x.data))) return 12;
@@ -41,7 +43,9 @@ export function decodeUnitBackup(text, filename = 'design.json') {
   return incoming.map((item) => {
     if (!item?.data) throw Error('بيانات وحدة ناقصة.');
     validateDesignData(item.data);
-    if (hasDesignOptions(item.data) && data.version !== 14)
+    if (hasRefinements(item.data) && data.version !== 15)
+      throw Error('ضبط الأدراج والضلف يحتاج وحدات15.');
+    if (hasDesignOptions(item.data) && !(data.version >= 14))
       throw Error('إعدادات العمق والظهر تحتاج غلاف وحدات14.');
     if (hasDrawerGroove(item.data) && !(data.version >= 13))
       throw Error('المفحار يحتاج غلاف وحدات13.');
@@ -54,14 +58,16 @@ export function decodeLibraryBackup(text) {
   const data = JSON.parse(text);
   if (
     data.libraryVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.libraryVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.libraryVersion)
   )
     throw Error('إصدار مكتبة غير مدعوم.');
   if (!Array.isArray(data.templates) || (!data.templates.length && !data.freeDesigns?.length))
     throw Error('المكتبة فارغة أو غير صالحة.');
   if (hasDrawerGroove([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 9))
     throw Error('المفحار يحتاج غلاف مكتبة9.');
-  if (hasDesignOptions([data.templates, data.freeDesigns]) && data.libraryVersion !== 10)
+  if (hasRefinements([data.templates, data.freeDesigns]) && data.libraryVersion !== 11)
+    throw Error('الضبط الجديد يحتاج مكتبة11.');
+  if (hasDesignOptions([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 10))
     throw Error('إعدادات العمق والظهر تحتاج غلاف مكتبة10.');
   const regular = data.templates.map((item) => {
     validateDesignData(item?.data);
@@ -94,11 +100,15 @@ export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(data.freeDesignerVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(
+      data.freeDesignerVersion,
+    )
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
   const s = validateFreeData(data.item?.state || data.state);
-  if (hasDesignOptions(s) && data.freeDesignerVersion !== 17)
+  if (hasRefinements(s) && data.freeDesignerVersion !== 18)
+    throw Error('ضبط الأدراج والضلف يحتاج حر18.');
+  if (hasDesignOptions(s) && !(data.freeDesignerVersion >= 17))
     throw Error('إعدادات العمق والظهر تحتاج غلاف حر17.');
   if (hasDrawerGroove(s) && !(data.freeDesignerVersion >= 16))
     throw Error('المفحار يحتاج غلاف تصميم حر16.');
@@ -128,12 +138,14 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (hasDesignOptions(data.projects) && data.projectVersion !== 13)
+  if (hasRefinements(data.projects) && data.projectVersion !== 14)
+    throw Error('الضبط الجديد يحتاج مشاريع14.');
+  if (hasDesignOptions(data.projects) && !(data.projectVersion >= 13))
     throw Error('إعدادات العمق والظهر تحتاج غلاف مشاريع13.');
   if (hasDrawerGroove(data.projects) && !(data.projectVersion >= 12))
     throw Error('المفحار يحتاج غلاف مشاريع12.');
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(data.projectVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(data.projectVersion) ||
     !Array.isArray(data.projects)
   )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');

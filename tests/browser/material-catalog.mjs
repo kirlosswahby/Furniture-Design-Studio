@@ -132,6 +132,7 @@ try {
   await p.locator('#materialGroup_back').selectOption('MAT-0002');
   await p.locator('#materialGroup_body').selectOption('MAT-0004');
   await p.locator('#materialGroup_bottom').selectOption('MAT-0005');
+  await p.locator('#assemblyAccessories').evaluate((el) => (el.open = true));
   await p.locator('#accessoryGroup_slide').selectOption('ACC-0005');
   await p.locator('#applyAssemblyMaterials').click();
   await p.locator('#freePlanConfirm').click();

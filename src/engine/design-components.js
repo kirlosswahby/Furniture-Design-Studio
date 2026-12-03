@@ -1,3 +1,5 @@
+import { validateDesignOptions } from '../domain/design-options.js';
+import { setSelectedDoorHinge } from './door-selection.js';
 import { internalDrawerForArea } from './internal-drawers.js';
 import { designerTools, newDesignerId, validateDesignerTools } from '../domain/designer-tools.js';
 import {
@@ -63,6 +65,25 @@ export function captureComponent(s, spaceId, name) {
       'احفظ مكوّن الأدراج الداخلية من خليّتها نفسها؛ لا تُهمل تجهيزًا متداخلًا عند الحفظ.',
     );
   const cfg = structuredClone(config);
+  const vertical =
+    s.drawerVerticalMin ?? s.sourceDocument?.model.drawerVerticalMin ?? config.drawerVerticalMin;
+  if (vertical === 20) cfg.drawerVerticalMin = 20;
+  if (inner && vertical === 20) inner.drawerVerticalMin = 20;
+  const faces = s.panels
+    .filter(
+      (p) =>
+        p.meta?.role === 'face' &&
+        p.meta.drawer === undefined &&
+        !p.meta.sliding &&
+        p.x + p.w / 2 >= area.x &&
+        p.x + p.w / 2 <= area.x + area.w &&
+        p.y + p.h / 2 >= area.y &&
+        p.y + p.h / 2 <= area.y + area.h,
+    )
+    .sort((a, b) => a.x - b.x);
+  const leafHinges = faces.some((p) => s.partSettings?.[p.id]?.hinge !== undefined)
+    ? faces.map((p) => p.meta.hinge)
+    : null;
   for (const key of [
     'id',
     'space',
@@ -79,6 +100,7 @@ export function captureComponent(s, spaceId, name) {
     id: 'CMP_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
     name: name.trim(),
     settings: cfg,
+    ...(leafHinges ? { leafHinges } : {}),
     shelves: shelves.length,
     recess: shelves[0]?.z ?? 0,
     shelfPattern: shelves
@@ -88,6 +110,16 @@ export function captureComponent(s, spaceId, name) {
   };
 }
 export function validateComponent(c) {
+  if (c?.settings) validateDesignOptions(c.settings);
+  if (c?.innerDrawers) validateDesignOptions(c.innerDrawers);
+  if (
+    c?.leafHinges &&
+    (c.settings?.mode !== 'door' ||
+      !Array.isArray(c.leafHinges) ||
+      c.leafHinges.length !== (c.settings.doors || 1) ||
+      c.leafHinges.some((h) => !['left', 'right'].includes(h)))
+  )
+    throw Error('اتجاهات ضلف المكون غير صالحة.');
   if (
     !c ||
     c.version !== 1 ||
@@ -176,6 +208,21 @@ export function applyComponent(input, spaceId, component) {
   }
   designerTools(out);
   if (c.innerDrawers) out = setInternalDrawers(out, spaceId, c.innerDrawers);
+  if (c.leafHinges) {
+    const faces = out.panels
+      .filter(
+        (p) =>
+          p.cellSpace === spaceId &&
+          p.meta?.role === 'face' &&
+          p.meta.drawer === undefined &&
+          !p.meta.sliding,
+      )
+      .sort((a, b) => a.x - b.x);
+    if (faces.length !== c.leafHinges.length)
+      throw Error('تعذر مطابقة ضلف المكون؛ لم يطبق التعديل.');
+    for (let i = 0; i < faces.length; i++)
+      out = setSelectedDoorHinge(out, faces[i].id, c.leafHinges[i]);
+  }
   return out;
 }
 export function setInternalDrawers(input, spaceId, config) {

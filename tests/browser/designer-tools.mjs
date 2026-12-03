@@ -1,3 +1,4 @@
+import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -97,6 +98,7 @@ async function designScenario(url, offline) {
       +(await p.locator('#advCellW').inputValue()) === 400,
       'public lock survives whole-unit resize',
     );
+    await p.locator('#designerMore').evaluate((el) => (el.open = true));
     await p.locator('#advMeasureOpen').click();
     await p.locator('#advMeasureA').selectOption('TP_left');
     await p.locator('#advMeasureB').selectOption('TP_divider0');
@@ -142,7 +144,8 @@ async function designScenario(url, offline) {
     let exported = await save(p, 'Designer 19 synthetic');
     s = decodeFreeBackup(JSON.stringify(exported));
     check(
-      exported.freeDesignerVersion === (hasDesignOptions(exported) ? 17 : 15),
+      exported.freeDesignerVersion ===
+        (hasRefinements(exported) ? 18 : hasDesignOptions(exported) ? 17 : 15),
       'advanced unit uses protected JSON envelope15',
     );
     const lock = s.designerTools.locks[0],
@@ -157,7 +160,9 @@ async function designScenario(url, offline) {
     await p.locator('#advInnerRecess').fill('3');
     await p.locator('#advInnerApply').click();
     await confirm(p);
+    await p.locator('#designerMore').evaluate((el) => (el.open = true));
     await p.locator('#advDoorsOnly').click();
+    await p.locator('#designerMore').evaluate((el) => (el.open = true));
     await p.locator('#advInnerView').click();
     check(
       await p.locator('#advInnerView').isVisible(),
@@ -258,7 +263,7 @@ async function designScenario(url, offline) {
     await p.locator('#projectsBtn').click();
     const backup = await downloaded(p, () => p.locator('#projectExport').click());
     check(
-      backup.projectVersion === (hasDesignOptions(backup) ? 13 : 12),
+      backup.projectVersion === (hasRefinements(backup) ? 14 : hasDesignOptions(backup) ? 13 : 12),
       'project export protects drawer groove semantics',
     );
     check(
@@ -271,7 +276,7 @@ async function designScenario(url, offline) {
     await p.locator('#libraryBtn').click();
     const lib = await downloaded(p, () => p.locator('#exportLibrary').click());
     check(
-      lib.libraryVersion === (hasDesignOptions(lib) ? 10 : 9),
+      lib.libraryVersion === (hasRefinements(lib) ? 11 : hasDesignOptions(lib) ? 10 : 9),
       'actual library producer chooses groove envelope9',
     );
     check(
@@ -324,7 +329,7 @@ async function roomScenario(url, offline) {
     await p.locator('#projectsBtn').click();
     await p.locator('#projectFile').setInputFiles(
       upload('room.json', {
-        projectVersion: hasDesignOptions(project) ? 13 : 10,
+        projectVersion: hasRefinements(project) ? 14 : hasDesignOptions(project) ? 13 : 10,
         projects: [project],
       }),
     );
@@ -388,7 +393,7 @@ async function roomScenario(url, offline) {
     );
     const backup = await downloaded(p, () => p.locator('#roomExport').click());
     check(
-      backup.projectVersion === (hasDesignOptions(backup) ? 13 : 11),
+      backup.projectVersion === (hasRefinements(backup) ? 14 : hasDesignOptions(backup) ? 13 : 11),
       'room export uses same feature envelope11',
     );
     check(
@@ -404,8 +409,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_21_0.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_21_0.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_22_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

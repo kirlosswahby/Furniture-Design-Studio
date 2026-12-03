@@ -1,3 +1,4 @@
+import { fitDrawerVertical } from './drawer-vertical.js';
 import { rearGap, interiorBackLimit } from '../domain/design-options.js';
 import {
   drawerBottomDepth,
@@ -961,6 +962,26 @@ export function createCalculationContext(input) {
       let bx = openingX + clearance,
         by = fy + m.drawerBottomOffset,
         bz = frontSetback;
+      if (m.drawerVerticalMin === 20) {
+        const fit = fitDrawerVertical({
+          by,
+          height: boxH,
+          under: m.drawerBottomMode === 'under' ? bottomT : 0,
+          floor: cellY,
+          ceiling: cellY + cellH,
+          faceBottom: fy,
+          faceTop: fy + frontH,
+          minHeight: bottomT + 15,
+          floorGap:
+            m.drawerVerticalFloor === false || (!m.hasBottom && Math.abs(cellY) < 0.01) ? 0 : 20,
+          ceilingGap:
+            m.drawerVerticalCeiling === false || (!m.hasTop && Math.abs(cellY + cellH - H) < 0.01)
+              ? 0
+              : 20,
+        });
+        by = fit.by;
+        boxH = fit.height;
+      }
       if (
         by - (m.drawerBottomMode === 'under' ? bottomT : 0) < cellY + 3 ||
         by + boxH > cellY + cellH - 3 ||
