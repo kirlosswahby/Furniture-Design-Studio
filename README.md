@@ -1,5 +1,7 @@
-<!-- Current release: v1.23.1 opening controls; prior releases retained. -->
-# Furniture Design Studio — v1.23.1
+<!-- Current release: v1.24.0 repeated-piece nesting; prior releases retained. -->
+# Furniture Design Studio — v1.24.0
+
+**v1.24.0:** مرشح إضافي للقطع المتكررة ضمن التحسين المتقدم، مع الاحتفاظ بالمحرك السابق وأفضل نتيجة صحيحة. ثبت تحسن البواقي في بعض الاختبارات، ولم يثبت تقليل عدد الألواح في مجموعة المقارنة. [التقرير وجدول المقارنة](docs/REPEAT_NESTING_v1_24_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_24_0.html).
 
 **v1.23.1:** إصلاح الفتح والغلق العام والمحدد مع أسماء أزرار تعكس الحالة، وقاع درج سفلي افتراضي للوحدات الجديدة، وإضافة الأرفف من إعدادات الخلية. [الدليل والاختبارات](docs/OPEN_CLOSE_v1_23_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_23_1.html).
 

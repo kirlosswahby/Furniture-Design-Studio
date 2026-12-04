@@ -1,3 +1,4 @@
+import { repeatKey, repeatedGroups, gridChoices } from './nesting-repeat-grid.js';
 import { grainMatchBlocks } from './grain-match.js';
 import { stockOptions, groupKey, allowedOrientations, EPS, splitRect } from './nesting-contract.js';
 export function packSequence(
@@ -10,12 +11,22 @@ export function packSequence(
     random = () => 0,
     restricted = 1,
     maxSheets = Infinity,
+    repeatBatch = 0,
+    deadline = Infinity,
   } = {},
 ) {
   const stock = stockOptions(settings),
     used = new Map(),
     sheets = [];
-  for (const part of grainMatchBlocks(items, settings.kerf)) {
+  const workItems = grainMatchBlocks(items, settings.kerf),
+    pending = repeatBatch ? new Set(workItems) : null,
+    groups = repeatBatch ? repeatedGroups(workItems) : null;
+  for (const part of workItems) {
+    if (pending && !pending.has(part)) continue;
+    if (repeatBatch && Date.now() > deadline) throw Error('انتهت ميزانية مرشح التكرار.');
+    const available = repeatBatch
+      ? (groups.get(repeatKey(part)) || [part]).filter((p) => pending.has(p))
+      : [part];
     const choices = [];
     for (let si = 0; si < sheets.length + stock.length; si++) {
       const existing = si < sheets.length,
@@ -47,7 +58,11 @@ export function packSequence(
             },
           ];
       for (let fi = 0; fi < free.length; fi++)
-        for (const op of allowedOrientations(part, settings, product)) {
+        for (const op of allowedOrientations(part, settings, product).flatMap((o) =>
+          repeatBatch
+            ? gridChoices(o, free[fi], available.length, settings.kerf, repeatBatch)
+            : [o],
+        )) {
           const r = free[fi],
             dx = r.w - op.l,
             dy = r.h - op.w;
@@ -69,6 +84,7 @@ export function packSequence(
             product,
             existing,
             fit,
+            batchCount: op.batchCount || 1,
             rank: rank < 0 ? stock.length : rank,
             cost,
           });
@@ -78,6 +94,7 @@ export function packSequence(
       (a, b) =>
         Number(b.existing) - Number(a.existing) ||
         (!a.existing ? (stockRank.length ? a.rank - b.rank : a.cost - b.cost) : 0) ||
+        (repeatBatch ? b.batchCount - a.batchCount : 0) ||
         a.fit - b.fit ||
         a.si - b.si ||
         a.fi - b.fi ||
@@ -158,7 +175,38 @@ export function packSequence(
       if (dy > EPS) cut('H', r.y + w);
       if (dx > EPS) cut('V', r.x + l);
     }
-    if (part.matchMembers) {
+    if (chosen.op.batchCount > 1) {
+      const { columns, rows, itemL, itemW } = chosen.op,
+        members = available.slice(0, chosen.op.batchCount);
+      let rowRect = r,
+        index = 0;
+      for (let row = 0; row < rows; row++) {
+        r = rowRect;
+        if (row < rows - 1) {
+          cut('H', r.y + itemW);
+          rowRect = sh.free.pop();
+        }
+        let columnRect = r;
+        for (let col = 0; col < columns; col++) {
+          r = columnRect;
+          if (col < columns - 1) {
+            cut('V', r.x + itemL);
+            columnRect = sh.free.pop();
+          }
+          const member = members[index++];
+          sh.tree.nodes[r.node].partCode = member.code;
+          sh.placements.push({
+            code: member.code,
+            x: r.x,
+            y: r.y,
+            L: itemL,
+            W: itemW,
+            rotated: chosen.op.rotated,
+          });
+          pending.delete(member);
+        }
+      }
+    } else if (part.matchMembers) {
       const rotated = chosen.op.rotated,
         vertical = (part.matchAxis === 'L') !== rotated;
       const ordered =
@@ -189,6 +237,7 @@ export function packSequence(
         rotated: chosen.op.rotated,
       });
     }
+    pending?.delete(part);
     sh.free.sort((a, b) => a.y - b.y || a.x - b.x);
   }
   return sheets;

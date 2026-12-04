@@ -423,8 +423,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_23_1.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_23_1.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_24_0.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_24_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

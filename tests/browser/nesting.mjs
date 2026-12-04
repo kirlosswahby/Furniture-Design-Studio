@@ -15,6 +15,19 @@ const check = (x, m) => {
   assert.ok(x, m);
   count++;
 };
+async function trackRepeatWorker(page) {
+  await page.addInitScript(() => {
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', ({ data }) => {
+          if (data.type === 'done') window.repeatWorkerResult = data;
+        });
+      }
+    };
+  });
+}
 async function flow(p, diagnostic = false) {
   const answers = ['1', 'Nesting drawers'];
   p.on('dialog', (d) =>
@@ -155,11 +168,17 @@ try {
     release = await prod.newPage(),
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_23_1.html');
+  await trackRepeatWorker(release);
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_24_0.html');
   await prod.setOffline(true);
   await flow(release);
+  await release.locator('#nestQuality').selectOption('advanced');
   await release.locator('#optimizeSheets').click();
   await complete(release);
+  check(
+    await release.evaluate(() => repeatWorkerResult.repeatAttempts > 0),
+    'production offline worker evaluates repeat grids',
+  );
   check(
     (await release.locator('#nestAudit').textContent()).includes('Guillotine'),
     'production offline worker produces validated cuts',
@@ -172,13 +191,19 @@ try {
   await prod.close();
   // Actual file launch is a mandatory gate on official Linux and Windows CI.
   const file = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
+  await trackRepeatWorker(file);
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_23_1.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_24_0.html', import.meta.url).href,
     );
     await flow(file);
+    await file.locator('#nestQuality').selectOption('advanced');
     await file.locator('#optimizeSheets').click();
     await complete(file);
+    check(
+      await file.evaluate(() => repeatWorkerResult.repeatAttempts > 0),
+      'file worker evaluates repeat grids',
+    );
     count++;
     console.log('nesting file:// Worker passed');
   } catch (e) {

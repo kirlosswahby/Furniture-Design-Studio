@@ -1,3 +1,4 @@
+import { repeatedGroups } from './nesting-repeat-grid.js';
 import { legacyNestOrder } from './nesting-legacy.js';
 import { grainMatchBlocks } from './grain-match.js';
 import {
@@ -218,7 +219,59 @@ export function* searchNesting(rows, settings, options = {}) {
       phase: 'search',
     };
   }
-  return { layouts: best, attempts, evacuations, elapsedMs: Date.now() - started };
+  // The reference search runs unchanged first. Repeats use only its remaining time;
+  // stopping/cancellation always retains the best already validated reference plan.
+  let repeatAttempts = 0,
+    repeatImprovements = 0;
+  if (
+    options.repeatBlocks !== false &&
+    Date.now() - started < budget &&
+    [...repeatedGroups(items).values()].some((g) => g.length > 1)
+  ) {
+    const deadline = Math.min(
+      started + budget,
+      Date.now() + (Number.isFinite(budget) ? Math.max(30, budget * 0.15) : Infinity),
+    );
+    const byFrequency = [...items];
+    const groups = repeatedGroups(items),
+      counts = new Map([...groups.values()].flatMap((list) => list.map((p) => [p, list.length]))),
+      frequency = (p) => counts.get(p) || 1;
+    byFrequency.sort((a, b) => frequency(b) - frequency(a) || b.L * b.W - a.L * a.W);
+    const variants = [1, 2, 3, 1, 4, 2, 3, 4];
+    for (let j = 0; j < variants.length && Date.now() < deadline; j++) {
+      repeatAttempts++;
+      try {
+        const order = j % 2 ? byFrequency : bestOrder;
+        const plan = packSequence(order, settings, {
+          repeatBatch: variants[j],
+          score: j % 3,
+          split: j % 4,
+          stockRank: ranks[j % ranks.length],
+          deadline,
+        });
+        if (accept(plan, order)) {
+          repeatImprovements++;
+          yield {
+            layouts: best,
+            metrics: planMetrics(best, settings),
+            attempts,
+            evacuations,
+            repeatAttempts,
+            repeatImprovements,
+            phase: 'repeat',
+          };
+        }
+      } catch {}
+    }
+  }
+  return {
+    layouts: best,
+    attempts,
+    evacuations,
+    repeatAttempts,
+    repeatImprovements,
+    elapsedMs: Date.now() - started,
+  };
 }
 export function runNesting(rows, settings, options = {}) {
   const it = searchNesting(rows, settings, options);

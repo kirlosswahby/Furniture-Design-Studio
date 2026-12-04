@@ -316,3 +316,12 @@ assert.equal(
   'c14d3423779af8813c701580fd7318ea477db4ec7e043bd25a597654c8a3c536',
   'v1.23.0 must remain unchanged',
 );
+
+const reference1231 = await readFile(
+  new URL('../furniture_design_studio_v1_23_1.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha256').update(reference1231).digest('hex'),
+  '94ba37cecc9105bc0afcbbddea7b3c469ee6c833f346494e07a5e30e309e6d83',
+  'v1.23.1 historical release changed',
+);
