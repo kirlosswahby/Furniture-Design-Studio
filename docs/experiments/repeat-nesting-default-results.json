@@ -1,0 +1,817 @@
+{
+  "seed": 1901,
+  "timeBudgetMs": 5000,
+  "iterations": 160,
+  "results": [
+    {
+      "name": "مطبخ 8 وحدات",
+      "pieces": 108,
+      "before": {
+        "sheets": 12,
+        "area": 35721600,
+        "piecesArea": 26534464.6,
+        "utilization": 0.7428128807220282,
+        "reusableArea": 7009625.49,
+        "largestReusable": 1616400,
+        "cuts": 194,
+        "cost": 0,
+        "fragments": 95,
+        "ms": 938
+      },
+      "after": {
+        "sheets": 12,
+        "area": 35721600,
+        "piecesArea": 26534464.6,
+        "utilization": 0.7428128807220282,
+        "reusableArea": 7009625.49,
+        "largestReusable": 1616400,
+        "cuts": 194,
+        "cost": 0,
+        "fragments": 95,
+        "ms": 934
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 1495,
+          "afterMs": 934
+        },
+        {
+          "beforeMs": 938,
+          "afterMs": 1165
+        },
+        {
+          "beforeMs": 854,
+          "afterMs": 913
+        }
+      ]
+    },
+    {
+      "name": "ست وحدات أرفف متطابقة",
+      "pieces": 66,
+      "before": {
+        "sheets": 9,
+        "area": 26791200,
+        "piecesArea": 19909812,
+        "utilization": 0.7431474514019529,
+        "reusableArea": 5220222,
+        "largestReusable": 430800,
+        "cuts": 98,
+        "cost": 0,
+        "fragments": 41,
+        "ms": 379
+      },
+      "after": {
+        "sheets": 9,
+        "area": 26791200,
+        "piecesArea": 19909812,
+        "utilization": 0.7431474514019529,
+        "reusableArea": 5220222,
+        "largestReusable": 430800,
+        "cuts": 98,
+        "cost": 0,
+        "fragments": 41,
+        "ms": 390
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 380,
+          "afterMs": 390
+        },
+        {
+          "beforeMs": 364,
+          "afterMs": 384
+        },
+        {
+          "beforeMs": 379,
+          "afterMs": 610
+        }
+      ]
+    },
+    {
+      "name": "قطع متكررة",
+      "pieces": 72,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 8755200,
+        "utilization": 0.7352862133834991,
+        "reusableArea": 2433147,
+        "largestReusable": 329574,
+        "cuts": 122,
+        "cost": 0,
+        "fragments": 54,
+        "ms": 522
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 8755200,
+        "utilization": 0.7352862133834991,
+        "reusableArea": 2433147,
+        "largestReusable": 329574,
+        "cuts": 122,
+        "cost": 0,
+        "fragments": 54,
+        "ms": 531
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 659,
+          "afterMs": 557
+        },
+        {
+          "beforeMs": 522,
+          "afterMs": 519
+        },
+        {
+          "beforeMs": 508,
+          "afterMs": 531
+        }
+      ]
+    },
+    {
+      "name": "طويلة وضيقة",
+      "pieces": 35,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 6378000,
+        "utilization": 0.5356423004568664,
+        "reusableArea": 5003940,
+        "largestReusable": 860400,
+        "cuts": 44,
+        "cost": 0,
+        "fragments": 13,
+        "ms": 154
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 6378000,
+        "utilization": 0.5356423004568664,
+        "reusableArea": 5025996,
+        "largestReusable": 2066680,
+        "cuts": 49,
+        "cost": 0,
+        "fragments": 17,
+        "ms": 205
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 1,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 152,
+          "afterMs": 161
+        },
+        {
+          "beforeMs": 171,
+          "afterMs": 213
+        },
+        {
+          "beforeMs": 154,
+          "afterMs": 205
+        }
+      ]
+    },
+    {
+      "name": "عروق مقيدة",
+      "pieces": 28,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 9429700,
+        "utilization": 0.7919326122010212,
+        "reusableArea": 1909063,
+        "largestReusable": 254024,
+        "cuts": 54,
+        "cost": 0,
+        "fragments": 30,
+        "ms": 131
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 9429700,
+        "utilization": 0.7919326122010212,
+        "reusableArea": 1909063,
+        "largestReusable": 254024,
+        "cuts": 54,
+        "cost": 0,
+        "fragments": 30,
+        "ms": 151
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 136,
+          "afterMs": 128
+        },
+        {
+          "beforeMs": 128,
+          "afterMs": 151
+        },
+        {
+          "beforeMs": 131,
+          "afterMs": 184
+        }
+      ]
+    },
+    {
+      "name": "سماكات وخامات",
+      "pieces": 36,
+      "before": {
+        "sheets": 5,
+        "area": 14884000,
+        "piecesArea": 9985600,
+        "utilization": 0.6708949207202365,
+        "reusableArea": 4255704,
+        "largestReusable": 1504800,
+        "cuts": 66,
+        "cost": 0,
+        "fragments": 35,
+        "ms": 159
+      },
+      "after": {
+        "sheets": 5,
+        "area": 14884000,
+        "piecesArea": 9985600,
+        "utilization": 0.6708949207202365,
+        "reusableArea": 4261795,
+        "largestReusable": 2204400,
+        "cuts": 55,
+        "cost": 0,
+        "fragments": 24,
+        "ms": 174
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 1,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 159,
+          "afterMs": 207
+        },
+        {
+          "beforeMs": 159,
+          "afterMs": 174
+        },
+        {
+          "beforeMs": 161,
+          "afterMs": 170
+        }
+      ]
+    },
+    {
+      "name": "حدود اللوح وسلاح3",
+      "pieces": 3,
+      "before": {
+        "sheets": 2,
+        "area": 5953600,
+        "piecesArea": 5798340,
+        "utilization": 0.9739216608438592,
+        "reusableArea": 0,
+        "largestReusable": 0,
+        "cuts": 2,
+        "cost": 0,
+        "fragments": 0,
+        "ms": 7
+      },
+      "after": {
+        "sheets": 2,
+        "area": 5953600,
+        "piecesArea": 5798340,
+        "utilization": 0.9739216608438592,
+        "reusableArea": 0,
+        "largestReusable": 0,
+        "cuts": 2,
+        "cost": 0,
+        "fragments": 0,
+        "ms": 6
+      },
+      "repeatAttempts": 0,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 7,
+          "afterMs": 6
+        },
+        {
+          "beforeMs": 7,
+          "afterMs": 5
+        },
+        {
+          "beforeMs": 6,
+          "afterMs": 6
+        }
+      ]
+    },
+    {
+      "name": "عشوائي بذرة 47",
+      "pieces": 35,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 9413079,
+        "utilization": 0.7905367340768611,
+        "reusableArea": 1882516,
+        "largestReusable": 212715,
+        "cuts": 70,
+        "cost": 0,
+        "fragments": 36,
+        "ms": 202
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 9413079,
+        "utilization": 0.7905367340768611,
+        "reusableArea": 1882516,
+        "largestReusable": 212715,
+        "cuts": 70,
+        "cost": 0,
+        "fragments": 36,
+        "ms": 211
+      },
+      "repeatAttempts": 0,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 240,
+          "afterMs": 211
+        },
+        {
+          "beforeMs": 202,
+          "afterMs": 211
+        },
+        {
+          "beforeMs": 202,
+          "afterMs": 212
+        }
+      ]
+    },
+    {
+      "name": "حالة خفض عدد الألواح — بذرة 18 مختارة",
+      "pieces": 22,
+      "before": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 3300240,
+        "utilization": 0.82506,
+        "reusableArea": 208622,
+        "largestReusable": 77363,
+        "cuts": 44,
+        "cost": 0,
+        "fragments": 23,
+        "ms": 119
+      },
+      "after": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 3300240,
+        "utilization": 0.82506,
+        "reusableArea": 208622,
+        "largestReusable": 77363,
+        "cuts": 44,
+        "cost": 0,
+        "fragments": 23,
+        "ms": 118
+      },
+      "repeatAttempts": 0,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 185,
+          "afterMs": 134
+        },
+        {
+          "beforeMs": 118,
+          "afterMs": 118
+        },
+        {
+          "beforeMs": 119,
+          "afterMs": 113
+        }
+      ]
+    },
+    {
+      "name": "كميات متبقية 7 و13 و5",
+      "pieces": 25,
+      "before": {
+        "sheets": 1,
+        "area": 2976800,
+        "piecesArea": 2472279,
+        "utilization": 0.8305156543939801,
+        "reusableArea": 363012,
+        "largestReusable": 98532,
+        "cuts": 35,
+        "cost": 0,
+        "fragments": 10,
+        "ms": 102
+      },
+      "after": {
+        "sheets": 1,
+        "area": 2976800,
+        "piecesArea": 2472279,
+        "utilization": 0.8305156543939801,
+        "reusableArea": 363012,
+        "largestReusable": 98532,
+        "cuts": 35,
+        "cost": 0,
+        "fragments": 10,
+        "ms": 106
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 102,
+          "afterMs": 106
+        },
+        {
+          "beforeMs": 164,
+          "afterMs": 98
+        },
+        {
+          "beforeMs": 102,
+          "afterMs": 108
+        }
+      ]
+    },
+    {
+      "name": "تكرار عشوائي 11",
+      "pieces": 48,
+      "before": {
+        "sheets": 3,
+        "area": 8930400,
+        "piecesArea": 6046524,
+        "utilization": 0.6770720236495565,
+        "reusableArea": 2471123,
+        "largestReusable": 1381820,
+        "cuts": 63,
+        "cost": 0,
+        "fragments": 16,
+        "ms": 280
+      },
+      "after": {
+        "sheets": 3,
+        "area": 8930400,
+        "piecesArea": 6046524,
+        "utilization": 0.6770720236495565,
+        "reusableArea": 2525743,
+        "largestReusable": 650628,
+        "cuts": 58,
+        "cost": 0,
+        "fragments": 13,
+        "ms": 267
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 1,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 280,
+          "afterMs": 272
+        },
+        {
+          "beforeMs": 288,
+          "afterMs": 267
+        },
+        {
+          "beforeMs": 264,
+          "afterMs": 266
+        }
+      ]
+    },
+    {
+      "name": "تكرار عشوائي 29",
+      "pieces": 51,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 10012380,
+        "utilization": 0.8408677102929321,
+        "reusableArea": 878565,
+        "largestReusable": 177297,
+        "cuts": 72,
+        "cost": 0,
+        "fragments": 25,
+        "ms": 300
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 10012380,
+        "utilization": 0.8408677102929321,
+        "reusableArea": 1187448,
+        "largestReusable": 408000,
+        "cuts": 64,
+        "cost": 0,
+        "fragments": 17,
+        "ms": 295
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 1,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 300,
+          "afterMs": 306
+        },
+        {
+          "beforeMs": 291,
+          "afterMs": 295
+        },
+        {
+          "beforeMs": 300,
+          "afterMs": 294
+        }
+      ]
+    },
+    {
+      "name": "تكرار عشوائي 47",
+      "pieces": 54,
+      "before": {
+        "sheets": 3,
+        "area": 8930400,
+        "piecesArea": 7991752,
+        "utilization": 0.8948929499238556,
+        "reusableArea": 274208,
+        "largestReusable": 67488,
+        "cuts": 74,
+        "cost": 0,
+        "fragments": 22,
+        "ms": 322
+      },
+      "after": {
+        "sheets": 3,
+        "area": 8930400,
+        "piecesArea": 7991752,
+        "utilization": 0.8948929499238556,
+        "reusableArea": 274208,
+        "largestReusable": 67488,
+        "cuts": 74,
+        "cost": 0,
+        "fragments": 22,
+        "ms": 324
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 322,
+          "afterMs": 324
+        },
+        {
+          "beforeMs": 396,
+          "afterMs": 320
+        },
+        {
+          "beforeMs": 318,
+          "afterMs": 335
+        }
+      ]
+    },
+    {
+      "name": "تكرار عشوائي 83",
+      "pieces": 60,
+      "before": {
+        "sheets": 5,
+        "area": 14884000,
+        "piecesArea": 11759884,
+        "utilization": 0.7901023918301532,
+        "reusableArea": 2261382,
+        "largestReusable": 216150,
+        "cuts": 104,
+        "cost": 0,
+        "fragments": 47,
+        "ms": 378
+      },
+      "after": {
+        "sheets": 5,
+        "area": 14884000,
+        "piecesArea": 11759884,
+        "utilization": 0.7901023918301532,
+        "reusableArea": 2352342,
+        "largestReusable": 394460,
+        "cuts": 76,
+        "cost": 0,
+        "fragments": 21,
+        "ms": 391
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 1,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 378,
+          "afterMs": 391
+        },
+        {
+          "beforeMs": 372,
+          "afterMs": 396
+        },
+        {
+          "beforeMs": 387,
+          "afterMs": 382
+        }
+      ]
+    },
+    {
+      "name": "تكرار عشوائي 101",
+      "pieces": 40,
+      "before": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 7642829,
+        "utilization": 0.6418661818059661,
+        "reusableArea": 3809829,
+        "largestReusable": 761823,
+        "cuts": 67,
+        "cost": 0,
+        "fragments": 31,
+        "ms": 204
+      },
+      "after": {
+        "sheets": 4,
+        "area": 11907200,
+        "piecesArea": 7642829,
+        "utilization": 0.6418661818059661,
+        "reusableArea": 3809829,
+        "largestReusable": 761823,
+        "cuts": 67,
+        "cost": 0,
+        "fragments": 31,
+        "ms": 206
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 201,
+          "afterMs": 206
+        },
+        {
+          "beforeMs": 204,
+          "afterMs": 203
+        },
+        {
+          "beforeMs": 252,
+          "afterMs": 286
+        }
+      ]
+    },
+    {
+      "name": "مخزون متعدد area",
+      "pieces": 19,
+      "before": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 2622000,
+        "utilization": 0.6555,
+        "reusableArea": 1010920,
+        "largestReusable": 209720,
+        "cuts": 27,
+        "cost": 40,
+        "fragments": 12,
+        "ms": 119
+      },
+      "after": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 2622000,
+        "utilization": 0.6555,
+        "reusableArea": 1010920,
+        "largestReusable": 209720,
+        "cuts": 27,
+        "cost": 40,
+        "fragments": 12,
+        "ms": 121
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 199,
+          "afterMs": 157
+        },
+        {
+          "beforeMs": 110,
+          "afterMs": 121
+        },
+        {
+          "beforeMs": 119,
+          "afterMs": 113
+        }
+      ]
+    },
+    {
+      "name": "مخزون متعدد cost",
+      "pieces": 19,
+      "before": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 2622000,
+        "utilization": 0.6555,
+        "reusableArea": 1010920,
+        "largestReusable": 209720,
+        "cuts": 27,
+        "cost": 40,
+        "fragments": 12,
+        "ms": 128
+      },
+      "after": {
+        "sheets": 4,
+        "area": 4000000,
+        "piecesArea": 2622000,
+        "utilization": 0.6555,
+        "reusableArea": 1010920,
+        "largestReusable": 209720,
+        "cuts": 27,
+        "cost": 40,
+        "fragments": 12,
+        "ms": 113
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 0,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 166,
+          "afterMs": 115
+        },
+        {
+          "beforeMs": 113,
+          "afterMs": 113
+        },
+        {
+          "beforeMs": 128,
+          "afterMs": 111
+        }
+      ]
+    },
+    {
+      "name": "مخزون متعدد count",
+      "pieces": 19,
+      "before": {
+        "sheets": 2,
+        "area": 5953600,
+        "piecesArea": 2622000,
+        "utilization": 0.44040580489115827,
+        "reusableArea": 3139860,
+        "largestReusable": 2170740,
+        "cuts": 23,
+        "cost": 64,
+        "fragments": 6,
+        "ms": 110
+      },
+      "after": {
+        "sheets": 2,
+        "area": 5953600,
+        "piecesArea": 2622000,
+        "utilization": 0.44040580489115827,
+        "reusableArea": 3140550,
+        "largestReusable": 2170740,
+        "cuts": 22,
+        "cost": 64,
+        "fragments": 5,
+        "ms": 114
+      },
+      "repeatAttempts": 8,
+      "repeatImprovements": 2,
+      "valid": true,
+      "timingSamples": [
+        {
+          "beforeMs": 110,
+          "afterMs": 119
+        },
+        {
+          "beforeMs": 133,
+          "afterMs": 113
+        },
+        {
+          "beforeMs": 108,
+          "afterMs": 114
+        }
+      ]
+    }
+  ]
+}

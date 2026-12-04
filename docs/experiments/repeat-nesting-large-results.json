@@ -1,0 +1,98 @@
+{
+  "timeBudgetMs": 500,
+  "seed": 1901,
+  "repetitions": 1,
+  "note": "Supplemental time-cap stress test, not the three-repeat main benchmark",
+  "results": [
+    {
+      "n": 300,
+      "before": {
+        "sheets": 25,
+        "area": 74420000,
+        "piecesArea": 45000000,
+        "utilization": 0.6046761623219564,
+        "reusableArea": 26790000,
+        "largestReusable": 489600,
+        "cuts": 400,
+        "cost": 0,
+        "fragments": 125,
+        "ms": 506
+      },
+      "after": {
+        "sheets": 25,
+        "area": 74420000,
+        "piecesArea": 45000000,
+        "utilization": 0.6046761623219564,
+        "reusableArea": 26790000,
+        "largestReusable": 489600,
+        "cuts": 400,
+        "cost": 0,
+        "fragments": 125,
+        "ms": 513
+      },
+      "repeatAttempts": 0,
+      "comparison": 0,
+      "valid": true
+    },
+    {
+      "n": 600,
+      "before": {
+        "sheets": 50,
+        "area": 148840000,
+        "piecesArea": 90000000,
+        "utilization": 0.6046761623219564,
+        "reusableArea": 53580000,
+        "largestReusable": 489600,
+        "cuts": 800,
+        "cost": 0,
+        "fragments": 250,
+        "ms": 513
+      },
+      "after": {
+        "sheets": 50,
+        "area": 148840000,
+        "piecesArea": 90000000,
+        "utilization": 0.6046761623219564,
+        "reusableArea": 53580000,
+        "largestReusable": 489600,
+        "cuts": 800,
+        "cost": 0,
+        "fragments": 250,
+        "ms": 502
+      },
+      "repeatAttempts": 0,
+      "comparison": 0,
+      "valid": true
+    },
+    {
+      "n": 1000,
+      "before": {
+        "sheets": 84,
+        "area": 250051200,
+        "piecesArea": 150000000,
+        "utilization": 0.5998771451606711,
+        "reusableArea": 91233600,
+        "largestReusable": 1696800,
+        "cuts": 1334,
+        "cost": 0,
+        "fragments": 418,
+        "ms": 550
+      },
+      "after": {
+        "sheets": 84,
+        "area": 250051200,
+        "piecesArea": 150000000,
+        "utilization": 0.5998771451606711,
+        "reusableArea": 91233600,
+        "largestReusable": 1696800,
+        "cuts": 1334,
+        "cost": 0,
+        "fragments": 418,
+        "ms": 529
+      },
+      "repeatAttempts": 0,
+      "comparison": 0,
+      "valid": true
+    }
+  ]
+}
