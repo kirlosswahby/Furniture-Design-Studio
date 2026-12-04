@@ -1,0 +1,409 @@
+{
+  "version": "1.25.1",
+  "runtimeCommit": "58a277b387c5f1a8adce75e09bce73134f8b425f",
+  "runtimeTree": "5f5ec94a3aeb382d4257da27c932aae5796cffbc",
+  "htmlSha256": "505f5310e6e926624f377f637ffcccfe0d549f33c74742734eeafd4fc7088bb8",
+  "priorVersion": "1.25.0",
+  "priorHtmlSha256": "0e34cfc9db9649882607086c406ff5ee2bf8b587cd576e3f9928512c71109bb1",
+  "status": "passed",
+  "workflowRunId": 47441594451,
+  "workflowUrl": "https://github.com/kirlosswahby/Furniture-Design-Studio/actions/runs/47441594451",
+  "platforms": [
+    {
+      "platform": "ubuntu-24.04",
+      "jobId": 145420448210,
+      "unit": [
+        [
+          "tests",
+          1212
+        ],
+        [
+          "pass",
+          1212
+        ],
+        [
+          "fail",
+          0
+        ]
+      ],
+      "browserChecks": 1584,
+      "passRows": [
+        {
+          "count": 128,
+          "name": "browser checks"
+        },
+        {
+          "count": 39,
+          "name": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "name": "free cell browser checks"
+        },
+        {
+          "count": 27,
+          "name": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "name": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "name": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 54,
+          "name": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "name": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "name": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "name": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 17,
+          "name": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "name": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "name": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "name": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "name": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "name": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "name": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "name": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "name": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "name": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "name": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "name": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "name": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "name": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "name": "drawer-bottom groove browser checks"
+        },
+        {
+          "count": 170,
+          "name": "audit repair production browser checks"
+        },
+        {
+          "count": 50,
+          "name": "back stock and groove review browser checks"
+        },
+        {
+          "count": 74,
+          "name": "design sync and migration browser checks"
+        },
+        {
+          "count": 54,
+          "name": "unified settings browser checks"
+        },
+        {
+          "count": 42,
+          "name": "designer polish browser checks"
+        },
+        {
+          "count": 38,
+          "name": "settings organization browser checks"
+        },
+        {
+          "count": 40,
+          "name": "open/close and new defaults browser checks"
+        },
+        {
+          "count": 66,
+          "name": "manufacturing costing and edge revision browser checks"
+        },
+        {
+          "count": 28,
+          "name": "portrait print and trim stability browser checks"
+        }
+      ],
+      "fileGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed",
+        "Audit repairs file:// S01/S02/S03 correct values, cuts, profile transition and undo passed",
+        "Back and groove file:// offline split, larger sheet, drill volume and undo passed",
+        "Design sync file:// offline migration, source ownership, point measure and overall depth passed",
+        "Unified settings file:// offline source, manufacturing, undo, persistence and contextual controls passed",
+        "Designer polish file:// offline materials, Delete, hinge and vertical clearance passed",
+        "Settings organization file:// offline passed",
+        "Open/close file:// offline passed",
+        "Manufacturing1250 file:// offline costing, edge revision and Worker passed",
+        "Print1251 file:// portrait PDF, trim5 and incumbent worker passed"
+      ],
+      "engineering": true,
+      "nesting": true
+    },
+    {
+      "platform": "windows-2022",
+      "jobId": 145420448572,
+      "unit": [
+        [
+          "tests",
+          1212
+        ],
+        [
+          "pass",
+          1212
+        ],
+        [
+          "fail",
+          0
+        ]
+      ],
+      "browserChecks": 1584,
+      "passRows": [
+        {
+          "count": 128,
+          "name": "browser checks"
+        },
+        {
+          "count": 39,
+          "name": "Free Studio browser checks"
+        },
+        {
+          "count": 28,
+          "name": "free cell browser checks"
+        },
+        {
+          "count": 27,
+          "name": "group and unified save browser checks"
+        },
+        {
+          "count": 18,
+          "name": "hardware, clearance and toolbar browser checks"
+        },
+        {
+          "count": 18,
+          "name": "nested design and thumbnail browser checks"
+        },
+        {
+          "count": 54,
+          "name": "unified workspace, project revision, manufacturing and persistence browser checks"
+        },
+        {
+          "count": 14,
+          "name": "contextual cell and edge browser checks"
+        },
+        {
+          "count": 20,
+          "name": "folding, depth, redistribution and front split browser checks"
+        },
+        {
+          "count": 23,
+          "name": "draft, batch, category, fixed piece and focus view browser checks"
+        },
+        {
+          "count": 17,
+          "name": "nesting browser checks"
+        },
+        {
+          "count": 25,
+          "name": "appearance browser checks"
+        },
+        {
+          "count": 31,
+          "name": "catalog integration browser checks"
+        },
+        {
+          "count": 20,
+          "name": "plinth material, migration and manufacturing browser checks"
+        },
+        {
+          "count": 36,
+          "name": "desk, drawer planner, workshop, hardware and machining browser checks"
+        },
+        {
+          "count": 19,
+          "name": "sliding and anchored resize browser checks"
+        },
+        {
+          "count": 49,
+          "name": "room workspace browser checks"
+        },
+        {
+          "count": 48,
+          "name": "room interaction and appliance browser checks"
+        },
+        {
+          "count": 37,
+          "name": "kitchen catalog defaults, blind corner and fitting browser checks"
+        },
+        {
+          "count": 19,
+          "name": "room magnet and clipboard browser checks"
+        },
+        {
+          "count": 67,
+          "name": "full system public engineering workflow checks"
+        },
+        {
+          "count": 151,
+          "name": "JSON producer and full round-trip browser checks"
+        },
+        {
+          "count": 34,
+          "name": "manufacturing preflight browser checks"
+        },
+        {
+          "count": 74,
+          "name": "designer flexibility, installation and trace browser checks"
+        },
+        {
+          "count": 26,
+          "name": "drawer-bottom groove browser checks"
+        },
+        {
+          "count": 170,
+          "name": "audit repair production browser checks"
+        },
+        {
+          "count": 50,
+          "name": "back stock and groove review browser checks"
+        },
+        {
+          "count": 74,
+          "name": "design sync and migration browser checks"
+        },
+        {
+          "count": 54,
+          "name": "unified settings browser checks"
+        },
+        {
+          "count": 42,
+          "name": "designer polish browser checks"
+        },
+        {
+          "count": 38,
+          "name": "settings organization browser checks"
+        },
+        {
+          "count": 40,
+          "name": "open/close and new defaults browser checks"
+        },
+        {
+          "count": 66,
+          "name": "manufacturing costing and edge revision browser checks"
+        },
+        {
+          "count": 28,
+          "name": "portrait print and trim stability browser checks"
+        }
+      ],
+      "fileGates": [
+        "file:// passed",
+        "nesting file:// Worker passed",
+        "materials file:// passed",
+        "room file:// WebGL passed",
+        "room devices file:// passed",
+        "kitchen file:// picker and fitting passed",
+        "JSON round-trip file:// all five cases passed",
+        "Preflight file:// offline issue, measured clearance and nesting export passed",
+        "Designer tools file:// all eight feature workflows and worker passed",
+        "Drawer groove file:// adjustable 8/10mm, under mode and JSON round trip passed",
+        "Audit repairs file:// S01/S02/S03 correct values, cuts, profile transition and undo passed",
+        "Back and groove file:// offline split, larger sheet, drill volume and undo passed",
+        "Design sync file:// offline migration, source ownership, point measure and overall depth passed",
+        "Unified settings file:// offline source, manufacturing, undo, persistence and contextual controls passed",
+        "Designer polish file:// offline materials, Delete, hinge and vertical clearance passed",
+        "Settings organization file:// offline passed",
+        "Open/close file:// offline passed",
+        "Manufacturing1250 file:// offline costing, edge revision and Worker passed",
+        "Print1251 file:// portrait PDF, trim5 and incumbent worker passed"
+      ],
+      "engineering": true,
+      "nesting": true
+    }
+  ],
+  "local": {
+    "unitPass": 1212,
+    "browserChecks": 1170,
+    "browserWorkflows": 34,
+    "directFile": "blocked locally; passed mandatory strict platform gates"
+  },
+  "syntheticRaisedBase": {
+    "baseY": 60,
+    "baseThickness": 18,
+    "frontY": 62,
+    "frontHeight": 244,
+    "perimeterReveal": 2,
+    "betweenFronts": 2
+  },
+  "trim": {
+    "newOrderDefault": 5,
+    "preserveStoredValues": true,
+    "referenceTests": [
+      5,
+      9.5,
+      0
+    ],
+    "previousTrim": 10,
+    "kerf": 3
+  },
+  "print": {
+    "paper": "A4 portrait",
+    "actualPdfVerified": true,
+    "pagesPerSheet": 1,
+    "dataMutation": false
+  },
+  "limits": [
+    "Existing captured orders are not regenerated; reissue corrected units explicitly",
+    "Reference stability retains strict quality comparison and does not forbid beneficial legal rotation",
+    "Software validation does not certify physical machine/supplier settings"
+  ]
+}
