@@ -37,7 +37,8 @@ async function run(url, offline) {
     await p.locator('#free details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
     await p.locator('#freeSpaceTarget').selectOption(freeRegions(s)[0].id);
     await p.locator('#freeSpaceTarget').dispatchEvent('change');
-    assert.equal(await p.locator('#advInnerBottomMode').inputValue(), 'groove');
+    assert.equal(await p.locator('#advInnerBottomMode').inputValue(), 'under');
+    await p.locator('#advInnerBottomMode').selectOption('groove');
     assert.equal(await p.locator('#advInnerBottomGroove').inputValue(), '8');
     checks += 2;
     for (const [id, val] of [
@@ -108,7 +109,7 @@ async function run(url, offline) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
+  await run(server.url + '/dist/furniture_design_studio_v1_23_1.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

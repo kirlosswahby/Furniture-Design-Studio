@@ -1,3 +1,4 @@
+import { togglePart, closeAll } from '../rendering/open-state.js';
 import {
   generalManufacturing,
   applyGeneralManufacturing,
@@ -67,6 +68,7 @@ export function mountWorkspaceTools({
   $('workspaceCatalog').value = 'base2';
   $('workspaceLoadTemplate').onclick = () =>
     act(() => {
+      closeAll(view);
       const t = templates.find((t) => t[1] === $('workspaceCatalog').value);
       preview(
         resolveFreeLayout({
@@ -83,6 +85,7 @@ export function mountWorkspaceTools({
       );
     });
   const loadCard = (item, data) => {
+    closeAll(view);
     const n =
       data.documentType === 'free'
         ? structuredClone(data.state)
@@ -268,10 +271,9 @@ export function mountWorkspaceTools({
   };
   $('workspaceOpenPart').onclick = () => {
     const p = read().panels.find((p) => p.id === selected());
-    if (!p || p.meta?.role !== 'face') return alert('اختر ضلفة أو واجهة درج.');
-    view.openedIds ??= new Set();
-    const key = p.motionGroup || p.id;
-    view.openedIds.has(key) ? view.openedIds.delete(key) : view.openedIds.add(key);
+    if (!p || !['face', 'drawerbox'].includes(p.meta?.role))
+      return alert('اختر ضلفة أو واجهة أو صندوق درج.');
+    togglePart(view, p, read().panels);
     redraw();
   };
   $('workspaceProject').onclick = () => onProject?.();

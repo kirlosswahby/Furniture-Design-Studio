@@ -366,7 +366,7 @@ export function mountDesignerTools({
           ['Recess', 'recess'],
         ])
           $('advInner' + id).value = q?.[key] ?? '';
-        $('advInnerBottomMode').value = q ? (q.bottomMode ?? 'inside') : 'groove';
+        $('advInnerBottomMode').value = q ? (q.bottomMode ?? 'inside') : 'under';
         $('advInnerBottomGroove').value = q?.bottomGroove ?? 8;
         $('advInnerBottomRise').value = q?.bottomRise ?? 10;
         $('advInnerCount').value = q?.count ?? 2;

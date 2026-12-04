@@ -20,6 +20,7 @@ export function createFreeRenderer(bindings) {
       measurement = null,
     } = bindings.state();
     if ($('free').hidden) return;
+    bindings.onView?.(view, freeSelected, freeState);
     const c = freeCanvas,
       rect = c.getBoundingClientRect();
     if (rect.width < 5) return;

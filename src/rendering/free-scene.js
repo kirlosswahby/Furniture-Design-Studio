@@ -1,3 +1,4 @@
+import { partOpen } from './open-state.js';
 import { drawerGrooveJoint } from '../engine/drawer-bottom.js';
 import { fittingMeshes } from './fittings.js';
 import {
@@ -269,11 +270,7 @@ export function displayPartMesh(source, state, view = {}) {
     p.y += Math.sign((p.owner || p).y + (p.owner || p).h / 2 - state.H / 2) * 30;
   }
   const parent = p.owner || p;
-  const isDrawer = p.meta?.drawer !== undefined || p.meta?.role === 'drawerbox';
-  const open =
-    view.open ||
-    view.openedIds?.has(p.motionGroup || parent.id) ||
-    (isDrawer ? view.drawersOpen : view.doorsOpen);
+  const open = partOpen(view, p);
   const door =
     !p.fixed &&
     !p.meta?.blindFixed &&

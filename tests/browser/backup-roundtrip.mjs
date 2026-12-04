@@ -142,7 +142,7 @@ function reindexed(expected, actual) {
   return q;
 }
 try {
-  const url = server.url + '/dist/furniture_design_studio_v1_23_0.html';
+  const url = server.url + '/dist/furniture_design_studio_v1_23_1.html';
   for (const c of backupCases()) await ordinaryRoundTrip(c, url);
   // Retained native editor paths: diagnostic setup only, then actual save/export buttons.
   const legacy = await pageAt(server.url + '/work/test.html');

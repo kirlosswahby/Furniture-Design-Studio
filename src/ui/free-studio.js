@@ -1,3 +1,4 @@
+import { closeAll, toggleAll, anyOpen, partOpen } from '../rendering/open-state.js';
 import { mountSettingsOrganization } from './settings-organization.js';
 import {
   localDefaults,
@@ -133,6 +134,18 @@ export function createFreeStudio({
     invalidIds = [];
   const canvas = $('freeCanvas'),
     renderer = createFreeRenderer({
+      onView(view, id, state) {
+        const p = state.panels.find((p) => p.id === id),
+          active = !!p && ['face', 'drawerbox'].includes(p.meta?.role),
+          open = active && partOpen(view, p);
+        $('freeOpen').textContent = anyOpen(view) ? 'غلق الكل' : 'فتح الكل';
+        $('freeOpen').classList.toggle('active', anyOpen(view));
+        $('freeOpen').setAttribute('aria-pressed', String(anyOpen(view)));
+        $('workspaceOpenPart').disabled = !active;
+        $('workspaceOpenPart').textContent = open ? 'غلق المحدد' : 'فتح المحدد';
+        $('workspaceOpenPart').classList.toggle('active', open);
+        $('workspaceOpenPart').setAttribute('aria-pressed', String(open));
+      },
       canvas,
       element: $,
       derive: (p) => context.freeDerived(p),
@@ -816,7 +829,8 @@ export function createFreeStudio({
     ['freeHardware', 'hardware'],
   ])
     $(id).onclick = () => {
-      view[key] = !view[key];
+      if (key === 'open') toggleAll(view);
+      else view[key] = !view[key];
       $(id).classList.toggle('active', view[key]);
       $(id).setAttribute('aria-pressed', String(view[key]));
       projected = renderer.draw();
@@ -923,6 +937,8 @@ export function createFreeStudio({
       );
       if (calculateFreeDesign(next).issues.length)
         throw Error(calculateFreeDesign(next).issues.join(' | '));
+      closeAll(view);
+      view.explode = false;
       history.clear();
       pieceIds.clear();
       state = resolveFreeLayout({ ...next, autoEdgeVersion: 1 });
@@ -937,6 +953,8 @@ export function createFreeStudio({
     if (state.panels.length && !confirm('بدء تصميم جديد؟ احفظ التصميم الحالي أولاً.')) return;
     history.clear();
     pieceIds.clear();
+    closeAll(view);
+    view.explode = false;
     state = fresh();
     selected = null;
     target = null;
@@ -1294,6 +1312,8 @@ export function createFreeStudio({
     try {
       const next = decodeFreeBackup(await file.text());
       if (state.panels.length && !confirm('استبدال التصميم المفتوح بالتصميم المستورد؟')) return;
+      closeAll(view);
+      view.explode = false;
       state = next;
       editingId = null;
       projectLink = null;
@@ -1613,6 +1633,8 @@ export function createFreeStudio({
     },
   });
   window.addEventListener('fds-confirm-new', () => {
+    closeAll(view);
+    view.explode = false;
     state = fresh();
     editingId = null;
     projectLink = null;
@@ -1649,6 +1671,8 @@ export function createFreeStudio({
     },
     startNew() {
       if (state.panels.length && !confirm('بدء وحدة جديدة؟ احفظ التعديلات الحالية أولاً.')) return;
+      closeAll(view);
+      view.explode = false;
       state = fresh();
       editingId = null;
       projectLink = null;
@@ -1661,6 +1685,8 @@ export function createFreeStudio({
       render(true);
     },
     openTemplate(document, name, identity = null, fresh = false) {
+      closeAll(view);
+      view.explode = false;
       try {
         document = catalogDocument(document, catalogStore.read());
       } catch (e) {
@@ -1686,6 +1712,8 @@ export function createFreeStudio({
       render();
     },
     openSaved(item, identity = null) {
+      closeAll(view);
+      view.explode = false;
       state = validateFreeData(item.state);
       if (!state.materialSet || state.materialSet.version === 1)
         try {

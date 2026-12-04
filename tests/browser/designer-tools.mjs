@@ -1,3 +1,4 @@
+import { hasDrawerGroove } from '../../src/domain/drawer-bottom.js';
 import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
@@ -268,7 +269,14 @@ async function designScenario(url, offline) {
     await p.locator('#projectsBtn').click();
     const backup = await downloaded(p, () => p.locator('#projectExport').click());
     check(
-      backup.projectVersion === (hasRefinements(backup) ? 14 : hasDesignOptions(backup) ? 13 : 12),
+      backup.projectVersion ===
+        (hasRefinements(backup)
+          ? 14
+          : hasDesignOptions(backup)
+            ? 13
+            : hasDrawerGroove(backup)
+              ? 12
+              : 11),
       'project export protects drawer groove semantics',
     );
     check(
@@ -281,7 +289,8 @@ async function designScenario(url, offline) {
     await p.locator('#libraryBtn').click();
     const lib = await downloaded(p, () => p.locator('#exportLibrary').click());
     check(
-      lib.libraryVersion === (hasRefinements(lib) ? 11 : hasDesignOptions(lib) ? 10 : 9),
+      lib.libraryVersion ===
+        (hasRefinements(lib) ? 11 : hasDesignOptions(lib) ? 10 : hasDrawerGroove(lib) ? 9 : 8),
       'actual library producer chooses groove envelope9',
     );
     check(
@@ -414,8 +423,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_23_0.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_23_1.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_23_1.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

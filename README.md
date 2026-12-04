@@ -1,5 +1,7 @@
-<!-- Current release: v1.23.0 unified settings; prior releases retained. -->
-# Furniture Design Studio — v1.23.0
+<!-- Current release: v1.23.1 opening controls; prior releases retained. -->
+# Furniture Design Studio — v1.23.1
+
+**v1.23.1:** إصلاح الفتح والغلق العام والمحدد مع أسماء أزرار تعكس الحالة، وقاع درج سفلي افتراضي للوحدات الجديدة، وإضافة الأرفف من إعدادات الخلية. [الدليل والاختبارات](docs/OPEN_CLOSE_v1_23_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_23_1.html).
 
 **v1.23.0:** تنظيم الإعدادات وإزالة المدخلات المكررة، وقواعد تصنيع عامة بتطبيق صريح وتخصيصات للخلايا، وتحديث مباشر للإعدادات العادية. [دليل الأماكن والتوافق والاختبارات](docs/SETTINGS_ORGANIZATION_v1_23_0_AR.md). [ملف التشغيل](furniture_design_studio_v1_23_0.html).
 

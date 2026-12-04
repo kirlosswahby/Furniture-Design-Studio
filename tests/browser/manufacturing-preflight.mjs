@@ -216,7 +216,7 @@ async function run(url, offline = false) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_23_0.html');
+  await run(server.url + '/dist/furniture_design_studio_v1_23_1.html');
   const probe = await browser.newPage();
   let blocked = false;
   try {

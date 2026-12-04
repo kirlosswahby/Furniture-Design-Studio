@@ -37,7 +37,7 @@ export function generalManufacturing(state) {
           G: 2,
           doorGap: 2,
           faceGap: 2,
-          drawerBottomMode: 'groove',
+          drawerBottomMode: 'under',
           drawerBottomGroove: 8,
           FT: state.materialSet?.front.T ?? state.T,
           drawerT: (state.materialSet?.drawers || state.materialSet?.body)?.T ?? 18,

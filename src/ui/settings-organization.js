@@ -334,6 +334,33 @@ export function mountSettingsOrganization({
     if ($('freeCellBottomMode').value === 'groove' && !Number($('freeCellBottomGroove').value))
       $('freeCellBottomGroove').value = 8;
   });
+  const cellShelfBox = make('details');
+  cellShelfBox.id = 'cellShelfAddition';
+  cellShelfBox.append(make('summary', 'إضافة أرفف داخل الخلية'));
+  const countLabel = make('label', 'عدد الأرفف الجديدة'),
+    count = make('input');
+  count.id = 'cellShelfCount';
+  count.type = 'number';
+  count.min = 1;
+  count.max = 20;
+  count.value = 1;
+  countLabel.append(count);
+  const recessLabel = make('label', 'ارتداد الأرفف عن الواجهة مم'),
+    recess = make('input');
+  recess.id = 'cellShelfRecess';
+  recess.type = 'number';
+  recess.min = 0;
+  recess.value = generalManufacturing(read()).shelfRecess ?? 0;
+  recessLabel.append(recess);
+  const addCellButton = make('button', 'معاينة إضافة الأرفف للخلية');
+  addCellButton.id = 'cellShelfAdd';
+  addCellButton.onclick = () => {
+    $('freeCellShelfCount').value = count.value;
+    $('freeCellShelfRecess').value = recess.value;
+    $('freeCellShelvesApply').click();
+  };
+  cellShelfBox.append(countLabel, recessLabel, addCellButton);
+  cellBody.append(cellShelfBox);
   $('freeCellApply').textContent = 'معاينة تغيير نوع التجهيز أو عدده';
   const liveIds = new Set([
     ...Object.values(manufacturingFields).map((v) => v[1]),
@@ -351,6 +378,7 @@ export function mountSettingsOrganization({
       configs = ids().flatMap((id) => cellConfigurations(read(), id));
     if (configs.length && configs.every((c) => c.mode === mode && c.mode !== 'open')) liveCell?.();
   });
+  $('advInnerBottomMode').addEventListener('change', () => refresh());
   $('freeCellMode').addEventListener('change', () => {
     const state = read(),
       prior = ids().flatMap((id) => cellConfigurations(state, id)),
@@ -417,8 +445,12 @@ export function mountSettingsOrganization({
         ' (' +
         (custom ? 'محلي' : 'يتبع الوحدة') +
         ')';
-      c.field.hidden = !custom;
-      c.row.hidden = c.key === 'drawerBottomGroove' && $('advInnerBottomMode').value !== 'groove';
+      const relevant =
+        !(c.key === 'drawerBottomGroove' && $('advInnerBottomMode').value !== 'groove') &&
+        !(c.key === 'drawerBottomRise' && $('advInnerBottomMode').value === 'under');
+      c.field.hidden = !custom || !relevant;
+      c.row.hidden =
+        !relevant || (c.key === 'drawerBottomGroove' && $('advInnerBottomMode').value !== 'groove');
     }
 
     for (const id of ['freeCellThickness', 'freeCellDrawerT', 'freeCellBottomT'])
