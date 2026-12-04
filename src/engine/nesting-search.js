@@ -1,3 +1,4 @@
+import { adaptTrimIncumbent } from './nesting-trim-incumbent.js';
 import { compactBottomCandidates } from './nesting-bottom-compact.js';
 import { repeatedGroups } from './nesting-repeat-grid.js';
 import { legacyNestOrder } from './nesting-legacy.js';
@@ -56,6 +57,20 @@ export function* searchNesting(rows, settings, options = {}) {
     }
     return false;
   };
+  if (options.incumbent?.length && options.incumbentSettings) {
+    try {
+      const adapted = adaptTrimIncumbent(
+        options.incumbent,
+        items,
+        options.incumbentSettings,
+        settings,
+      );
+      accept(
+        adapted,
+        adapted.flatMap((sh) => sh.placements.map((p) => items.find((q) => q.code === p.code))),
+      );
+    } catch {}
+  }
   if (options.incumbent?.length) {
     try {
       const p = prepareIncumbent(options.incumbent, items, settings, validateSheetPlan, replayCuts);

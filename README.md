@@ -1,5 +1,7 @@
-<!-- Current release: v1.25.0 manufacturing costing and edge review; prior releases retained. -->
-# Furniture Design Studio — v1.25.0
+<!-- Current release: v1.25.1 portrait cutting print and raised-base clearance; prior releases retained. -->
+# Furniture Design Studio — v1.25.1
+
+**v1.25.1:** طباعة ألواح A4 بالطول دون قائمة القطع الخارجية، وإصلاح تغطية الواجهات فوق القاعدة المرفوعة، وهامش5مم للأوامر الجديدة، وإعادة فحص مرجع التوزيع السابق عند تقليل الهامش. [الدليل والاختبارات](docs/PRINT_CLEARANCE_v1_25_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_25_1.html).
 
 **v1.25.0:** ملخص خامات وتكلفة في التصنيع، وشريط حرف بالكتالوج، وتعديل حواف القطعة من اللوح مع مراجعة أمر جديدة وإعادة توزيع تلقائية. إصلاح شريط الأرفف الجديدة، واحتواء أسماء القطع داخل حدودها، وتجميع سفلي محافظ ضمن التحسين المتقدم. [الدليل والاختبارات](docs/MANUFACTURING_v1_25_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_25_0.html).
 

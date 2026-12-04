@@ -14,7 +14,11 @@ export function createNestingJob() {
   }
   return {
     stop,
-    start(rows, settings, { progress, done, error, stillCurrent = () => true, incumbent }) {
+    start(
+      rows,
+      settings,
+      { progress, done, error, stillCurrent = () => true, incumbent, incumbentSettings },
+    ) {
       stop(false);
       best = null;
       finish = done;
@@ -56,7 +60,7 @@ export function createNestingJob() {
       };
       // Hard UI-side stop even if the worker is inside a long candidate evaluation.
       timer = setTimeout(() => stop(true), (settings.timeMs || 5000) + 3000);
-      worker.postMessage({ rows, settings, incumbent });
+      worker.postMessage({ rows, settings, incumbent, incumbentSettings });
     },
   };
 }

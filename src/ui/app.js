@@ -1,3 +1,4 @@
+import { sheetPrint } from '../rendering/sheet-print.js';
 import { hasFactoryFeatures } from '../domain/factory-features.js';
 import { mountFactoryEdgeEdit } from './factory-edge-edit.js';
 import { mountManufacturingCost } from './manufacturing-cost.js';
@@ -2887,7 +2888,7 @@ $('createOrder').onclick = () => {
       sheetL: 2440,
       sheetW: 1220,
       kerf: 3,
-      trim: 10,
+      trim: 5,
       grainLock: false,
       mode: 'workshop',
     },
@@ -3448,6 +3449,7 @@ $('optimizeSheets').onclick = () => {
   nestingJob.start(parts, settings, {
     stillCurrent: valid,
     incumbent: o.layouts,
+    incumbentSettings: o.settings,
     progress: (data) => {
       if (data.layouts) validateSheetPlan(data.layouts, parts, settings);
       $('nestProgress').textContent =
@@ -3772,16 +3774,7 @@ $('factorySheetPrint').onclick = () => {
     return alert(e.message);
   }
 
-  const partByCode = new Map(o.parts.map((p) => [p.code, p]));
-  let html =
-    `<h1>مخططات قص ${escapeHtml(o.projectName)} — ${o.code}</h1><p>هام: يجب مراجعة ترتيب القص الفعلي، والهوامش واتجاه العروق قبل التشغيل.</p>` +
-    o.layouts
-      .map((sh) => {
-        let scale = Math.min(650 / sh.L, 370 / sh.W);
-        return `<div class="page"><h2>لوح ${sh.id}: ${escapeHtml(sh.material)} · ${sh.T} مم · ${sh.L} × ${sh.W} مم</h2><svg class="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sh.L * scale} ${sh.W * scale}" width="${sh.L * scale}" height="${sh.W * scale}" style="border:1px solid black;background:#fff4df">${sh.placements.map((p) => `<rect x="${p.x * scale}" y="${p.y * scale}" width="${p.L * scale}" height="${p.W * scale}" fill="#dfc49c" stroke="black"/>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}${nestingLabel(partByCode.get(p.code), p, scale, 'print' + o.layouts.indexOf(sh) + '-' + sh.placements.indexOf(p))}`).join('')}</svg><p>${sh.placements.map((p) => escapeHtml(p.code) + ': ' + p.L + ' × ' + p.W).join(' | ')}</p></div>`;
-      })
-      .join('');
-  openPrintDocument(html);
+  openPrintDocument(sheetPrint(o));
 };
 
 function freeSaved() {

@@ -184,7 +184,10 @@ export function frontBounds(state, spaces, cell, cfg) {
     top = cell.y + cell.h - gap;
   if (cfg.mount !== 'inset') {
     const edge = (axis, pos, outer) => {
-      if (outer) return (cfg.mount === 'full-overlay' ? T : T / 2) - gap;
+      if (outer) {
+        const thickness = typeof outer === 'number' ? outer : T;
+        return (cfg.mount === 'full-overlay' ? thickness : thickness / 2) - gap;
+      }
       const kind = axis === 'x' ? 'divider' : 'shelf',
         size = axis === 'x' ? 'w' : 'h';
       const wall = state.panels.find(
@@ -214,23 +217,51 @@ export function frontBounds(state, spaces, cell, cfg) {
       }
       return thickness / 2 - common / 2;
     };
-    left = cell.x - edge('x', cell.x, Math.abs(cell.x - T) < 0.02 || cell.x === 0);
+    const outerAt = (axis, pos, high, legacy) => {
+      const kind = axis === 'x' ? (high ? 'sideR' : 'sideL') : high ? 'top' : 'bottom',
+        size = axis === 'x' ? 'w' : 'h',
+        cross = axis === 'x' ? 'y' : 'x',
+        span = axis === 'x' ? 'h' : 'w';
+      const panel = state.panels.find(
+        (p) =>
+          p.layoutKind === kind &&
+          Math.abs(p[axis] + (high ? 0 : p[size]) - pos) < 0.02 &&
+          p[cross] <= cell[cross] + 0.02 &&
+          p[cross] + p[span] >= cell[cross] + cell[span] - 0.02,
+      );
+      return panel?.[size] || (legacy ? T : 0);
+    };
+    left =
+      cell.x -
+      edge('x', cell.x, outerAt('x', cell.x, false, Math.abs(cell.x - T) < 0.02 || cell.x === 0));
     right =
       cell.x +
       cell.w +
       edge(
         'x',
         cell.x + cell.w,
-        Math.abs(cell.x + cell.w - (state.W - T)) < 0.02 || cell.x + cell.w === state.W,
+        outerAt(
+          'x',
+          cell.x + cell.w,
+          true,
+          Math.abs(cell.x + cell.w - (state.W - T)) < 0.02 || cell.x + cell.w === state.W,
+        ),
       );
-    bottom = cell.y - edge('y', cell.y, Math.abs(cell.y - T) < 0.02 || cell.y === 0);
+    bottom =
+      cell.y -
+      edge('y', cell.y, outerAt('y', cell.y, false, Math.abs(cell.y - T) < 0.02 || cell.y === 0));
     top =
       cell.y +
       cell.h +
       edge(
         'y',
         cell.y + cell.h,
-        Math.abs(cell.y + cell.h - (state.H - T)) < 0.02 || cell.y + cell.h === state.H,
+        outerAt(
+          'y',
+          cell.y + cell.h,
+          true,
+          Math.abs(cell.y + cell.h - (state.H - T)) < 0.02 || cell.y + cell.h === state.H,
+        ),
       );
   }
   return { x: left, y: bottom, w: right - left, h: top - bottom };

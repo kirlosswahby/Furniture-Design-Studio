@@ -28,7 +28,7 @@ export function independent(plan, rows, s) {
       assert.equal(q.W, q.rotated ? p.L : p.W);
       assert.equal(sh.material, p.material);
       assert.equal(sh.T, p.T);
-      if (p.grain !== 'free')
+      if (p.grain !== 'free' && (sh.grain || 'L') !== 'free')
         assert.equal(q.rotated, (p.grain === 'W') !== ((sh.grain || 'L') === 'W'));
       if (p.allowRotation === false || p.rotationAllowed === false) assert.equal(q.rotated, false);
       const i = free.findIndex(

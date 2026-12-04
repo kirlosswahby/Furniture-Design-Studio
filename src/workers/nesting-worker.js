@@ -1,7 +1,10 @@
 import { searchNesting } from '../engine/nesting-search.js';
 self.onmessage = async ({ data }) => {
   try {
-    const iterator = searchNesting(data.rows, data.settings, { incumbent: data.incumbent }),
+    const iterator = searchNesting(data.rows, data.settings, {
+        incumbent: data.incumbent,
+        incumbentSettings: data.incumbentSettings,
+      }),
       start = Date.now();
     let lastPosted = start;
     let step;
