@@ -9,14 +9,14 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   home.className = 'choice';
   home.id = 'materialsBtn';
   home.innerHTML =
-    '▦ الخامات والإكسسوارات<span>الأخشاب · المفصلات · المجاري · المقابض · الأسعار</span>';
+    '▦ الخامات والإكسسوارات<span>الأخشاب · شريط الحرف · المفصلات · المجاري · المقابض · الأسعار</span>';
   $('home').querySelector('.choices').append(home);
   const screen = document.createElement('section');
   screen.id = 'materials';
   screen.className = 'screen';
   screen.hidden = true;
   screen.innerHTML =
-    '<div class="nav"><button data-catalog-home>⌂ الرئيسية</button><h2>الخامات والإكسسوارات</h2><span class="grow"></span><button id="catalogExport">تصدير الكتالوج JSON</button><button id="catalogImport">استيراد الكتالوج</button><input id="catalogFile" type="file" accept=".json" hidden></div><div class="card"><div class="row"><button id="catalogWoodTab" class="primary">الأخشاب</button><button id="catalogAccessoryTab">الإكسسوارات</button><button id="catalogAdd">＋ إضافة بند</button></div><p class="muted">كل بند له كود ثابت. السعر الفارغ غير محدد. أسعار الخشب للوح الكامل والإكسسوارات للقطعة أو زوج المجاري. تُحفظ الوحدات والأوامر بنسخ من بيانات بنودها؛ تعديل الكتالوج لا يعيد تسعير أوامر سابقة.</p><div class="table-scroll"><table><thead id="catalogHead"></thead><tbody id="catalogRows"></tbody></table></div><p id="catalogStatus" role="status"></p></div>';
+    '<div class="nav"><button data-catalog-home>⌂ الرئيسية</button><h2>الخامات والإكسسوارات</h2><span class="grow"></span><button id="catalogExport">تصدير الكتالوج JSON</button><button id="catalogImport">استيراد الكتالوج</button><input id="catalogFile" type="file" accept=".json" hidden></div><div class="card"><div class="row"><button id="catalogWoodTab" class="primary">الأخشاب</button><button id="catalogAccessoryTab">الإكسسوارات</button><button id="catalogBandTab">شريط الحرف</button><button id="catalogAdd">＋ إضافة بند</button></div><p class="muted">كل بند له كود ثابت. السعر الفارغ غير محدد. أسعار الخشب للوح الكامل والإكسسوارات للقطعة أو زوج المجاري. تُحفظ الوحدات والأوامر بنسخ من بيانات بنودها؛ تعديل الكتالوج لا يعيد تسعير أوامر سابقة.</p><div class="table-scroll"><table><thead id="catalogHead"></thead><tbody id="catalogRows"></tbody></table></div><p id="catalogStatus" role="status"></p></div>';
   document.querySelector('main').append(screen);
   const dialog = document.createElement('dialog');
   dialog.id = 'catalogDialog';
@@ -29,6 +29,17 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   spec.innerHTML =
     '<summary>مواصفات تركيب من المورد — اختيارية</summary><label><input type="checkbox" id="catalogHasSpec"> إضافة مواصفات لهذا البند</label><label>مرجع المواصفات<input id="catalogSpecReference" maxlength="200"></label><div id="catalogSpecFields" class="two"></div><label>تركيب المفصلة<select id="catalogSpecMount"><option value="any">حسب اعتماد المورد: كلا النوعين</option><option value="inset">غاطسة</option><option value="overlay">خارجية</option></select></label><p>المواصفات أرقام تدخلها من مرجعك؛ البنود العامة بلا مواصفات لا تولد تخريمًا تلقائيًا. لتغيير مواصفات بند محفوظ أضف بندًا جديدًا.</p>';
   $('catalogAccessoryFields').after(spec);
+  const bands = document.createElement('div');
+  bands.id = 'catalogBandFields';
+  bands.className = 'two';
+  bands.innerHTML =
+    '<label>عرض الشريط مم<input id="catalogBandWidth" type="number" min="1" max="200" step=".1"></label><label>سمك الشريط مم<input id="catalogBandThickness" type="number" min=".1" max="10" step=".1"></label><label>اللون<select id="catalogBandFinish"></select></label>';
+  $('catalogPriceLabel').before(bands);
+  for (const f of finishes) $('catalogBandFinish').add(new Option(f.name, f.id));
+  $('catalogBandTab').onclick = () => {
+    tab = 'band';
+    safe(render);
+  };
   const specKinds = {
     slide: { sideClearance: 'خلوص المجرى لكل جانب مم', rearClearance: 'خلوص الصندوق الخلفي مم' },
     hinge: {
@@ -56,7 +67,7 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   }
   function specVisibility() {
     const fields = specKinds[$('catalogKind').value] || {};
-    spec.hidden = tab === 'wood' || !Object.keys(fields).length;
+    spec.hidden = tab !== 'accessory' || !Object.keys(fields).length;
     for (const el of $('catalogSpecFields').querySelectorAll('input'))
       el.closest('label').hidden = !Object.hasOwn(fields, el.id.slice(12));
     $('catalogSpecMount').closest('label').hidden = $('catalogKind').value !== 'hinge';
@@ -74,9 +85,13 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   };
   function render() {
     const c = store.read(),
-      items = tab === 'wood' ? c.woods : c.accessories;
+      items =
+        tab === 'wood'
+          ? c.woods
+          : c.accessories.filter((a) => (a.kind === 'edgeBand') === (tab === 'band'));
     $('catalogWoodTab').classList.toggle('primary', tab === 'wood');
-    $('catalogAccessoryTab').classList.toggle('primary', tab !== 'wood');
+    $('catalogAccessoryTab').classList.toggle('primary', tab === 'accessory');
+    $('catalogBandTab').classList.toggle('primary', tab === 'band');
     $('catalogHead').innerHTML =
       '<tr>' +
       [
@@ -101,7 +116,7 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
           escapeHtml(
             tab === 'wood'
               ? x.T + ' مم · ' + x.sheetL + ' × ' + x.sheetW
-              : (x.unit === 'pair' ? 'زوج' : 'قطعة') +
+              : (x.unit === 'pair' ? 'زوج' : x.unit === 'meter' ? 'متر طولي' : 'قطعة') +
                   ' · ' +
                   (x.lengthMm === null ? 'حسب التصميم' : x.lengthMm + ' مم'),
           ) +
@@ -123,17 +138,25 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
   function open(item = null) {
     editing = item?.code || null;
     $('catalogTitle').textContent =
-      (editing ? 'تعديل' : 'إضافة') + ' ' + (tab === 'wood' ? 'خامة خشب' : 'إكسسوار');
+      (editing ? 'تعديل' : 'إضافة') +
+      ' ' +
+      (tab === 'wood' ? 'خامة خشب' : tab === 'band' ? 'شريط حرف' : 'إكسسوار');
     $('catalogCode').textContent = editing || 'الكود يُنشأ تلقائيًا عند الحفظ';
     $('catalogName').value = item?.name || '';
     $('catalogPrice').value = item?.price ?? '';
     $('catalogActive').checked = item?.active ?? true;
     $('catalogWoodFields').hidden = tab !== 'wood';
-    $('catalogAccessoryFields').hidden = tab === 'wood';
+    $('catalogAccessoryFields').hidden = tab !== 'accessory';
+    bands.hidden = tab !== 'band';
+    $('catalogBandWidth').value = item?.widthMm ?? 22;
+    $('catalogBandThickness').value = item?.thicknessMm ?? 1;
+    $('catalogBandFinish').value = item?.finishId ?? 'solid-white';
+    for (const el of bands.querySelectorAll('input,select'))
+      el.disabled = tab !== 'band' || !!editing;
     for (const e of $('catalogWoodFields').querySelectorAll('input,select'))
       e.disabled = tab !== 'wood';
     for (const e of $('catalogAccessoryFields').querySelectorAll('input,select'))
-      e.disabled = tab === 'wood';
+      e.disabled = tab !== 'accessory';
     $('catalogCore').value = item?.core || 'كونتر HPL';
     $('catalogThickness').value = item?.T || 18;
     $('catalogFinish').value = item?.finishId || 'walnut';
@@ -164,7 +187,11 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
     specVisibility();
     $('catalogFormError').textContent = '';
     $('catalogPriceLabel').firstChild.textContent =
-      tab === 'wood' ? 'سعر اللوح الكامل' : 'سعر القطعة / زوج المجاري';
+      tab === 'wood'
+        ? 'سعر اللوح الكامل'
+        : tab === 'band'
+          ? 'سعر المتر الطولي'
+          : 'سعر القطعة / زوج المجاري';
     dialog.showModal();
   }
   $('catalogWoodTab').onclick = () => {
@@ -193,6 +220,16 @@ export function mountMaterialCatalog({ element: $, repository, download }) {
           sheetL: Number($('catalogL').value),
           sheetW: Number($('catalogW').value),
           sheetGrain: $('catalogGrain').value,
+        });
+      else if (tab === 'band')
+        Object.assign(item, {
+          kind: 'edgeBand',
+          unit: 'meter',
+          lengthMm: null,
+          color: '#53616e',
+          widthMm: Number($('catalogBandWidth').value),
+          thicknessMm: Number($('catalogBandThickness').value),
+          finishId: $('catalogBandFinish').value,
         });
       else
         Object.assign(item, {

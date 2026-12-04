@@ -1,5 +1,7 @@
-<!-- Current release: v1.24.0 repeated-piece nesting; prior releases retained. -->
-# Furniture Design Studio — v1.24.0
+<!-- Current release: v1.25.0 manufacturing costing and edge review; prior releases retained. -->
+# Furniture Design Studio — v1.25.0
+
+**v1.25.0:** ملخص خامات وتكلفة في التصنيع، وشريط حرف بالكتالوج، وتعديل حواف القطعة من اللوح مع مراجعة أمر جديدة وإعادة توزيع تلقائية. إصلاح شريط الأرفف الجديدة، واحتواء أسماء القطع داخل حدودها، وتجميع سفلي محافظ ضمن التحسين المتقدم. [الدليل والاختبارات](docs/MANUFACTURING_v1_25_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_25_0.html).
 
 **v1.24.0:** مرشح إضافي للقطع المتكررة ضمن التحسين المتقدم، مع الاحتفاظ بالمحرك السابق وأفضل نتيجة صحيحة. ثبت تحسن البواقي في بعض الاختبارات، ولم يثبت تقليل عدد الألواح في مجموعة المقارنة. [التقرير وجدول المقارنة](docs/REPEAT_NESTING_v1_24_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_24_0.html).
 

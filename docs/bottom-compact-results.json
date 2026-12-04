@@ -1,0 +1,226 @@
+[
+  {
+    "name": "مطبخ 8 وحدات",
+    "pieces": 108,
+    "before": {
+      "sheets": 12,
+      "area": 35721600,
+      "piecesArea": 26534464.6,
+      "utilization": 0.7428128807220282,
+      "reusableArea": 7009625.49,
+      "largestReusable": 1616400,
+      "cuts": 194,
+      "cost": 0,
+      "fragments": 95
+    },
+    "after": {
+      "sheets": 12,
+      "area": 35721600,
+      "piecesArea": 26534464.6,
+      "utilization": 0.7428128807220282,
+      "reusableArea": 7011401.49,
+      "largestReusable": 1616400,
+      "cuts": 190,
+      "cost": 0,
+      "fragments": 91
+    },
+    "accepted": 1,
+    "localMs": 86
+  },
+  {
+    "name": "قطع متكررة",
+    "pieces": 72,
+    "before": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 8755200,
+      "utilization": 0.7352862133834991,
+      "reusableArea": 2433147,
+      "largestReusable": 329574,
+      "cuts": 122,
+      "cost": 0,
+      "fragments": 54
+    },
+    "after": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 8755200,
+      "utilization": 0.7352862133834991,
+      "reusableArea": 2433147,
+      "largestReusable": 329574,
+      "cuts": 122,
+      "cost": 0,
+      "fragments": 54
+    },
+    "accepted": 0,
+    "localMs": 14
+  },
+  {
+    "name": "طويلة وضيقة",
+    "pieces": 35,
+    "before": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 6378000,
+      "utilization": 0.5356423004568664,
+      "reusableArea": 5025996,
+      "largestReusable": 2066680,
+      "cuts": 49,
+      "cost": 0,
+      "fragments": 17
+    },
+    "after": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 6378000,
+      "utilization": 0.5356423004568664,
+      "reusableArea": 5025996,
+      "largestReusable": 2066680,
+      "cuts": 49,
+      "cost": 0,
+      "fragments": 17
+    },
+    "accepted": 0,
+    "localMs": 0
+  },
+  {
+    "name": "عروق مقيدة",
+    "pieces": 28,
+    "before": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 9429700,
+      "utilization": 0.7919326122010212,
+      "reusableArea": 1909063,
+      "largestReusable": 254024,
+      "cuts": 54,
+      "cost": 0,
+      "fragments": 30
+    },
+    "after": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 9429700,
+      "utilization": 0.7919326122010212,
+      "reusableArea": 1909063,
+      "largestReusable": 254024,
+      "cuts": 54,
+      "cost": 0,
+      "fragments": 30
+    },
+    "accepted": 0,
+    "localMs": 0
+  },
+  {
+    "name": "سماكات وخامات",
+    "pieces": 36,
+    "before": {
+      "sheets": 5,
+      "area": 14884000,
+      "piecesArea": 9985600,
+      "utilization": 0.6708949207202365,
+      "reusableArea": 4261795,
+      "largestReusable": 2204400,
+      "cuts": 55,
+      "cost": 0,
+      "fragments": 24
+    },
+    "after": {
+      "sheets": 5,
+      "area": 14884000,
+      "piecesArea": 9985600,
+      "utilization": 0.6708949207202365,
+      "reusableArea": 4261795,
+      "largestReusable": 2204400,
+      "cuts": 55,
+      "cost": 0,
+      "fragments": 24
+    },
+    "accepted": 0,
+    "localMs": 0
+  },
+  {
+    "name": "حدود اللوح وسلاح3",
+    "pieces": 3,
+    "before": {
+      "sheets": 2,
+      "area": 5953600,
+      "piecesArea": 5798340,
+      "utilization": 0.9739216608438592,
+      "reusableArea": 0,
+      "largestReusable": 0,
+      "cuts": 2,
+      "cost": 0,
+      "fragments": 0
+    },
+    "after": {
+      "sheets": 2,
+      "area": 5953600,
+      "piecesArea": 5798340,
+      "utilization": 0.9739216608438592,
+      "reusableArea": 0,
+      "largestReusable": 0,
+      "cuts": 2,
+      "cost": 0,
+      "fragments": 0
+    },
+    "accepted": 0,
+    "localMs": 0
+  },
+  {
+    "name": "عشوائي بذرة 47",
+    "pieces": 35,
+    "before": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 9413079,
+      "utilization": 0.7905367340768611,
+      "reusableArea": 1882516,
+      "largestReusable": 212715,
+      "cuts": 70,
+      "cost": 0,
+      "fragments": 36
+    },
+    "after": {
+      "sheets": 4,
+      "area": 11907200,
+      "piecesArea": 9413079,
+      "utilization": 0.7905367340768611,
+      "reusableArea": 1882516,
+      "largestReusable": 212715,
+      "cuts": 70,
+      "cost": 0,
+      "fragments": 36
+    },
+    "accepted": 0,
+    "localMs": 2
+  },
+  {
+    "name": "حالة خفض عدد الألواح — بذرة 18 مختارة",
+    "pieces": 22,
+    "before": {
+      "sheets": 4,
+      "area": 4000000,
+      "piecesArea": 3300240,
+      "utilization": 0.82506,
+      "reusableArea": 208622,
+      "largestReusable": 77363,
+      "cuts": 44,
+      "cost": 0,
+      "fragments": 23
+    },
+    "after": {
+      "sheets": 4,
+      "area": 4000000,
+      "piecesArea": 3300240,
+      "utilization": 0.82506,
+      "reusableArea": 208622,
+      "largestReusable": 77363,
+      "cuts": 44,
+      "cost": 0,
+      "fragments": 23
+    },
+    "accepted": 0,
+    "localMs": 0
+  }
+]

@@ -13,7 +13,7 @@ export function manufacturingPieceMarks(part, placement, scale) {
     ? { top: edges.top, right: edges.left, bottom: edges.bottom, left: edges.right }
     : { top: edges.left, right: edges.bottom, bottom: edges.right, left: edges.top };
   const line = (x1, y1, x2, y2, color, width, dash = '') =>
-    `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+    `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${color}" stroke-width="${width}" pointer-events="none" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
   let out = '',
     offset = Math.min(3, Math.max(1, Math.min(w, h) * 0.09));
   if (bands.top) out += line(x + 1, y + offset, x + w - 1, y + offset, '#159447', 2.5);

@@ -1,3 +1,4 @@
+import { proposeMovableFrontEdges } from '../engine/free-layout.js';
 import { closeAll, toggleAll, anyOpen, partOpen } from '../rendering/open-state.js';
 import { mountSettingsOrganization } from './settings-organization.js';
 import {
@@ -1458,7 +1459,7 @@ export function createFreeStudio({
     autoEdges() {
       action(() =>
         propose(
-          resolveFreeLayout({ ...state, autoEdgeVersion: 1 }),
+          proposeMovableFrontEdges(resolveFreeLayout({ ...state, autoEdgeVersion: 1 })),
           'اقتراح الحواف المكشوفة مع حفظ اختياراتك اليدوية',
         ),
       );
@@ -1693,7 +1694,9 @@ export function createFreeStudio({
         alert('الوحدة تحتاج مراجعة قبل ربط الخامات: ' + e.message);
       }
       state = fresh
-        ? resolveFreeLayout({ ...fromCabinetDocument(document, name), autoEdgeVersion: 1 })
+        ? proposeMovableFrontEdges(
+            resolveFreeLayout({ ...fromCabinetDocument(document, name), autoEdgeVersion: 1 }),
+          )
         : fromCabinetDocument(document, name);
       editingId = null;
       projectLink = identity;

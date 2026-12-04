@@ -1,3 +1,5 @@
+import { hasFactoryFeatures } from '../domain/factory-features.js';
+import { validateCosting, manufacturingCost } from '../engine/manufacturing-cost.js';
 import { hasRefinements } from '../domain/design-options.js';
 import { hasDesignOptions } from '../domain/design-options.js';
 import { hasDrawerGroove } from '../domain/drawer-bottom.js';
@@ -138,14 +140,16 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (hasRefinements(data.projects) && data.projectVersion !== 14)
+  if (hasFactoryFeatures(data.projects) && data.projectVersion !== 15)
+    throw Error('التكلفة ومراجعة الشريط تحتاج مشاريع15.');
+  if (hasRefinements(data.projects) && data.projectVersion < 14)
     throw Error('الضبط الجديد يحتاج مشاريع14.');
   if (hasDesignOptions(data.projects) && !(data.projectVersion >= 13))
     throw Error('إعدادات العمق والظهر تحتاج غلاف مشاريع13.');
   if (hasDrawerGroove(data.projects) && !(data.projectVersion >= 12))
     throw Error('المفحار يحتاج غلاف مشاريع12.');
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(data.projectVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(data.projectVersion) ||
     !Array.isArray(data.projects)
   )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');
@@ -190,6 +194,14 @@ export function decodeProjectBackup(
       order.projectCode = newCode;
       if (!Array.isArray(order.parts) || !order.settings || !Array.isArray(order.units))
         throw Error('أمر تصنيع غير صالح.');
+      validateCosting(order.costing);
+      if (
+        order.revisionOf !== undefined &&
+        (typeof order.revisionOf !== 'string' ||
+          order.revisionOf === order.code ||
+          !copy.orders.some((o) => o.code === order.revisionOf))
+      )
+        throw Error('مرجع مراجعة التصنيع غير صالح.');
       uniqueUnitIdentities(order.units);
       for (const u of order.units) validateFitting(u.fitting);
       if (order.roomSnapshot) validateRoom(order.roomSnapshot, order.units);
@@ -214,6 +226,7 @@ export function decodeProjectBackup(
       if (order.accessories !== undefined) validateAccessoryRows(order.accessories);
       validateOrderCuts(order.parts);
       if (order.layouts?.length) validateSheetPlan(order.layouts, order.parts, order.settings);
+      if (order.costing) manufacturingCost(order);
     }
     imported.push(copy);
   }

@@ -16,8 +16,10 @@ export function materialCatalog(repository) {
     },
     import(text) {
       const data = JSON.parse(text);
-      if (![1, 2, 3].includes(data.materialsVersion)) throw Error('نسخة كتالوج غير مدعومة.');
+      if (![1, 2, 3, 4].includes(data.materialsVersion)) throw Error('نسخة كتالوج غير مدعومة.');
       const checked = validateCatalog(data.catalog);
+      if (checked.accessories.some((a) => a.kind === 'edgeBand') && data.materialsVersion < 4)
+        throw Error('شريط الحرف يحتاج غلاف كتالوج4.');
       repository.writeJson(catalogKey, checked);
       return checked;
     },

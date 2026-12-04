@@ -30,6 +30,7 @@ export function mountSettingsOrganization({
   general.id = 'organizedManufacturing';
   const detail = make('details'),
     title = make('summary', '4. إعدادات التصنيع العامة');
+  title.style.fontWeight = '700';
   detail.append(title);
   general.append(detail);
   const info = make(

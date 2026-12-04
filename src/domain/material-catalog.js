@@ -83,19 +83,28 @@ export function validateAccessory(x) {
   common(x, 'ACC');
   validateMounting(x.mounting, x.kind);
   if (
-    !['bar', 'knob', 'hinge', 'slide', 'sliding', 'leg', 'other'].includes(x.kind) ||
-    x.unit !== (x.kind === 'slide' ? 'pair' : 'piece') ||
+    !['bar', 'knob', 'hinge', 'slide', 'sliding', 'leg', 'other', 'edgeBand'].includes(x.kind) ||
+    x.unit !== (x.kind === 'slide' ? 'pair' : x.kind === 'edgeBand' ? 'meter' : 'piece') ||
     (x.lengthMm !== null &&
       (!Number.isFinite(x.lengthMm) || x.lengthMm <= 0 || x.lengthMm > 2000)) ||
     !/^#[0-9a-f]{6}$/i.test(x.color)
   )
     throw Error('بيانات الإكسسوار غير صالحة.');
+  if (
+    x.kind === 'edgeBand' &&
+    (![x.widthMm, x.thicknessMm].every((n) => Number.isFinite(n) && n > 0) ||
+      x.widthMm > 200 ||
+      x.thicknessMm > 10 ||
+      !finishById(x.finishId) ||
+      x.mounting)
+  )
+    throw Error('مواصفات شريط الحرف غير صالحة.');
   return clone(x);
 }
 export function validateCatalog(c) {
   if (
     !c ||
-    ![1, 2, 3].includes(c.version) ||
+    ![1, 2, 3, 4].includes(c.version) ||
     !Array.isArray(c.woods) ||
     !Array.isArray(c.accessories) ||
     c.woods.length > 2000 ||
@@ -116,6 +125,8 @@ export function validateCatalog(c) {
       if (seen.has(x.code)) throw Error('كود كتالوج مكرر.');
       seen.add(x.code);
     }
+  if (c.accessories.some((a) => a.kind === 'edgeBand') && c.version < 4)
+    throw Error('شريط الحرف يحتاج كتالوج إصدار4.');
   const result = clone(c);
   result.nextWood = Math.max(c.nextWood, ...c.woods.map((x) => Number(x.code.slice(4)) + 1));
   result.nextAccessory = Math.max(
@@ -133,7 +144,14 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   if (code && !old) throw Error('البند غير موجود.');
   if (old) {
     const fields =
-      kind === 'wood' ? ['core', 'T', 'finishId', 'sheetGrain'] : ['kind', 'lengthMm', 'color'];
+      kind === 'wood'
+        ? ['core', 'T', 'finishId', 'sheetGrain']
+        : [
+            'kind',
+            'lengthMm',
+            'color',
+            ...(old.kind === 'edgeBand' ? ['widthMm', 'thicknessMm', 'finishId'] : []),
+          ];
     if (
       fields.some((k) => patch[k] !== old[k]) ||
       JSON.stringify(patch.mounting) !== JSON.stringify(old.mounting)
@@ -150,7 +168,8 @@ export function saveCatalogItem(input, kind, patch, code = null) {
   (kind === 'wood' ? validateWood : validateAccessory)(item);
   if (old) list[list.indexOf(old)] = item;
   else list.push(item);
-  if (item.kind === 'sliding') c.version = 3;
+  if (item.kind === 'edgeBand') c.version = 4;
+  else if (item.kind === 'sliding') c.version = Math.max(c.version, 3);
   else if (item.mounting) c.version = Math.max(c.version, 2);
   return validateCatalog(c);
 }

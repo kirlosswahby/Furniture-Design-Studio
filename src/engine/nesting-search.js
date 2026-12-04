@@ -1,3 +1,4 @@
+import { compactBottomCandidates } from './nesting-bottom-compact.js';
 import { repeatedGroups } from './nesting-repeat-grid.js';
 import { legacyNestOrder } from './nesting-legacy.js';
 import { grainMatchBlocks } from './grain-match.js';
@@ -263,6 +264,20 @@ export function* searchNesting(rows, settings, options = {}) {
         }
       } catch {}
     }
+  }
+  if (options.compactBottom !== false && Date.now() - started < budget) {
+    const deadline = Number.isFinite(budget)
+      ? Math.min(started + budget, Date.now() + 100)
+      : Infinity;
+    for (const plan of compactBottomCandidates(best, items, settings, deadline))
+      if (accept(plan, bestOrder))
+        yield {
+          layouts: best,
+          metrics: planMetrics(best, settings),
+          attempts,
+          evacuations,
+          phase: 'compact',
+        };
   }
   return {
     layouts: best,

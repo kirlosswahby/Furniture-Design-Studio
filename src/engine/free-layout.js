@@ -744,7 +744,13 @@ export function addSpaceBoards(input, spaceId, type, count = 1) {
       edges: { top: false, bottom: false, left: true, right: false },
     });
   }
-  return resolveFreeLayout(s);
+  const existing = new Set((input.layout?.boards || input.panels).map((p) => p.id));
+  const added = new Set(s.layout.boards.filter((b) => !existing.has(b.id)).map((b) => b.id));
+  const next = resolveFreeLayout(s);
+  return proposeMovableFrontEdges(
+    next,
+    new Set(next.panels.filter((p) => added.has(p.sourceId || p.id)).map((p) => p.id)),
+  );
 }
 export function changeAssembly(input, policy, gap) {
   const s = enableLayout(input);
@@ -1681,6 +1687,40 @@ export function setBoardBinding(input, id, mode, spaceId) {
       board.autoDepth = true;
       board.binding = 'linked';
     }
+  }
+  return resolveFreeLayout(s);
+}
+
+/** A movable front is not a structural cover for an exposed shelf edge.
+ * Called only by new-piece/new-template actions or an explicit proposal, never on opening old data. */
+export function proposeMovableFrontEdges(input, onlyIds = null) {
+  if (input.autoEdgeVersion !== 1) return input;
+  const s = clone(input),
+    uncovered = {
+      ...s,
+      panels: s.panels.filter((p) => !(p.meta?.role === 'face' && !p.meta?.blindFixed)),
+    };
+  for (const p of s.panels) {
+    if (onlyIds && !onlyIds.has(p.id)) continue;
+    if (
+      !['shelf', 'divider'].includes(p.layoutKind) &&
+      !['shelf', 'divider'].includes(p.meta?.role)
+    )
+      continue;
+    const nativeOverride = s.sourceDocument?.overrides?.[(p.sourceId || p.id).replace(/^TP_/, '')];
+    if (nativeOverride && ['sides', 'l', 'w'].some((k) => Object.hasOwn(nativeOverride, k)))
+      continue;
+    const proposed = automaticEdges(uncovered, p);
+    for (const key of ['top', 'bottom', 'left', 'right'])
+      if (
+        proposed[key] &&
+        !p.edges[key] &&
+        !Object.hasOwn(s.partSettings?.[p.id]?.edges || {}, key)
+      ) {
+        s.partSettings ??= {};
+        s.partSettings[p.id] ??= {};
+        s.partSettings[p.id].edges = { ...s.partSettings[p.id].edges, [key]: true };
+      }
   }
   return resolveFreeLayout(s);
 }
