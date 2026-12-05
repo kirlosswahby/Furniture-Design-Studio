@@ -250,10 +250,10 @@ async function scenario(url, file = false) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_26_1.html');
+  await scenario(server.url + '/dist/furniture_design_studio_v1_27_0.html');
   try {
     await scenario(pathToFileURL(release).href, true);
-    console.log('PASS: v1.26.1 direct file offline manual/facade gate');
+    console.log('PASS: v1.27.0 direct file offline manual/facade gate');
   } catch (e) {
     if (
       /ERR_ACCESS_DENIED|ERR_BLOCKED_BY_ADMINISTRATOR/.test(String(e)) &&

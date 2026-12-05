@@ -1,3 +1,4 @@
+import { hasFrameAssembly } from '../domain/frame-assembly.js';
 import { hasFactoryFeatures } from '../domain/factory-features.js';
 import { hasNestingFeatures } from '../domain/nesting-features.js';
 import { validateCosting, manufacturingCost } from '../engine/manufacturing-cost.js';
@@ -15,13 +16,14 @@ import { validateFreeData } from '../engine/free-designer.js';
 import { validateOrderCuts, validateSheetPlan } from '../engine/nesting.js';
 import { projectSerial } from '../application/codes.js';
 /** Read supported old envelopes; never guess unknown future versions. */
-export const backupVersions = Object.freeze({ unit: 15, library: 11, project: 14, free: 18 });
+export const backupVersions = Object.freeze({ unit: 16, library: 12, project: 17, free: 19 });
 function version(data, key, current) {
   if (data[key] !== undefined && data[key] !== current)
     throw Error('إصدار ملف غير مدعوم: ' + data[key]);
 }
 /** Select only the envelope version; retain every stored item and design field verbatim. */
 export function unitBackupVersion(items) {
+  if (hasFrameAssembly(items)) return 16;
   if (hasRefinements(items)) return 15;
   if (items.some((x) => hasDesignOptions(x.data))) return 14;
   if (items.some((x) => hasDrawerGroove(x.data))) return 13;
@@ -46,7 +48,9 @@ export function decodeUnitBackup(text, filename = 'design.json') {
   return incoming.map((item) => {
     if (!item?.data) throw Error('بيانات وحدة ناقصة.');
     validateDesignData(item.data);
-    if (hasRefinements(item.data) && data.version !== 15)
+    if (hasFrameAssembly(item.data) && !(data.version >= 16))
+      throw Error('التركيب المستقل يحتاج غلاف وحدات16.');
+    if (hasRefinements(item.data) && !(data.version >= 15))
       throw Error('ضبط الأدراج والضلف يحتاج وحدات15.');
     if (hasDesignOptions(item.data) && !(data.version >= 14))
       throw Error('إعدادات العمق والظهر تحتاج غلاف وحدات14.');
@@ -61,14 +65,16 @@ export function decodeLibraryBackup(text) {
   const data = JSON.parse(text);
   if (
     data.libraryVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.libraryVersion)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(data.libraryVersion)
   )
     throw Error('إصدار مكتبة غير مدعوم.');
   if (!Array.isArray(data.templates) || (!data.templates.length && !data.freeDesigns?.length))
     throw Error('المكتبة فارغة أو غير صالحة.');
   if (hasDrawerGroove([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 9))
     throw Error('المفحار يحتاج غلاف مكتبة9.');
-  if (hasRefinements([data.templates, data.freeDesigns]) && data.libraryVersion !== 11)
+  if (hasFrameAssembly([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 12))
+    throw Error('التركيب المستقل يحتاج غلاف مكتبة12.');
+  if (hasRefinements([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 11))
     throw Error('الضبط الجديد يحتاج مكتبة11.');
   if (hasDesignOptions([data.templates, data.freeDesigns]) && !(data.libraryVersion >= 10))
     throw Error('إعدادات العمق والظهر تحتاج غلاف مكتبة10.');
@@ -103,13 +109,15 @@ export function decodeFreeBackup(text) {
   const data = JSON.parse(text);
   if (
     data.freeDesignerVersion !== undefined &&
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(
       data.freeDesignerVersion,
     )
   )
     throw Error('إصدار تصميم حر غير مدعوم.');
   const s = validateFreeData(data.item?.state || data.state);
-  if (hasRefinements(s) && data.freeDesignerVersion !== 18)
+  if (hasFrameAssembly(s) && !(data.freeDesignerVersion >= 19))
+    throw Error('التركيب المستقل يحتاج غلاف حر19.');
+  if (hasRefinements(s) && !(data.freeDesignerVersion >= 18))
     throw Error('ضبط الأدراج والضلف يحتاج حر18.');
   if (hasDesignOptions(s) && !(data.freeDesignerVersion >= 17))
     throw Error('إعدادات العمق والظهر تحتاج غلاف حر17.');
@@ -141,7 +149,9 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (hasNestingFeatures(data.projects) && data.projectVersion !== 16)
+  if (hasFrameAssembly(data.projects) && !(data.projectVersion >= 17))
+    throw Error('التركيب المستقل يحتاج غلاف مشاريع17.');
+  if (hasNestingFeatures(data.projects) && !(data.projectVersion >= 16))
     throw Error('اتصال ثمرة الواجهات والتوزيع اليدوي يحتاجان مشاريع16.');
   if (hasFactoryFeatures(data.projects) && !(data.projectVersion >= 15))
     throw Error('التكلفة ومراجعة الشريط تحتاج مشاريع15.');
@@ -152,7 +162,7 @@ export function decodeProjectBackup(
   if (hasDrawerGroove(data.projects) && !(data.projectVersion >= 12))
     throw Error('المفحار يحتاج غلاف مشاريع12.');
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(data.projectVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(data.projectVersion) ||
     !Array.isArray(data.projects)
   )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');

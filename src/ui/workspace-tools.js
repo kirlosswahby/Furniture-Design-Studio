@@ -1,3 +1,4 @@
+import { frameModes } from '../domain/frame-assembly.js';
 import { togglePart, closeAll } from '../rendering/open-state.js';
 import {
   generalManufacturing,
@@ -129,7 +130,6 @@ export function mountWorkspaceTools({
     },
   );
   const fields = {
-    assembly: 'bodyAssembly',
     baseType: 'bodyBase',
     baseHeight: 'bodyBaseHeight',
     baseRecess: 'bodyBaseRecess',
@@ -156,7 +156,17 @@ export function mountWorkspaceTools({
                 ? Number(e.value)
                 : e.value;
       }
-      preview(configureBody(read(), patch), 'تجميع الجسم والوزرة وشرائح الربط');
+      const s = read(),
+        m = s.sourceDocument?.model || s.bodyConfig || {},
+        old = frameModes(m),
+        top = $('bodyAssembly').value === 'top' ? 'cover' : 'between',
+        bottom = $('bodyBottomAssembly').value === 'top' ? 'cover' : 'between',
+        supported =
+          !s.sourceDocument?.template?.startsWith('studyDesk') &&
+          !s.designerTools?.installationType;
+      if (supported && (m.frameAssembly || old.top !== top || old.bottom !== bottom))
+        patch.frameAssembly = { version: 1, top, bottom };
+      preview(configureBody(s, patch), 'تجميع الجسم والوزرة وشرائح الربط');
     });
   $('workspaceBindingApply').onclick = () =>
     act(() =>
@@ -299,6 +309,8 @@ export function mountWorkspaceTools({
               ? Object.fromEntries(
                   [
                     ...Object.keys(fields),
+                    'assembly',
+                    'frameAssembly',
                     'hasBack',
                     'back',
                     'groove',
@@ -328,7 +340,16 @@ export function mountWorkspaceTools({
               finish: stored.finish ?? s.finish,
               sourceManufacturing: sourceManufacturingDefaults(stored),
               bodyConfig: Object.fromEntries(
-                [...Object.keys(fields), 'hasBack', 'back', 'groove', 'setback', 'interiorRearGap']
+                [
+                  ...Object.keys(fields),
+                  'assembly',
+                  'frameAssembly',
+                  'hasBack',
+                  'back',
+                  'groove',
+                  'setback',
+                  'interiorRearGap',
+                ]
                   .filter((k) => stored[k] !== undefined)
                   .map((k) => [k, stored[k]]),
               ),
@@ -360,6 +381,16 @@ export function mountWorkspaceTools({
       const s = read(),
         p = s.panels.find((p) => p.id === selected()),
         m = s.sourceDocument?.model || s.bodyConfig || {};
+      const mode = frameModes(m),
+        supported =
+          !s.sourceDocument?.template?.startsWith('studyDesk') &&
+          !s.designerTools?.installationType;
+      $('bodyAssemblyGroup').hidden = !supported;
+      $('bodyBottomAssemblyGroup').hidden = !supported;
+      $('bodyAssembly').value = mode.top === 'cover' ? 'top' : 'sides';
+      $('bodyBottomAssembly').value = mode.bottom === 'cover' ? 'top' : 'sides';
+      $('bodyAssembly').disabled = !m.hasTop && m.hasTop !== undefined;
+      $('bodyBottomAssembly').disabled = !m.hasBottom && m.hasBottom !== undefined;
       for (const [k, id] of Object.entries(fields)) {
         const el = $(id);
         const value =

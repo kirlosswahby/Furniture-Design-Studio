@@ -1,3 +1,6 @@
+import { frameGeometry } from './frame-assembly.js';
+import { automaticEdges } from './free-edges.js';
+import { validateFrameAssembly, frameModes } from '../domain/frame-assembly.js';
 import { fitDrawerVertical } from './drawer-vertical.js';
 import { rearGap, interiorBackLimit } from '../domain/design-options.js';
 import {
@@ -78,10 +81,31 @@ export function createCalculationContext(input) {
     bayTiers.length = model.bays;
   }
 
+  function frameThickness(id) {
+    const cfg = partConfig[id];
+    const value = cfg?.woodRef?.T ?? panelThickness(id, Number(model.T));
+    if (
+      cfg?.thickness !== undefined &&
+      (!Number.isFinite(cfg.thickness) || cfg.thickness < 6 || cfg.thickness > 35)
+    )
+      throw Error('سمك فردي غير صالح للوح الجسم: ' + id);
+    if (
+      !Number.isFinite(value) ||
+      value < 6 ||
+      value > 35 ||
+      (cfg?.woodRef && cfg.thickness !== undefined && Math.abs(cfg.thickness - value) > 0.01)
+    )
+      throw Error('سمك لوح الجسم غير صالح أو يتعارض مع خامته: ' + id);
+    return value;
+  }
+  function frame() {
+    return frameGeometry(model, frameThickness);
+  }
+
   function bayWidthInfo() {
     const n = model.bays,
       T = Number(model.T),
-      free = Number(model.W) - (model.hasLeft ? T : 0) - (model.hasRight ? T : 0) - (n - 1) * T;
+      free = frame().x1 - frame().x0 - (n - 1) * T;
     let widths = parseNums(model.bayExact);
     if (widths.length) return { free, widths };
     let ratios = parseNums(model.ratios);
@@ -107,9 +131,14 @@ export function createCalculationContext(input) {
     const tiers = bayTiers[i],
       m = model,
       T = Number(m.T),
-      base = m.baseType === 'integrated' ? Number(m.baseHeight) : 0;
-    const total =
-      Number(m.H) - (m.hasTop ? T : 0) - base - (m.hasBottom ? T : 0) - (tiers.length - 1) * T;
+      f = frame();
+    const total = m.frameAssembly
+      ? f.topBottom - f.bottomTop - (tiers.length - 1) * T
+      : Number(m.H) -
+        (m.hasTop ? T : 0) -
+        (m.baseType === 'integrated' ? Number(m.baseHeight) : 0) -
+        (m.hasBottom ? T : 0) -
+        (tiers.length - 1) * T;
     const specified = tiers.map((t) =>
       t.height === null || t.height === '' ? null : Number(t.height),
     );
@@ -121,8 +150,8 @@ export function createCalculationContext(input) {
       isInset = m.mount === 'inset';
     const first = j === 0,
       last = j === tiers.length - 1;
-    const fyL = isInset ? G : first ? G - (m.hasBottom ? T : 0) : -T / 2 + fg / 2,
-      fyR = isInset ? h - G : last ? h + (m.hasTop ? T : 0) - G : h + T / 2 - fg / 2;
+    const fyL = isInset ? G : first ? G - f.bottomT : -T / 2 + fg / 2,
+      fyR = isInset ? h - G : last ? h + f.topT - G : h + T / 2 - fg / 2;
     const available = fyR - fyL - (count - 1) * fg;
     if (available <= 0) return Array(count).fill(0);
     let vals = parseNums(c.heights || '');
@@ -282,6 +311,22 @@ export function createCalculationContext(input) {
         throw Error('راجع قيمة ' + k + '؛ لا يمكن أن تكون سالبة أو غير رقمية.');
     }
     for (let k of ['W', 'H', 'D', 'T', 'FT', 'B']) requirePositive(+m[k], k);
+    validateFrameAssembly(m.frameAssembly);
+    if (m.frameAssembly && isStudyDesk())
+      throw Error('تركيب الرأس والقاعدة المستقل يخص جسم العلبة؛ المكتب له تجميع مستقل.');
+    if (m.frameAssembly) {
+      const f = frame();
+      if (f.x1 - f.x0 <= 80 || f.sideTop - f.sideY <= 80)
+        throw Error('السماكات الفردية لا تترك فراغًا كافيًا داخل الجسم.');
+      if (m.openTop && m.hasTop && Math.abs(frameThickness('rearRail') - f.topT) > 0.01)
+        throw Error('شريحتا الرأس تحتاجان السمك نفسه لتحديد مستوى واحد للقواطيع.');
+      if (
+        m.hasBack === 'yes' &&
+        m.back === 'groove' &&
+        [f.leftT, f.rightT, f.topT, f.bottomT].some((t) => m.groove >= t)
+      )
+        throw Error('عمق مفحار الظهر يجب أن يقل عن سمك كل لوح من ألواح الجسم.');
+    }
     if (m.W <= 2 * m.T + 80 || m.H <= 2 * m.T + 80 || m.D <= m.T + 40)
       throw Error('أبعاد الوحدة لا تسمح بجسم خشبي بالسمك المحدد.');
     if (m.FT <= m.E * 2 || m.T <= m.E * 2) throw Error('سمك الشريط كبير جداً بالنسبة لسمك الخشب.');
@@ -289,7 +334,10 @@ export function createCalculationContext(input) {
       throw Error('عدد الفتحات يجب أن يكون من 1 إلى 8.');
     if (
       m.baseType === 'integrated' &&
-      (m.assembly !== 'sides' || !m.hasBottom || !m.hasLeft || !m.hasRight)
+      ((m.frameAssembly ? frameModes(m).bottom !== 'between' : m.assembly !== 'sides') ||
+        !m.hasBottom ||
+        !m.hasLeft ||
+        !m.hasRight)
     )
       throw Error('الوزرة بين الجوانب الممتدة تحتاج جوانب كاملة وقاعدة وجانبين موجودين.');
     if (m.baseType !== 'none' && (m.baseHeight <= 0 || m.baseRecess >= m.D - 2 * m.T))
@@ -297,7 +345,7 @@ export function createCalculationContext(input) {
     if (m.openTop && m.hasTop && m.rail * 2 > m.D)
       throw Error('شريحتي الربط العلويتين متداخلتان، قلل عمقهما.');
     if (m.hasBack === 'yes' && m.back === 'groove') {
-      if (m.groove <= 0 || m.groove >= m.T || m.setback + m.B >= m.D - 10)
+      if (m.groove <= 0 || (!m.frameAssembly && m.groove >= m.T) || m.setback + m.B >= m.D - 10)
         throw Error('عمق مجرى الظهر أو ارتداده أو السمك غير صالح.');
       if (!m.hasTop || !m.hasBottom || !m.hasLeft || !m.hasRight)
         throw Error('الظهر داخل مجرى يحتاج قاعدة وجانبين ورأسًا أو شرائح ربط مناسبة.');
@@ -756,50 +804,75 @@ export function createCalculationContext(input) {
     }
     const m = model,
       { W, H, D, T, FT, B, G } = m,
-      full = m.assembly === 'sides',
-      n = m.bays;
-    const bY = m.baseType === 'integrated' ? m.baseHeight : 0;
-    const x0 = m.hasLeft ? T : 0,
-      x1 = W - (m.hasRight ? T : 0);
-    const bottomTop = bY + (m.hasBottom ? T : 0),
-      topBottom = H - (m.hasTop ? T : 0),
+      n = m.bays,
+      f = frame();
+    const { bY, x0, x1, bottomTop, topBottom, sideY, sideTop } = f,
       innerH = topBottom - bottomTop;
     if (innerH < 70) throw Error('الارتفاع الصافي بعد القاعدة والوزرة والرأس غير كافٍ.');
-    let sideY = full ? 0 : bY + (m.hasBottom ? T : 0),
-      sideTop = full ? H : topBottom;
     if (m.hasLeft)
-      addPanel('left', 'جنب شمال', 0, sideY, 0, T, sideTop - sideY, D, 'body', 0, 0, {
+      addPanel('left', 'جنب شمال', 0, sideY, 0, f.leftT, sideTop - sideY, D, 'body', 0, 0, {
         role: 'side',
       });
     if (m.hasRight)
-      addPanel('right', 'جنب يمين', W - T, sideY, 0, T, sideTop - sideY, D, 'body', 0, 0, {
-        role: 'side',
-      });
-    const hx = full ? x0 : 0,
-      hw = full ? x1 - x0 : W;
+      addPanel(
+        'right',
+        'جنب يمين',
+        W - f.rightT,
+        sideY,
+        0,
+        f.rightT,
+        sideTop - sideY,
+        D,
+        'body',
+        0,
+        0,
+        {
+          role: 'side',
+        },
+      );
+    const hx = f.topX,
+      hw = f.topW;
     if (m.hasBottom)
-      addPanel('bottom', 'قاعدة الجسم', hx, bY, 0, hw, T, D, 'body', 0, 0, { role: 'bottom' });
+      addPanel('bottom', 'قاعدة الجسم', f.bottomX, bY, 0, f.bottomW, f.bottomT, D, 'body', 0, 0, {
+        role: 'bottom',
+      });
     if (m.hasTop) {
       if (m.openTop) {
-        addPanel('frontRail', 'شريحة ربط علوية أمامية', hx, H - T, 0, hw, T, m.rail, 'body', 0, 0, {
-          role: 'rail',
-          position: 'front',
-        });
+        addPanel(
+          'frontRail',
+          'شريحة ربط علوية أمامية',
+          hx,
+          topBottom,
+          0,
+          hw,
+          f.topT,
+          m.rail,
+          'body',
+          0,
+          0,
+          {
+            role: 'rail',
+            position: 'front',
+          },
+        );
         addPanel(
           'rearRail',
           'شريحة ربط علوية خلفية',
           hx,
-          H - T,
+          topBottom,
           D - m.rail,
           hw,
-          T,
+          f.topT,
           m.rail,
           'body',
           0,
           0,
           { role: 'rail', position: 'rear' },
         );
-      } else addPanel('top', 'رأس الجسم', hx, H - T, 0, hw, T, D, 'body', 0, 0, { role: 'top' });
+      } else
+        addPanel('top', 'رأس الجسم', hx, topBottom, 0, hw, f.topT, D, 'body', 0, 0, {
+          role: 'top',
+        });
     }
     if (+m.extraRails === 1) {
       if (m.hasTop && m.openTop)
@@ -1393,11 +1466,11 @@ export function createCalculationContext(input) {
         ww = W;
         hh = H - bY;
       } else {
-        xx = T - m.groove;
-        yy = bY + T - m.groove;
+        xx = m.frameAssembly ? x0 - m.groove : T - m.groove;
+        yy = m.frameAssembly ? bottomTop - m.groove : bY + T - m.groove;
         z = D - m.setback - B;
-        ww = W - 2 * T + 2 * m.groove;
-        hh = H - bY - 2 * T + 2 * m.groove;
+        ww = m.frameAssembly ? x1 - x0 + 2 * m.groove : W - 2 * T + 2 * m.groove;
+        hh = m.frameAssembly ? topBottom - bottomTop + 2 * m.groove : H - bY - 2 * T + 2 * m.groove;
       }
       let pieces = +m.backSections;
       if (ww / pieces < 60) throw Error('عرض قطعة الظهر أصغر من المسموح.');
@@ -1470,6 +1543,20 @@ export function createCalculationContext(input) {
         left: (o.w || 0) > 0,
         right: (o.w || 0) > 1,
       };
+    if (model.frameAssembly && ['side', 'top', 'bottom', 'rail'].includes(p.meta.role)) {
+      const adapt = (q) => ({
+        ...q,
+        role: q.meta.role === 'side' ? 'side' : 'horizontal',
+        layoutKind: q.id === 'left' ? 'sideL' : q.id === 'right' ? 'sideR' : q.meta.role,
+      });
+      return automaticEdges(
+        {
+          panels: parts.filter((q) => !['face', 'drawerbox'].includes(q.kind)).map(adapt),
+          backConfig: { mode: model.hasBack === 'yes' ? model.back : 'none' },
+        },
+        adapt(p),
+      );
+    }
     return defaultSides(p);
   }
 
@@ -1722,6 +1809,7 @@ export function createCalculationContext(input) {
   return {
     ensureTiers,
     bayWidthInfo,
+    frameBounds: frame,
     columnWidthInfo,
     actualDrawerHeights,
     deskSides,

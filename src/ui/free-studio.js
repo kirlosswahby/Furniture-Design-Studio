@@ -1,3 +1,4 @@
+import { hasFrameAssembly } from '../domain/frame-assembly.js';
 import { proposeMovableFrontEdges } from '../engine/free-layout.js';
 import { closeAll, toggleAll, anyOpen, partOpen } from '../rendering/open-state.js';
 import { mountSettingsOrganization } from './settings-organization.js';
@@ -1278,23 +1279,25 @@ export function createFreeStudio({
         'furniture-free-design-' + key + '.json',
         JSON.stringify(
           {
-            freeDesignerVersion: hasRefinements(state)
-              ? 18
-              : hasDesignOptions(state)
-                ? 17
-                : hasDrawerGroove(state)
-                  ? 16
-                  : state.designerTools
-                    ? 15
-                    : hasKitchenFeatures({ documentType: 'free', state })
-                      ? 14
-                      : state.layout?.cells?.some((c) => c.mode === 'sliding')
-                        ? 13
-                        : state.materialSet?.version === 2
-                          ? 12
-                          : state.materialSet
-                            ? 10
-                            : 9,
+            freeDesignerVersion: hasFrameAssembly(state)
+              ? 19
+              : hasRefinements(state)
+                ? 18
+                : hasDesignOptions(state)
+                  ? 17
+                  : hasDrawerGroove(state)
+                    ? 16
+                    : state.designerTools
+                      ? 15
+                      : hasKitchenFeatures({ documentType: 'free', state })
+                        ? 14
+                        : state.layout?.cells?.some((c) => c.mode === 'sliding')
+                          ? 13
+                          : state.materialSet?.version === 2
+                            ? 12
+                            : state.materialSet
+                              ? 10
+                              : 9,
             item,
           },
           null,

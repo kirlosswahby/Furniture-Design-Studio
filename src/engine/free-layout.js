@@ -949,19 +949,23 @@ function resolveLockedLayout(input) {
     const oldWidths = old.bayWidthInfo().widths,
       oldH = m.H;
     Object.assign(m, Object.fromEntries(['W', 'H', 'D', 'T', 'B', 'E'].map((k) => [k, s[k]])));
-    const total = m.W - (m.hasLeft ? m.T : 0) - (m.hasRight ? m.T : 0) - (m.bays - 1) * m.T;
+    const frame = m.frameAssembly ? createCalculationContext(d).frameBounds() : null;
+    const total = frame
+      ? frame.x1 - frame.x0 - (m.bays - 1) * m.T
+      : m.W - (m.hasLeft ? m.T : 0) - (m.hasRight ? m.T : 0) - (m.bays - 1) * m.T;
     if (!d.template.startsWith('studyDesk')) {
       const widths = fitWidths(oldWidths, total);
       m.bayExact = widths.join(',');
       for (let i = 0; i < d.bayTiers.length; i++) {
         const tiers = d.bayTiers[i];
         if (tiers.every((t) => Number.isFinite(t.height)) && oldH !== m.H) {
-          const net =
-            m.H -
-            (m.hasTop ? m.T : 0) -
-            (m.hasBottom ? m.T : 0) -
-            (m.baseType === 'integrated' ? m.baseHeight : 0) -
-            (tiers.length - 1) * m.T;
+          const net = frame
+            ? frame.topBottom - frame.bottomTop - (tiers.length - 1) * m.T
+            : m.H -
+              (m.hasTop ? m.T : 0) -
+              (m.hasBottom ? m.T : 0) -
+              (m.baseType === 'integrated' ? m.baseHeight : 0) -
+              (tiers.length - 1) * m.T;
           const heights = fitWidths(
             tiers.map((t) => t.height),
             net,
@@ -1596,6 +1600,10 @@ export function fromCabinetDocument(document, name = 'وحدة من قالب') {
 export function configureBody(input, settings) {
   const s = enableLayout(input);
   if (settings.interiorRearGap !== undefined) s.rearClearance = settings.interiorRearGap;
+  if (Object.hasOwn(settings, 'assembly') && !Object.hasOwn(settings, 'frameAssembly')) {
+    if (s.sourceDocument) delete s.sourceDocument.model.frameAssembly;
+    if (s.bodyConfig) delete s.bodyConfig.frameAssembly;
+  }
   if (s.sourceDocument) Object.assign(s.sourceDocument.model, settings);
   else {
     if (!s.bodyConfig)

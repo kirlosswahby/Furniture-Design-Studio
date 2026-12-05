@@ -269,7 +269,7 @@ test('new material envelopes preserve snapshots; older envelopes remain readable
   };
   const [copy] = decodeProjectBackup(JSON.stringify({ projectVersion: 4, projects: [p] }), [p]);
   assert.deepEqual(copy.units[0].data.state.materialSet, s.materialSet);
-  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 17, projects: [p] })));
+  assert.throws(() => decodeProjectBackup(JSON.stringify({ projectVersion: 18, projects: [p] })));
 });
 
 test('50 mm cabinet feet stay physical: real timber or ready hardware, never HPL 18', () => {

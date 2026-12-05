@@ -1,3 +1,4 @@
+import { validateFrameAssembly } from './frame-assembly.js';
 /** Explicit manufacturing feature; undefined retains legacy source formulas. */
 export function rearGap(model) {
   return model.interiorRearGap ?? 2;
@@ -8,6 +9,7 @@ export function hasDesignOptions(v) {
   return Object.values(v).some((x) => x && typeof x === 'object' && hasDesignOptions(x));
 }
 export function validateDesignOptions(v) {
+  validateFrameAssembly(v.frameAssembly);
   if (v.drawerVerticalMin !== undefined && v.drawerVerticalMin !== 20)
     throw Error('الخلوص الرأسي التلقائي غير مدعوم.');
   if (v.refinementVersion !== undefined && v.refinementVersion !== 1)

@@ -1,3 +1,4 @@
+import { hasFrameAssembly, capturedFrameAssembly } from '../domain/frame-assembly.js';
 import { sheetPrint } from '../rendering/sheet-print.js';
 import {
   lengthNumber,
@@ -159,16 +160,18 @@ $('rearUpgradeBackup').onclick = () => {
               }
             })(),
             items: b[storageKeys.units] || [],
-            libraryVersion: hasRefinements(b) ? 11 : 10,
+            libraryVersion: hasFrameAssembly(b) ? 12 : hasRefinements(b) ? 11 : 10,
             templates: b[storageKeys.library] || [],
             freeDesigns: b[storageKeys.free] || [],
-            projectVersion: hasNestingFeatures(b[storageKeys.projects])
-              ? 16
-              : hasFactoryFeatures(b[storageKeys.projects])
-                ? 15
-                : hasRefinements(b)
-                  ? 14
-                  : 13,
+            projectVersion: hasFrameAssembly(b[storageKeys.projects])
+              ? 17
+              : hasNestingFeatures(b[storageKeys.projects])
+                ? 16
+                : hasFactoryFeatures(b[storageKeys.projects])
+                  ? 15
+                  : hasRefinements(b)
+                    ? 14
+                    : 13,
             projects: b[storageKeys.projects] || [],
             originalCollections: b,
           };
@@ -564,11 +567,7 @@ for (let k of [...Object.keys(defaults), 'drawerBottomGroove']) {
         model.ratios = '';
       }
       if (['W', 'T', 'bays', 'hasLeft', 'hasRight'].includes(k)) {
-        const nextFree =
-          model.W -
-          (model.hasLeft ? model.T : 0) -
-          (model.hasRight ? model.T : 0) -
-          (model.bays - 1) * model.T;
+        const nextFree = bayWidthInfo().free;
         if (k !== 'bays' && model.bayExact && oldWidthInfo.widths.length === model.bays) {
           model.bayExact = fitWidths(oldWidthInfo.widths, nextFree).join(',');
         }
@@ -584,7 +583,8 @@ for (let k of [...Object.keys(defaults), 'drawerBottomGroove']) {
             ).join(',');
           }
       }
-      if (k === 'baseType' && v === 'integrated') model.assembly = 'sides';
+      if (k === 'assembly') delete model.frameAssembly;
+      if (k === 'baseType' && v === 'integrated' && !model.frameAssembly) model.assembly = 'sides';
       if (k === 'assembly' && v === 'top' && model.baseType === 'integrated')
         model.baseType = 'none';
       sync();
@@ -1464,9 +1464,11 @@ function rebuild() {
     baseY = model.baseType === 'integrated' ? model.baseHeight : 0;
   $('assemblyNote').innerHTML = isStudyDesk()
     ? 'المكتب: سطح كامل وجوانب حاملة، ومساحة الجلوس مفتوحة.'
-    : full
-      ? `الجوانب كاملة: طول كل جنب <b>${round(model.H)}</b> مم، عرض القاعدة/الرأس بين الجانبين <b>${round(model.W - (model.hasLeft ? t : 0) - (model.hasRight ? t : 0))}</b> مم${baseY ? `، القاعدة على ارتفاع <b>${round(baseY)}</b> مم` : ''}.`
-      : `الرأس والقاعدة كاملان: طول الجنب <b>${round(model.H - (model.hasTop ? t : 0) - (model.hasBottom ? t : 0))}</b> مم، عرض الرأس/القاعدة <b>${round(model.W)}</b> مم.`;
+    : model.frameAssembly
+      ? 'تركيب مستقل للرأس والقاعدة؛ المقاسات الفعلية موضحة في الرسم وبيان القطعيات.'
+      : full
+        ? `الجوانب كاملة: طول كل جنب <b>${round(model.H)}</b> مم، عرض القاعدة/الرأس بين الجانبين <b>${round(model.W - (model.hasLeft ? t : 0) - (model.hasRight ? t : 0))}</b> مم${baseY ? `، القاعدة على ارتفاع <b>${round(baseY)}</b> مم` : ''}.`
+        : `الرأس والقاعدة كاملان: طول الجنب <b>${round(model.H - (model.hasTop ? t : 0) - (model.hasBottom ? t : 0))}</b> مم، عرض الرأس/القاعدة <b>${round(model.W)}</b> مم.`;
   $('validation').textContent = error;
   renderBayControls();
   if (selectedId && !parts.some((x) => x.id === selectedId)) selectedId = null;
@@ -2173,19 +2175,21 @@ $('addToLibrary').onclick = () => {
       'furniture-template-' + item.id + '.json',
       JSON.stringify(
         {
-          libraryVersion: hasRefinements(item.data)
-            ? 11
-            : hasDesignOptions(item.data)
-              ? 10
-              : hasDrawerGroove(item.data)
-                ? 9
-                : hasKitchenFeatures(item.data)
-                  ? 7
-                  : item.data.model.materialSet?.version === 2
-                    ? 5
-                    : item.data.model.materialSet
-                      ? 3
-                      : 1,
+          libraryVersion: hasFrameAssembly(item.data)
+            ? 12
+            : hasRefinements(item.data)
+              ? 11
+              : hasDesignOptions(item.data)
+                ? 10
+                : hasDrawerGroove(item.data)
+                  ? 9
+                  : hasKitchenFeatures(item.data)
+                    ? 7
+                    : item.data.model.materialSet?.version === 2
+                      ? 5
+                      : item.data.model.materialSet
+                        ? 3
+                        : 1,
           templates: [item],
         },
         null,
@@ -2203,24 +2207,26 @@ $('exportLibrary').onclick = () =>
     'furniture-custom-library.json',
     JSON.stringify(
       {
-        libraryVersion: hasRefinements([customLibrary(), freeSaved()])
-          ? 11
-          : hasDesignOptions([customLibrary(), freeSaved()])
-            ? 10
-            : hasDrawerGroove([customLibrary(), freeSaved()])
-              ? 9
-              : freeSaved().some((f) => hasDesignerFeatures(f.state))
-                ? 8
-                : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
-                    freeSaved().some((f) =>
-                      hasKitchenFeatures({ documentType: 'free', state: f.state }),
-                    )
-                  ? 7
-                  : freeSaved().some((f) =>
-                        f.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+        libraryVersion: hasFrameAssembly([customLibrary(), freeSaved()])
+          ? 12
+          : hasRefinements([customLibrary(), freeSaved()])
+            ? 11
+            : hasDesignOptions([customLibrary(), freeSaved()])
+              ? 10
+              : hasDrawerGroove([customLibrary(), freeSaved()])
+                ? 9
+                : freeSaved().some((f) => hasDesignerFeatures(f.state))
+                  ? 8
+                  : customLibrary().some((t) => hasKitchenFeatures(t.data)) ||
+                      freeSaved().some((f) =>
+                        hasKitchenFeatures({ documentType: 'free', state: f.state }),
                       )
-                    ? 6
-                    : 5,
+                    ? 7
+                    : freeSaved().some((f) =>
+                          f.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                        )
+                      ? 6
+                      : 5,
         templates: customLibrary(),
         freeDesigns: freeSaved().filter((f) => f.inLibrary !== false),
       },
@@ -2374,6 +2380,7 @@ const settingKeys = [
   'G',
   'mount',
   'assembly',
+  'frameAssembly',
   'back',
   'groove',
   'setback',
@@ -2424,7 +2431,8 @@ $('loadDefaults').onclick = () => {
       return;
     }
     remember();
-    for (let k of settingKeys) if (k in prefs) model[k] = prefs[k];
+    if ('assembly' in prefs && !('frameAssembly' in prefs)) delete model.frameAssembly;
+    for (let k of settingKeys) if (k in prefs) model[k] = structuredClone(prefs[k]);
     sync();
     rebuild();
   } catch {
@@ -2691,56 +2699,58 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: hasNestingFeatures(projectsStore())
-          ? 16
-          : hasFactoryFeatures(projectsStore())
-            ? 15
-            : hasRefinements(projectsStore())
-              ? 14
-              : hasDesignOptions(projectsStore())
-                ? 13
-                : hasDrawerGroove(projectsStore())
-                  ? 12
-                  : featureProjectVersion(projectsStore())
-                    ? 11
-                    : roomBackupVersion(projectsStore()) === 10
-                      ? 10
-                      : projectsStore().some(
-                            (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
-                          )
-                        ? roomBackupVersion(projectsStore())
+        projectVersion: hasFrameAssembly(projectsStore())
+          ? 17
+          : hasNestingFeatures(projectsStore())
+            ? 16
+            : hasFactoryFeatures(projectsStore())
+              ? 15
+              : hasRefinements(projectsStore())
+                ? 14
+                : hasDesignOptions(projectsStore())
+                  ? 13
+                  : hasDrawerGroove(projectsStore())
+                    ? 12
+                    : featureProjectVersion(projectsStore())
+                      ? 11
+                      : roomBackupVersion(projectsStore()) === 10
+                        ? 10
                         : projectsStore().some(
-                              (p) =>
-                                p.units.some((u) =>
-                                  u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-                                ) ||
-                                p.orders?.some((o) =>
-                                  o.parts.some((x) => x.id.includes('_sliding_')),
-                                ),
+                              (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
                             )
-                          ? 7
+                          ? roomBackupVersion(projectsStore())
                           : projectsStore().some(
                                 (p) =>
                                   p.units.some((u) =>
-                                    isFreeDocument(u.data)
-                                      ? u.data.state.materialSet
-                                      : u.data.model.materialSet,
-                                  ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
-                              )
-                            ? 6
-                            : projectsStore().some((p) =>
-                                  (p.orders || []).some(
-                                    (o) =>
-                                      o.settings?.engineVersion === 2 ||
-                                      o.layouts?.some((sh) => sh.schemaVersion === 2),
+                                    u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                                  ) ||
+                                  p.orders?.some((o) =>
+                                    o.parts.some((x) => x.id.includes('_sliding_')),
                                   ),
+                              )
+                            ? 7
+                            : projectsStore().some(
+                                  (p) =>
+                                    p.units.some((u) =>
+                                      isFreeDocument(u.data)
+                                        ? u.data.state.materialSet
+                                        : u.data.model.materialSet,
+                                    ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
                                 )
-                              ? 3
+                              ? 6
                               : projectsStore().some((p) =>
-                                    p.units.some((u) => isFreeDocument(u.data)),
+                                    (p.orders || []).some(
+                                      (o) =>
+                                        o.settings?.engineVersion === 2 ||
+                                        o.layouts?.some((sh) => sh.schemaVersion === 2),
+                                    ),
                                   )
-                                ? 2
-                                : 1,
+                                ? 3
+                                : projectsStore().some((p) =>
+                                      p.units.some((u) => isFreeDocument(u.data)),
+                                    )
+                                  ? 2
+                                  : 1,
         projects: projectsStore(),
       },
       null,
@@ -2903,6 +2913,7 @@ $('createOrder').onclick = () => {
       name: x.name,
       revision: x.revision || 1,
       ...(hasDesignerFeatures(x.data) ? { designerVersion: 1 } : {}),
+      ...capturedFrameAssembly(x.data),
       ...(fittingOf(x.data.state || x.data)
         ? { fitting: clone(fittingOf(x.data.state || x.data)) }
         : {}),

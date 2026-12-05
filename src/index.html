@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.26.1 — Structured Edition</title>
+    <title>Furniture Design Studio v1.27.0 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.26.1 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.27.0 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -436,13 +436,20 @@
               <details open>
                 <summary>جسم الوحدة والوزرة وشرائح الربط</summary>
                 <div class="two">
-                  <label
-                    >التجميع<select id="bodyAssembly">
-                      <option value="sides">الجوانب كاملة</option>
-                      <option value="top">الرأس والقاعدة كاملان</option>
+                  <label id="bodyAssemblyGroup"
+                    >تركيب الرأس<select id="bodyAssembly">
+                      <option value="sides">بين الجانبين</option>
+                      <option value="top">فوق الجانبين — يغطيهما</option>
                     </select></label
-                  ><label
-                    >القاعدة<select id="bodyBase">
+                  >
+                  <label id="bodyBottomAssemblyGroup"
+                    >تركيب القاعدة<select id="bodyBottomAssembly">
+                      <option value="sides">بين الجانبين</option>
+                      <option value="top">تحت الجانبين — تغطيهما</option>
+                    </select></label
+                  >
+                  <label
+                    >الوزرة والأرجل<select id="bodyBase">
                       <option value="none">بدون وزرة</option>
                       <option value="plinth">وزرة منفصلة</option>
                       <option value="integrated">وزرة وجوانب ممتدة</option>
@@ -1523,7 +1530,7 @@
       </dialog>
     </main>
     <footer class="foot">
-      v1.26.1 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.27.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>

@@ -237,7 +237,7 @@ try {
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
   release.on('dialog', (d) => d.accept());
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_26_1.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_27_0.html');
   await offline.setOffline(true);
   await load(release);
   // Physical material group selected by the shared catalogue helper.
@@ -254,7 +254,7 @@ try {
   local.on('dialog', (d) => d.accept());
   try {
     await local.goto(
-      new URL('../../dist/furniture_design_studio_v1_26_1.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_27_0.html', import.meta.url).href,
     );
     await load(local);
     // Physical material group selected by the shared catalogue helper.

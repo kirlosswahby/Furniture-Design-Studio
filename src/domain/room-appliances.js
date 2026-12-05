@@ -1,3 +1,4 @@
+import { hasFrameAssembly } from './frame-assembly.js';
 import { hasRefinements } from './design-options.js';
 import { hasDesignOptions } from './design-options.js';
 import { hasDrawerGroove } from './drawer-bottom.js';
@@ -28,24 +29,26 @@ export function validateAppliance(a) {
 }
 export const roomItems = (r) => [...r.instances, ...(r.appliances || [])];
 export const roomBackupVersion = (projects) =>
-  hasRefinements(projects)
-    ? 14
-    : hasDesignOptions(projects)
-      ? 13
-      : hasDrawerGroove(projects)
-        ? 12
-        : featureProjectVersion(projects)
-          ? 11
-          : projects.some(
-                (p) =>
-                  p.units?.some((u) => hasKitchenFeatures(u.data)) ||
-                  p.orders?.some((o) => o.units?.some((u) => u.fitting || u.blindCorner)),
-              )
-            ? 10
+  hasFrameAssembly(projects)
+    ? 17
+    : hasRefinements(projects)
+      ? 14
+      : hasDesignOptions(projects)
+        ? 13
+        : hasDrawerGroove(projects)
+          ? 12
+          : featureProjectVersion(projects)
+            ? 11
             : projects.some(
                   (p) =>
-                    p.rooms?.some((r) => r.version === 2) ||
-                    p.orders?.some((o) => o.roomSnapshot?.version === 2),
+                    p.units?.some((u) => hasKitchenFeatures(u.data)) ||
+                    p.orders?.some((o) => o.units?.some((u) => u.fitting || u.blindCorner)),
                 )
-              ? 9
-              : 8;
+              ? 10
+              : projects.some(
+                    (p) =>
+                      p.rooms?.some((r) => r.version === 2) ||
+                      p.orders?.some((o) => o.roomSnapshot?.version === 2),
+                  )
+                ? 9
+                : 8;

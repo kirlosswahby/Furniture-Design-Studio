@@ -361,3 +361,12 @@ assert.equal(
   'f8fcbfbb5d486b9366b1dfdde072a5ae755d28d4124192223a05b4865f72c288',
   'v1.26.0 changed',
 );
+
+const prior1261 = await readFile(
+  new URL('../furniture_design_studio_v1_26_1.html', import.meta.url),
+);
+assert.equal(
+  createHash('sha256').update(prior1261).digest('hex'),
+  '59fd0fa912e5203c83eeeba7479401bb3311c98cc1af0a17a6906e03a3864398',
+  'v1.26.1 historical HTML must remain byte-for-byte unchanged',
+);

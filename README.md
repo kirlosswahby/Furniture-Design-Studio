@@ -1,5 +1,7 @@
-<!-- Current release: v1.26.1 manufacturing display units and dimension labels; prior releases retained. -->
-# Furniture Design Studio — v1.26.1
+<!-- Current release: v1.27.0 independent cabinet top and bottom assembly; prior releases retained. -->
+# Furniture Design Studio — v1.27.0
+
+**v1.27.0:** تركيب الرأس والقاعدة باختيارين مستقلين داخل التجميع، مع توافق الخلايا والظهر والخامات والرسم والقطعيات، وحفظ الحسابات القديمة. [الدليل والأمثلة](docs/FRAME_ASSEMBLY_v1_27_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_27_0.html).
 
 **v1.26.1:** اختيار عرض قطعيات التصنيع بالمليمتر أو السنتيمتر، ومقاس القص واضح داخل كل قطعة على اللوح وفي الطباعة، مع بقاء الحسابات والماكينة بالمليمتر. [الدليل والاختبارات](docs/MANUFACTURING_UNITS_v1_26_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_26_1.html).
 

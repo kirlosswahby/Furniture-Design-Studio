@@ -1,5 +1,6 @@
 import { applyCell, confirmPlan } from './helpers.mjs';
 import { chooseWood } from './helpers.mjs';
+import { hasFrameAssembly } from '../../src/domain/frame-assembly.js';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
@@ -323,7 +324,10 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 16, 'new project envelope explicitly versioned');
+  check(
+    JSON.parse(backup).projectVersion === (hasFrameAssembly(JSON.parse(backup)) ? 17 : 16),
+    'new project envelope explicitly versioned',
+  );
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',
@@ -345,7 +349,13 @@ try {
   const saved = JSON.parse(await readFile(await (await saveEvent).path(), 'utf8'));
   check(
     saved.freeDesignerVersion ===
-      (hasRefinements(saved) ? 18 : hasDesignOptions(saved) ? 17 : 16) &&
+      (hasFrameAssembly(saved)
+        ? 19
+        : hasRefinements(saved)
+          ? 18
+          : hasDesignOptions(saved)
+            ? 17
+            : 16) &&
       saved.item.state.sourceDocument.template === 'drawer3' &&
       saved.item.thumbnail.startsWith('data:image/png'),
     'linked template saves with source equations and isolated thumbnail',
