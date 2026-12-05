@@ -1,4 +1,11 @@
 import { sheetPrint } from '../rendering/sheet-print.js';
+import {
+  lengthNumber,
+  lengthText,
+  cutSizeText,
+  dimensionsText,
+  unitLabel,
+} from '../rendering/manufacturing-units.js';
 import { hasFactoryFeatures } from '../domain/factory-features.js';
 import { hasNestingFeatures } from '../domain/nesting-features.js';
 import { mountFactoryLayoutEdit } from './factory-layout-edit.js';
@@ -92,6 +99,18 @@ window.addEventListener('error', (event) => {
 });
 const history = createHistory(70),
   repository = createStorageRepository(() => window.localStorage);
+const factoryDisplayKey = 'furnitureStudioManufacturingDisplayUnitV1';
+let factoryDisplayUnit = 'mm';
+try {
+  const saved = repository.readJson(factoryDisplayKey, 'mm');
+  if (['mm', 'cm'].includes(saved)) factoryDisplayUnit = saved;
+} catch (e) {
+  setTimeout(() => alert(e.message), 0);
+}
+$('factoryDisplayUnit').value = factoryDisplayUnit;
+const factoryNumber = (value) => lengthNumber(value, factoryDisplayUnit),
+  factoryLength = (value) => lengthText(value, factoryDisplayUnit),
+  factorySize = (L, W) => cutSizeText(L, W, factoryDisplayUnit);
 let rearUpgradeReport;
 try {
   rearUpgradeReport = upgradeStoredRearGaps(repository);
@@ -3070,6 +3089,8 @@ function factoryColumnValue(x, i) {
     }[i] ?? '',
   );
 }
+const factoryColumnDisplay = (value, col) =>
+  [5, 6, 7].includes(col) ? factoryNumber(value) : value;
 const factoryColumnContains = {};
 function setupFactoryColumnFilters() {
   document.querySelectorAll('[data-column-filter]').forEach(
@@ -3087,14 +3108,17 @@ function setupFactoryColumnFilters() {
           (a, b) => a.localeCompare(b, 'ar', { numeric: true }),
         );
         const chosen = factoryColumnFilters[col] === undefined ? null : factoryColumnFilters[col];
-        pop.innerHTML = `<input type="text" placeholder="اكتب جزءاً من الاسم أو القيمة" data-filter-search value="${escapeHtml(factoryColumnContains[col] || '')}"><small class="muted">اكتب أي جزء من النص ثم اضغط تطبيق؛ لا يلزم اختيار مربعات.</small><div class="row"><button type="button" class="mini" data-filter-all>تحديد الكل</button><button type="button" class="mini" data-filter-none>إلغاء الكل</button><button type="button" class="mini primary" data-filter-apply>تطبيق</button><button type="button" class="mini" data-filter-clear>مسح</button></div><div class="factory-filter-options" style="max-height:210px;overflow:auto;border-top:1px solid #ddd;margin-top:6px">${values.map((v, i) => `<label data-filter-label><input type="checkbox" data-filter-val="${i}" ${chosen === null || chosen.has(v) ? 'checked' : ''}><span>${escapeHtml(v)}</span></label>`).join('')}</div>`;
+        pop.innerHTML = `<input type="text" placeholder="اكتب جزءاً من الاسم أو القيمة" data-filter-search value="${escapeHtml(factoryColumnContains[col] || '')}"><small class="muted">اكتب أي جزء من النص ثم اضغط تطبيق؛ لا يلزم اختيار مربعات.</small><div class="row"><button type="button" class="mini" data-filter-all>تحديد الكل</button><button type="button" class="mini" data-filter-none>إلغاء الكل</button><button type="button" class="mini primary" data-filter-apply>تطبيق</button><button type="button" class="mini" data-filter-clear>مسح</button></div><div class="factory-filter-options" style="max-height:210px;overflow:auto;border-top:1px solid #ddd;margin-top:6px">${values.map((v, i) => `<label data-filter-label><input type="checkbox" data-filter-val="${i}" ${chosen === null || chosen.has(v) ? 'checked' : ''}><span>${escapeHtml(factoryColumnDisplay(v, col))}</span></label>`).join('')}</div>`;
         const boxes = () => [...pop.querySelectorAll('[data-filter-val]')];
         const visible = () => boxes().filter((b) => !b.closest('label').hidden);
         pop.querySelector('[data-filter-search]').oninput = (e) => {
           const q = e.target.value.trim().toLocaleLowerCase();
           boxes().forEach(
             (b) =>
-              (b.closest('label').hidden = !values[Number(b.dataset.filterVal)]
+              (b.closest('label').hidden = !factoryColumnDisplay(
+                values[Number(b.dataset.filterVal)],
+                col,
+              )
                 .toLocaleLowerCase()
                 .includes(q)),
           );
@@ -3105,7 +3129,12 @@ function setupFactoryColumnFilters() {
           visible().forEach((b) => (b.checked = false));
         pop.querySelector('[data-filter-apply]').onclick = () => {
           const q = pop.querySelector('[data-filter-search]').value.trim();
-          if (q) {
+          if (q && [5, 6, 7].includes(col)) {
+            delete factoryColumnContains[col];
+            factoryColumnFilters[col] = new Set(
+              values.filter((v) => factoryColumnDisplay(v, col).includes(q)),
+            );
+          } else if (q) {
             factoryColumnContains[col] = q;
             delete factoryColumnFilters[col];
           } else {
@@ -3172,6 +3201,7 @@ const costSummary = mountManufacturingCost({
   element: $,
   read: activeOrder,
   catalog: () => catalogPanel.store.read(),
+  displayUnit: () => factoryDisplayUnit,
   save: (original, costing) => {
     validateCosting(costing);
     const all = projectsStore();
@@ -3184,6 +3214,7 @@ const costSummary = mountManufacturingCost({
   },
 });
 const factoryEdge = mountFactoryEdgeEdit({
+  displayUnit: () => factoryDisplayUnit,
   trace: (code) => partTrace.open($('factoryProject').value, activeOrder().id, code),
   project: () => projectById($('factoryProject').value),
   readOrder: activeOrder,
@@ -3220,12 +3251,14 @@ function saveManualLayout(original, next, remember = true) {
   displayOrder();
 }
 const factoryLayout = mountFactoryLayoutEdit({
+  displayUnit: () => factoryDisplayUnit,
   read: activeOrder,
   commit: saveManualLayout,
   edges: (code) => factoryEdge.open(code),
 });
 const factorySelectedCodes = new Set();
 const partTrace = mountPartTrace({
+  displayUnit: () => factoryDisplayUnit,
   projects: projectsStore,
   showOrder: (pid, oid, code) => {
     show('factory');
@@ -3250,11 +3283,14 @@ const partTrace = mountPartTrace({
   },
 });
 function drawFactoryRows() {
+  document
+    .querySelectorAll('[data-factory-unit]')
+    .forEach((e) => (e.textContent = unitLabel(factoryDisplayUnit)));
   let rows = filteredFactoryRows();
   $('factoryRows').innerHTML = rows
     .map(
       (x) =>
-        `<tr><td><input type="checkbox" data-fselect="${escapeHtml(x.code)}" style="width:auto" ${factorySelectedCodes.has(x.code) ? 'checked' : ''}></td><td style="direction:ltr;font-family:monospace;font-weight:bold">${escapeHtml(x.code)} <button class="mini" data-ftrace="${escapeHtml(x.code)}" title="تتبع القطعة">↗</button></td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.name)}</td><td>${x.cut ? '✓' : '—'}</td><td>${x.L}</td><td>${x.W}</td><td>${x.T}</td><td>${escapeHtml(x.material)}</td><td>${
+        `<tr><td><input type="checkbox" data-fselect="${escapeHtml(x.code)}" style="width:auto" ${factorySelectedCodes.has(x.code) ? 'checked' : ''}></td><td style="direction:ltr;font-family:monospace;font-weight:bold">${escapeHtml(x.code)} <button class="mini" data-ftrace="${escapeHtml(x.code)}" title="تتبع القطعة">↗</button></td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.name)}</td><td>${x.cut ? '✓' : '—'}</td><td title="${escapeHtml('النهائي: ' + dimensionsText(x.finalL, x.finalW, x.T, factoryDisplayUnit))}">${factoryNumber(x.L)}</td><td>${factoryNumber(x.W)}</td><td>${factoryNumber(x.T)}</td><td>${escapeHtml(x.material)}</td><td>${
           Object.entries(x.edges)
             .filter((e) => e[1])
             .map((e) => ({ top: 'أعلى', bottom: 'أسفل', left: 'يسار', right: 'يمين' })[e[0]])
@@ -3318,6 +3354,32 @@ function drawFactoryRows() {
     ' قطعة · مطلوب قصها ' +
     rows.filter((x) => x.cut).length;
 }
+$('factoryDisplayUnit').onchange = () => {
+  const unit = $('factoryDisplayUnit').value;
+  if (!['mm', 'cm'].includes(unit)) return;
+  factoryDisplayUnit = unit;
+  try {
+    repository.writeJson(factoryDisplayKey, unit);
+  } catch (e) {
+    alert(e.message);
+  }
+  document.querySelectorAll('[data-column-pop]').forEach((p) => (p.hidden = true));
+  drawFactoryRows();
+  const order = activeOrder();
+  if (order) {
+    const auditHidden = $('nestAudit').hidden;
+    drawSheetPlans(order);
+    try {
+      if (order.layouts?.length && !sameCutSettings(saveOrderSettings(), order.settings)) {
+        $('factorySummary').textContent =
+          '⚠️ إعدادات القص تغيّرت؛ أعد التوزيع قبل تصدير المخطط. تغيير وحدة العرض لا يعيد الحساب.';
+      } else $('nestAudit').hidden = auditHidden;
+    } catch (e) {
+      $('factorySummary').textContent = '⚠️ ' + e.message;
+    }
+  }
+  costSummary.render();
+};
 function updateFactorySelection() {
   const rows = filteredFactoryRows(),
     count = rows.filter((x) => factorySelectedCodes.has(x.code)).length;
@@ -3582,7 +3644,7 @@ function drawSheetPlans(o) {
     ]),
   );
   machining.innerHTML = drillRows.length
-    ? '<h3>التخريم — نسخة أمر التصنيع</h3><p>U/V للوح النهائي، وcutU/cutV للخشب قبل شريط الحرف. تحقق من وجه اللوح قبل التنفيذ.</p><button id="orderDrillingCsv">تصدير التخريم CSV</button><button id="orderDrillingPrint">طباعة التخريم</button><div class="table-scroll"><table><tr>' +
+    ? '<h3>التخريم — نسخة أمر التصنيع (مم)</h3><p>U/V للوح النهائي، وcutU/cutV للخشب قبل شريط الحرف. تحقق من وجه اللوح قبل التنفيذ.</p><button id="orderDrillingCsv">تصدير التخريم CSV</button><button id="orderDrillingPrint">طباعة التخريم</button><div class="table-scroll"><table><tr>' +
       ['القطعة', 'الثقب', 'U', 'V', 'cutU', 'cutV', 'قطر', 'عمق', 'وجه', 'مرجع']
         .map((h) => '<th>' + h + '</th>')
         .join('') +
@@ -3662,7 +3724,7 @@ function drawSheetPlans(o) {
   sum.textContent = `${sheets.length} ألواح · ${sheets.reduce((z, s) => z + s.placements.length, 0)} قطعة موزعة · استغلال مساحي ${((area / total) * 100 || 0).toFixed(1)}% (يشمل هوامش وأماكن غير مستخدمة ضمن نسبة الفاقد) · الوضع: ${o.settings?.mode === 'economy' ? 'تفضيل بواقي أقل تجزئة عند التعادل' : 'تفضيل عدد القصات عند التعادل'} · القصات المستقيمة: ${sheets.reduce((z, s) => z + (s.cuts || []).length, 0)} · راجع خطوات القص بالورشة.`;
   if (o.settings?.engineVersion === 2) {
     const m = planMetrics(sheets, o.settings);
-    sum.textContent += ` · بواقي كلا ضلعيها ≥ ${o.settings.offcutMin || 100} مم: ${(m.reusableArea / 1e6).toFixed(3)} م² · معيار المقاسات المتعددة: ${{ area: 'المساحة ثم العدد', count: 'العدد ثم المساحة', cost: 'التكلفة ثم المساحة' }[o.settings.objective] || 'المساحة ثم العدد'}`;
+    sum.textContent += ` · بواقي كلا ضلعيها ≥ ${factoryLength(o.settings.offcutMin || 100)}: ${(m.reusableArea / 1e6).toFixed(3)} م² · معيار المقاسات المتعددة: ${{ area: 'المساحة ثم العدد', count: 'العدد ثم المساحة', cost: 'التكلفة ثم المساحة' }[o.settings.objective] || 'المساحة ثم العدد'}`;
   }
   const partByCode = new Map(o.parts.map((p) => [p.code, p]));
   $('sheetVisuals').innerHTML = sheets
@@ -3671,7 +3733,7 @@ function drawSheetPlans(o) {
         scale = Math.min(maxWidth / sh.L, 430 / sh.W),
         sw = sh.L * scale,
         shh = sh.W * scale;
-      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${sh.T} مم · ${sh.L} × ${sh.W} مم</h3><p>مقاس المخزون: ${escapeHtml(sh.stockId || 'standard')} · عروق اللوح: ${sh.grain === 'W' ? 'باتجاه W ↓' : sh.grain === 'free' ? 'بدون عروق' : 'باتجاه L →'}${sh.cost != null ? ` · تكلفة اللوح: ${sh.cost}` : ''}</p><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect data-nest-part="${escapeHtml(p.code)}" x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${escapeHtml(partByCode.get(p.code)?.name || '')} · ${p.L} × ${p.W}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}${nestingLabel(partByCode.get(p.code), p, scale, 'screen' + sheets.indexOf(sh) + '-' + i)}`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. ابدأ بتشذيب ${o.settings.trim} مم من كل حد؛ القصات أدناه تبدأ من المساحة الداخلية بعد التشذيب. سلاح القطع ${o.settings.kerf} مم. قد يخرج السلاح عن الحد الخارجي عند إزالة شريحة أضيق منه. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${round(c.at)} مم — من (${round(c.x)}، ${round(c.y)}) — طول التمريرة ${round(c.length)} مم</li>`).join('')}</ol></details>` : ''}</div>`;
+      return `<div class="card"><h3>لوح ${sh.id} · ${escapeHtml(sh.material)} · سمك ${factoryLength(sh.T)} · ${factorySize(sh.L, sh.W)}</h3><p>مقاس المخزون: ${escapeHtml(sh.stockId || 'standard')} · عروق اللوح: ${sh.grain === 'W' ? 'باتجاه W ↓' : sh.grain === 'free' ? 'بدون عروق' : 'باتجاه L →'}${sh.cost != null ? ` · تكلفة اللوح: ${sh.cost}` : ''}</p><div style="overflow:auto"><svg viewBox="0 0 ${sw + 3} ${shh + 3}" width="${sw + 3}" height="${shh + 3}" style="max-width:none;background:#f7ead8;border:1px solid #b48f64">${sh.placements.map((p, i) => `<rect data-nest-part="${escapeHtml(p.code)}" x="${(p.x * scale).toFixed(2)}" y="${(p.y * scale).toFixed(2)}" width="${(p.L * scale).toFixed(2)}" height="${(p.W * scale).toFixed(2)}" fill="${i % 2 ? '#dab17f' : '#c59b66'}" stroke="#755333" stroke-width=".8"><title>${escapeHtml(p.code)} · ${escapeHtml(partByCode.get(p.code)?.name || '')} · ${factorySize(p.L, p.W)}</title></rect>${manufacturingPieceMarks(partByCode.get(p.code), p, scale)}${nestingLabel(partByCode.get(p.code), p, scale, 'screen' + sheets.indexOf(sh) + '-' + i, factoryDisplayUnit)}`).join('')}</svg></div><p class="muted">الخط الأخضر = شريط حرف. الخط الأزرق المتقطع = مجرى حفر مؤكد البيانات (إن وُجد). الخطان منفصلان حتى لو كان المجرى بجوار الحرف. المجاري غير محددة الموضع لا تُرسم تخميناً.</p><p class="muted">خطة قص مقترحة بنظام القص المستقيم المتتابع. المقاسات داخل القطع: أفقي × رأسي حسب الرسم، بالـ${unitLabel(factoryDisplayUnit)}. ابدأ بتشذيب ${factoryLength(o.settings.trim)} من كل حد؛ القصات أدناه تبدأ من المساحة الداخلية بعد التشذيب. سلاح القطع ${factoryLength(o.settings.kerf)}. قد يخرج السلاح عن الحد الخارجي عند إزالة شريحة أضيق منه. تسلسل المراحل أدناه للمراجعة فقط ويحتاج تأكيد على المنشار الفعلي.</p>${sh.cuts?.length ? `<details><summary>عرض ترتيب القصات المقترح (${sh.cuts.length})</summary><ol>${sh.cuts.map((c, i) => `<li>قص ${i + 1}: ${c.axis === 'V' ? 'طولي' : 'عرضي'} عند ${factoryLength(c.at)} — من (${factoryNumber(c.x)}، ${factoryNumber(c.y)}) ${unitLabel(factoryDisplayUnit)} — طول التمريرة ${factoryLength(c.length)}</li>`).join('')}</ol></details>` : ''}</div>`;
     })
     .join('');
   $('sheetVisuals')
@@ -3846,13 +3908,13 @@ $('factoryPrint').onclick = () => {
   let rows = filteredFactoryRows().filter((p) => p.cut);
   if (!rows.length) return alert('لا توجد قطع مطلوبة بالفلتر الحالي');
   let html =
-    `<h1>ملصقات قطع · ${escapeHtml(o.projectName)} / ${o.code}</h1><p>تنبيه: تعليمات الحفر مراجعة أولية وليست رسومات ثقوب معتمدة؛ الملصقات تحتوي باركود Code39 يمكن قراءته بعد الطباعة بجهاز متوافق.</p><div class="labels">` +
+    `<h1>ملصقات قطع · ${escapeHtml(o.projectName)} / ${o.code} · المقاسات بالـ${unitLabel(factoryDisplayUnit)}</h1><p>تنبيه: تعليمات الحفر مراجعة أولية وليست رسومات ثقوب معتمدة؛ الملصقات تحتوي باركود Code39 يمكن قراءته بعد الطباعة بجهاز متوافق.</p><div class="labels">` +
     rows
       .map((p) => {
         let edges = Object.entries(p.edges)
           .filter(([k, v]) => v)
           .map(([k]) => ({ top: 'أعلى', bottom: 'أسفل', left: 'يسار', right: 'يمين' })[k]);
-        return `<div class="label"><span class="code">${escapeHtml(p.code)}</span>${barcodeSvg(p.code)}<b>${escapeHtml(p.name)}</b><div class="meta">${escapeHtml(p.unitName)} · ${escapeHtml(p.material)} · سمك ${p.T} مم</div><div><strong>مقاس القص: ${p.L} × ${p.W} مم</strong></div><div>المقاس النهائي: ${p.finalL} × ${p.finalW} مم</div><div class="edges">الشريط: ${escapeHtml(edges.join('، ') || 'بدون')} · ${p.edgeMm} مم · عروق ${p.grain === 'L' ? 'طولي' : p.grain === 'W' ? 'عرضي' : 'غير مهم'}</div><small>عمليات: ${escapeHtml(p.operations.join('؛ ') || 'قص فقط')}${p.grainMatch ? ' · مجموعة عروق ' + escapeHtml(p.grainMatch.id) + ' / ' + (p.grainMatch.index + 1) + ' من ' + p.grainMatch.count : ''}</small></div>`;
+        return `<div class="label"><span class="code">${escapeHtml(p.code)}</span>${barcodeSvg(p.code)}<b>${escapeHtml(p.name)}</b><div class="meta">${escapeHtml(p.unitName)} · ${escapeHtml(p.material)} · سمك ${factoryLength(p.T)}</div><div><strong>مقاس القص: ${factorySize(p.L, p.W)}</strong></div><div>المقاس النهائي: ${factorySize(p.finalL, p.finalW)}</div><div class="edges">الشريط: ${escapeHtml(edges.join('، ') || 'بدون')} · ${factoryLength(p.edgeMm)} · عروق ${p.grain === 'L' ? 'طولي' : p.grain === 'W' ? 'عرضي' : 'غير مهم'}</div><small>عمليات: ${escapeHtml(p.operations.join('؛ ') || 'قص فقط')}${p.grainMatch ? ' · مجموعة عروق ' + escapeHtml(p.grainMatch.id) + ' / ' + (p.grainMatch.index + 1) + ' من ' + p.grainMatch.count : ''}</small></div>`;
       })
       .join('') +
     '</div>';
@@ -3871,7 +3933,7 @@ $('factorySheetPrint').onclick = () => {
     return alert(e.message);
   }
 
-  openPrintDocument(sheetPrint(o));
+  openPrintDocument(sheetPrint(o, factoryDisplayUnit));
 };
 
 function freeSaved() {

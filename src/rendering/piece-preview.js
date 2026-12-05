@@ -1,6 +1,7 @@
 import { edgeAxes } from '../engine/free-edges.js';
+import { lengthText, cutSizeText, dimensionsText } from './manufacturing-units.js';
 /** Isolated fixed projection of the actual wooden part; no mutation of the design camera. */
-export function drawPiece(svg, p, edges, onEdge, E = 0) {
+export function drawPiece(svg, p, edges, onEdge, E = 0, unit = 'mm') {
   const ns = svg.namespaceURI,
     sizes = { x: p.w, y: p.h, z: p.d },
     axes = edgeAxes(p),
@@ -63,7 +64,7 @@ export function drawPiece(svg, p, edges, onEdge, E = 0) {
       stroke: edges[key] ? '#16a34a' : '#94a3b8',
       tabindex: 0,
       role: 'button',
-      'aria-label': `${labels[axis][+positive]} — ${sizes[along]} مم`,
+      'aria-label': `${labels[axis][+positive]} — ${lengthText(sizes[along], unit)}`,
       'aria-pressed': !!edges[key],
     });
     group.append(make('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], 'stroke-width': 5 }));
@@ -82,7 +83,7 @@ export function drawPiece(svg, p, edges, onEdge, E = 0) {
       }),
     );
     const t = make('title', {});
-    t.textContent = `${labels[axis][+positive]} — ${sizes[along]} مم`;
+    t.textContent = `${labels[axis][+positive]} — ${lengthText(sizes[along], unit)}`;
     group.append(t);
     group.style.cursor = 'pointer';
     group.onclick = () => onEdge(key);
@@ -107,7 +108,7 @@ export function drawPiece(svg, p, edges, onEdge, E = 0) {
       fill: '#24364b',
       stroke: 'none',
     });
-    label.textContent = `${labels[axis][+positive]} · ${Math.round(sizes[along] * 100) / 100} مم`;
+    label.textContent = `${labels[axis][+positive]} · ${lengthText(Math.round(sizes[along] * 100) / 100, unit)}`;
     label.style.pointerEvents = 'none';
     svg.append(label);
   }
@@ -115,10 +116,10 @@ export function drawPiece(svg, p, edges, onEdge, E = 0) {
     W = sizes[axes[1]],
     T = sizes[thin],
     text = make('text', { x: 220, y: 285, 'text-anchor': 'middle', 'font-size': 12 });
-  text.textContent = `النهائي: ${L} × ${W} × ${T} مم`;
+  text.textContent = `النهائي: ${dimensionsText(L, W, T, unit)}`;
   svg.append(text);
   const cut = make('text', { x: 220, y: 306, 'text-anchor': 'middle', 'font-size': 12 });
-  cut.textContent = `القص: ${Math.round((L - E * (+!!edges.top + +!!edges.bottom)) * 100) / 100} × ${Math.round((W - E * (+!!edges.left + +!!edges.right)) * 100) / 100} مم`;
+  cut.textContent = `القص: ${cutSizeText(Math.round((L - E * (+!!edges.top + +!!edges.bottom)) * 100) / 100, Math.round((W - E * (+!!edges.left + +!!edges.right)) * 100) / 100, unit)}`;
   svg.append(cut);
   const hint = make('text', { x: 220, y: 330, 'text-anchor': 'middle', 'font-size': 10 });
   hint.textContent = 'أخضر = شريط · اضغط الحرف لمعرفة اتجاهه وتعديله';

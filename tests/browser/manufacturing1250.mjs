@@ -397,8 +397,8 @@ async function unchangedRawScenario(url, file = false) {
 }
 
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_26_0.html');
-  await unchangedRawScenario(server.url + '/dist/furniture_design_studio_v1_26_0.html');
+  await scenario(server.url + '/dist/furniture_design_studio_v1_26_1.html');
+  await unchangedRawScenario(server.url + '/dist/furniture_design_studio_v1_26_1.html');
   try {
     await scenario(pathToFileURL(release).href, true);
     await unchangedRawScenario(pathToFileURL(release).href, true);

@@ -3,8 +3,9 @@ import { validateSheetPlan } from '../engine/nesting-contract.js';
 import { planMetrics } from '../engine/nesting-packer.js';
 import { nestingLabel } from '../rendering/nesting-label.js';
 import { manufacturingPieceMarks } from '../rendering/manufacturing-marks.js';
+import { cutSizeText } from '../rendering/manufacturing-units.js';
 
-export function mountFactoryLayoutEdit({ read, commit, edges }) {
+export function mountFactoryLayoutEdit({ read, commit, edges, displayUnit = () => 'mm' }) {
   const dialog = document.createElement('dialog');
   dialog.id = 'factoryLayoutDialog';
   dialog.innerHTML =
@@ -16,7 +17,8 @@ export function mountFactoryLayoutEdit({ read, commit, edges }) {
       row = original?.parts.find((p) => p.code === code);
     if (!row) return;
     let pending = null;
-    $('layoutPieceName').textContent = row.name + ' · ' + row.code;
+    $('layoutPieceName').textContent =
+      row.name + ' · ' + row.code + ' · مقاس القص: ' + cutSizeText(row.L, row.W, displayUnit());
     $('layoutEditStatus').textContent =
       row.facadeMatch || row.grainMatch
         ? 'القطعة ضمن مجموعة اتصال ثمرة؛ التدوير للمجموعة كاملة إذا سمحت العروق والمساحة والقصات.'
@@ -36,7 +38,7 @@ export function mountFactoryLayoutEdit({ read, commit, edges }) {
           scale = Math.min(700 / sh.L, 400 / sh.W),
           byCode = new Map(original.parts.map((p) => [p.code, p]));
         $('layoutEditPreview').innerHTML =
-          `<svg width="${sh.L * scale}" height="${sh.W * scale}" viewBox="0 0 ${sh.L * scale} ${sh.W * scale}" style="background:#f7ead8">${sh.placements.map((p, i) => `<rect x="${p.x * scale}" y="${p.y * scale}" width="${p.L * scale}" height="${p.W * scale}" fill="${pending.codes.includes(p.code) ? '#f4bf69' : '#dab17f'}" stroke="#755333"/>${manufacturingPieceMarks(byCode.get(p.code), p, scale)}${nestingLabel(byCode.get(p.code), p, scale, 'manual' + i)}`).join('')}</svg>`;
+          `<svg width="${sh.L * scale}" height="${sh.W * scale}" viewBox="0 0 ${sh.L * scale} ${sh.W * scale}" style="background:#f7ead8">${sh.placements.map((p, i) => `<rect x="${p.x * scale}" y="${p.y * scale}" width="${p.L * scale}" height="${p.W * scale}" fill="${pending.codes.includes(p.code) ? '#f4bf69' : '#dab17f'}" stroke="#755333"/>${manufacturingPieceMarks(byCode.get(p.code), p, scale)}${nestingLabel(byCode.get(p.code), p, scale, 'manual' + i, displayUnit())}`).join('')}</svg>`;
         $('layoutEditStatus').textContent =
           `✓ التدوير صالح؛ ${pending.codes.length} قطعة، دون تغيير باقي المواضع. فُحصت العروق والسلاح والحدود وتسلسل القص.`;
         $('layoutEditApply').disabled = false;

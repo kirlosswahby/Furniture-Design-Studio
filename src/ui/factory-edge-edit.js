@@ -3,7 +3,15 @@ import { factoryEdgeContext, prepareFactoryEdgeEdit } from '../application/facto
 import { createNestingJob } from '../platform/nesting-job.js';
 import { validateSheetPlan } from '../engine/nesting-contract.js';
 import { planMetrics } from '../engine/nesting-packer.js';
-export function mountFactoryEdgeEdit({ project, readOrder, catalog, commit, trace }) {
+import { cutSizeText } from '../rendering/manufacturing-units.js';
+export function mountFactoryEdgeEdit({
+  project,
+  readOrder,
+  catalog,
+  commit,
+  trace,
+  displayUnit = () => 'mm',
+}) {
   const dialog = document.createElement('dialog');
   dialog.id = 'factoryEdgeDialog';
   dialog.innerHTML =
@@ -43,6 +51,7 @@ export function mountFactoryEdgeEdit({ project, readOrder, catalog, commit, trac
             draw();
           },
           ctx.state.E,
+          displayUnit(),
         );
       draw();
       $('factoryEdgeApply').onclick = () => {
@@ -55,7 +64,7 @@ export function mountFactoryEdgeEdit({ project, readOrder, catalog, commit, trac
             prepared.previous.L === prepared.next.L && prepared.previous.W === prepared.next.W;
           if (
             !confirm(
-              `تعديل الشريط ${unchanged ? 'لا يغيّر مقاس القص' : 'سيغيّر مقاس القص من ' + prepared.previous.L + ' × ' + prepared.previous.W + ' إلى ' + prepared.next.L + ' × ' + prepared.next.W + ' مم'}، مع ثبات المقاس النهائي حسب التصميم.\nسيُحدّث تصميم الوحدة داخل المشروع وتُنشأ مراجعة تصنيع جديدة مع بقاء الأمر السابق.\n${prepared.warnings.map((w) => w.message).join('\n')}\nموافق؟`,
+              `تعديل الشريط ${unchanged ? 'لا يغيّر مقاس القص' : 'سيغيّر مقاس القص من ' + cutSizeText(prepared.previous.L, prepared.previous.W, displayUnit()) + ' إلى ' + cutSizeText(prepared.next.L, prepared.next.W, displayUnit())}، مع ثبات المقاس النهائي حسب التصميم.\nسيُحدّث تصميم الوحدة داخل المشروع وتُنشأ مراجعة تصنيع جديدة مع بقاء الأمر السابق.\n${prepared.warnings.map((w) => w.message).join('\n')}\nموافق؟`,
             )
           )
             return;

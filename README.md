@@ -1,5 +1,8 @@
-<!-- Current release: v1.26.0 facade continuity and manual nesting rotation; prior releases retained. -->
-# Furniture Design Studio — v1.26.0
+<!-- Current release: v1.26.1 manufacturing display units and dimension labels; prior releases retained. -->
+# Furniture Design Studio — v1.26.1
+
+**v1.26.1:** اختيار عرض قطعيات التصنيع بالمليمتر أو السنتيمتر، ومقاس القص واضح داخل كل قطعة على اللوح وفي الطباعة، مع بقاء الحسابات والماكينة بالمليمتر. [الدليل والاختبارات](docs/MANUFACTURING_UNITS_v1_26_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_26_1.html).
+
 
 **v1.26.0:** اتصال ثمرة الواجهات حسب ترتيبها في الوحدة، وتدوير يدوي على اللوح مع معاينة وفحص قصات وتثبيت وتراجع، وانتظام أفضل للقطع المتكررة. [الدليل والمقارنة](docs/FACADE_MANUAL_v1_26_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_26_0.html).
 

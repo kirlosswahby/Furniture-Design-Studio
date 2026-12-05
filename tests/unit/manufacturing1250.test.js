@@ -286,7 +286,9 @@ test('sheet label has bounded clip rectangle, two name lines and safe full title
   assert(html.includes('height="78"'));
   assert(!html.includes('<script>'));
   assert(html.includes('&lt;script&gt;'));
-  assert((html.match(/<text /g) || []).length <= 3);
+  assert((html.match(/<text /g) || []).length <= 4);
+  assert(html.includes('class="nest-cut-size"'));
+  assert(html.includes('200 × 80 مم'));
 });
 test('order-only rotation prohibitions survive an edge-band review', () => {
   const cat = initialCatalog(),

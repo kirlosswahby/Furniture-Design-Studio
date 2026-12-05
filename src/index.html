@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Furniture Design Studio v1.26.0 — Structured Edition</title>
+    <title>Furniture Design Studio v1.26.1 — Structured Edition</title>
     <!-- FDS_STYLES -->
   </head>
   <body>
     <header class="top">
       <div>
-        <h1>Furniture Design Studio <small>v1.26.0 محسّنة</small></h1>
+        <h1>Furniture Design Studio <small>v1.26.1 محسّنة</small></h1>
         <small>Panel furniture · design & cut-list validation · mm</small>
       </div>
       <div>ألواح جاهزة · قطعيات · تصميم 3D</div>
@@ -114,7 +114,8 @@
           <button data-screen="home">⌂ الرئيسية</button
           ><button data-screen="projects">📁 المشاريع</button>
           <h2>ورشة التصنيع — توزيع الألواح</h2>
-          <span class="grow"></span><button id="factoryExportCsv">تصدير قطعيات الأمر CSV</button
+          <span class="grow"></span
+          ><button id="factoryExportCsv">تصدير قطعيات الأمر CSV (مم)</button
           ><button id="factoryPrint">طباعة ملصقات القطع + باركود</button>
         </div>
         <div class="card">
@@ -181,6 +182,13 @@
           <div class="card">
             <h2>قطعيات أمر التصنيع</h2>
             <div class="row">
+              <label style="display: flex; gap: 6px; align-items: center"
+                >وحدة عرض المقاسات
+                <select id="factoryDisplayUnit" style="width: 115px">
+                  <option value="mm">مليمتر — مم</option>
+                  <option value="cm">سنتيمتر — سم</option>
+                </select>
+              </label>
               <input
                 id="factorySearch"
                 placeholder="ابحث بالكود أو القطعة أو الوحدة"
@@ -200,6 +208,11 @@
                 <option value="no">متوفرة</option>
               </select>
             </div>
+            <p id="factoryUnitNotice" class="muted">
+              الجداول والمخططات والملصقات والطباعة تتبع وحدة العرض. حقول ضبط القص والمخزون والتخريم
+              وCSV الماكينة بالمليمتر كما هو موضح بجانبها. المساحة بالمتر المربع وشريط الحرف بالمتر
+              الطولي.
+            </p>
             <div class="row" style="margin: 12px 0; align-items: center">
               <label style="display: flex; gap: 6px; align-items: center"
                 ><input type="checkbox" id="factorySelectAll" style="width: auto" /> تحديد كل
@@ -255,7 +268,7 @@
                       <div class="factory-filter-pop" data-column-pop="4" hidden></div>
                     </th>
                     <th class="factory-filter-th">
-                      طول القص
+                      طول القص (<span data-factory-unit>مم</span>)
                       <button
                         type="button"
                         class="mini"
@@ -267,7 +280,7 @@
                       <div class="factory-filter-pop" data-column-pop="5" hidden></div>
                     </th>
                     <th class="factory-filter-th">
-                      عرض القص
+                      عرض القص (<span data-factory-unit>مم</span>)
                       <button
                         type="button"
                         class="mini"
@@ -279,7 +292,7 @@
                       <div class="factory-filter-pop" data-column-pop="6" hidden></div>
                     </th>
                     <th class="factory-filter-th">
-                      سمك
+                      سمك (<span data-factory-unit>مم</span>)
                       <button type="button" class="mini" data-column-filter="7" title="فلترة سمك">
                         ▼
                       </button>
@@ -1510,7 +1523,7 @@
       </dialog>
     </main>
     <footer class="foot">
-      v1.26.0 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
+      v1.26.1 · مرحلة التصميم والتصنيع · افحص القطعيات وقواعد الربط والمجاري قبل التصنيع الفعلي
     </footer>
     <!-- FDS_SCRIPT -->
   </body>
