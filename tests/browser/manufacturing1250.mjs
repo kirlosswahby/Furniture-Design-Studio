@@ -275,7 +275,7 @@ async function scenario(url, file = false) {
     await p.locator('#projectExport').click();
     const download = await d,
       backup = JSON.parse(await fs.readFile(await download.path(), 'utf8'));
-    check(backup.projectVersion === 15, 'new cost/revision backup protected');
+    check(backup.projectVersion === 16, 'new issuance protects cost/revision and facade semantics');
     const imported = decodeProjectBackup(JSON.stringify(backup));
     check(
       imported[0].orders[1].costing.extras.cutting === 50,
