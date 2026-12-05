@@ -1,3 +1,4 @@
+import { hasNestingFeatures } from '../../src/domain/nesting-features.js';
 import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
@@ -191,8 +192,13 @@ try {
   const downloaded = JSON.parse(await readFile(await (await event).path(), 'utf8'));
   check(
     downloaded.projectVersion ===
-      (hasRefinements(downloaded) ? 14 : hasDesignOptions(downloaded) ? 13 : 8) &&
-      downloaded.projects[0].rooms.length === 1,
+      (hasNestingFeatures(downloaded.projects)
+        ? 16
+        : hasRefinements(downloaded)
+          ? 14
+          : hasDesignOptions(downloaded)
+            ? 13
+            : 8) && downloaded.projects[0].rooms.length === 1,
     'self-contained project room backup',
   );
   await p.locator('#roomHome').click();
@@ -259,11 +265,13 @@ try {
     order = capturedProject.orders[0];
   const imported = decodeProjectBackup(
     JSON.stringify({
-      projectVersion: hasRefinements(capturedProject)
-        ? 14
-        : hasDesignOptions(capturedProject)
-          ? 13
-          : 8,
+      projectVersion: hasNestingFeatures([capturedProject])
+        ? 16
+        : hasRefinements(capturedProject)
+          ? 14
+          : hasDesignOptions(capturedProject)
+            ? 13
+            : 8,
       projects: [capturedProject],
     }),
     [capturedProject],
@@ -345,7 +353,7 @@ try {
   let direct = true;
   try {
     await prod.goto(
-      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_25_1.html')).href,
+      pathToFileURL(path.join(root, 'dist/furniture_design_studio_v1_26_0.html')).href,
     );
   } catch (e) {
     if (

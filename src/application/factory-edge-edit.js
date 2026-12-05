@@ -65,6 +65,7 @@ export function prepareFactoryEdgeEdit(input, orderId, code, edges, catalog) {
     project,
     order.units.map((c) => project.units.find((u) => u.code === c.code)),
     catalog,
+    { facadeMatch: order.settings.facadeMatch === true },
   );
   if (!checked.ok) throw Error(preflightMessage(checked));
   for (const fresh of checked.rows) {
@@ -113,6 +114,10 @@ export function prepareFactoryEdgeEdit(input, orderId, code, edges, catalog) {
     })),
     layouts: [],
     layoutSummary: null,
+    settings: {
+      ...clone(order.settings),
+      ...(order.settings.manualLayoutLocked !== undefined ? { manualLayoutLocked: false } : {}),
+    },
   };
   project.orders.push(revised);
   return {

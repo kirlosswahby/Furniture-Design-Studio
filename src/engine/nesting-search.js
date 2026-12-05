@@ -3,6 +3,8 @@ import { compactBottomCandidates } from './nesting-bottom-compact.js';
 import { repeatedGroups } from './nesting-repeat-grid.js';
 import { legacyNestOrder } from './nesting-legacy.js';
 import { grainMatchBlocks } from './grain-match.js';
+import { facadeBlocks, facadePlacements } from './facade-match.js';
+import { provePlacement } from './guillotine-layout.js';
 import {
   validateOrderCuts,
   validateSheetPlan,
@@ -34,7 +36,38 @@ export function* searchNesting(rows, settings, options = {}) {
     bestOrder = items,
     attempts = 0,
     evacuations = 0;
-  for (const block of grainMatchBlocks(items, settings.kerf).filter((p) => p.matchMembers))
+  if (settings.manualLayoutLocked) {
+    if (!options.incumbent?.length)
+      throw Error('التوزيع اليدوي المثبت مفقود؛ فك التثبيت لإعادة الحساب.');
+    const layouts = prepareIncumbent(
+      options.incumbent,
+      items,
+      settings,
+      validateSheetPlan,
+      replayCuts,
+    );
+    yield {
+      layouts,
+      metrics: planMetrics(layouts, settings),
+      attempts: 1,
+      evacuations: 0,
+      phase: 'manual',
+    };
+    return { layouts, attempts: 1, evacuations: 0, elapsedMs: Date.now() - started };
+  }
+  const blocks = facadeBlocks(grainMatchBlocks(items, settings.kerf));
+  for (const block of blocks.filter((p) => p.facadeMembers)) {
+    try {
+      provePlacement(
+        { x: 0, y: 0, w: block.L, h: block.W },
+        facadePlacements(block, false),
+        settings.kerf,
+      );
+    } catch (e) {
+      throw Error('تعذر الحفاظ على ثمرة الواجهة مع سلاح القطع والخلوصات الحالية: ' + e.message);
+    }
+  }
+  for (const block of blocks.filter((p) => p.matchMembers || p.facadeMembers))
     if (
       !stock.some((s) =>
         allowedOrientations(block, settings, s).some(
@@ -43,7 +76,7 @@ export function* searchNesting(rows, settings, options = {}) {
       )
     )
       throw Error(
-        'مجموعة تتابع العروق لا تدخل في لوح واحد بالعروق والهوامش الحالية: ' +
+        'مجموعة تتابع العروق/الواجهة لا تدخل في لوح واحد بالعروق والهوامش الحالية: ' +
           block.code +
           '؛ اختر لوحًا مناسبًا أو فك المجموعة صراحة.',
       );
@@ -150,6 +183,24 @@ export function* searchNesting(rows, settings, options = {}) {
     evacuations,
     phase: 'initial',
   };
+  if (settings.mode === 'workshop' && settings.workshopPolicy === 2) {
+    regular: for (const regularRotation of [false, true])
+      for (const sort of sorters.slice(0, 3))
+        for (const split of [0, 1, 2, 3]) {
+          if (Date.now() - started >= budget) break regular;
+          try {
+            const order = [...items].sort(sort);
+            if (accept(packSequence(order, settings, { regularRotation, split }), order))
+              yield {
+                layouts: best,
+                metrics: planMetrics(best, settings),
+                attempts,
+                evacuations,
+                phase: 'regular',
+              };
+          } catch {}
+        }
+  }
   if (fast) return { layouts: best, attempts, evacuations, elapsedMs: Date.now() - started };
   let stagnation = 0;
   for (let i = 0; i < iterations && Date.now() - started < budget; i++) {

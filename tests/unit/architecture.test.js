@@ -9,7 +9,10 @@ for (const folder of ['domain', 'engine'])
       const text = readFileSync(new URL(`../../src/${folder}/${file}`, import.meta.url), 'utf8'),
         ast = parse(text, { sourceType: 'module', ecmaVersion: 'latest' });
       for (const n of ast.body.filter((n) => n.type === 'ImportDeclaration'))
-        assert.ok(!/ui|rendering|storage|platform/.test(n.source.value), n.source.value);
+        assert.ok(
+          !/(?:^|\/)(?:ui|rendering|storage|platform)(?:\/|$)/.test(n.source.value),
+          n.source.value,
+        );
       assert.ok(
         !/\b(?:window|localStorage|sessionStorage)\b|\bdocument\s*\.\s*(?:getElementById|querySelector)|\balert\s*\(/.test(
           [...tokenizer(text, { ecmaVersion: 'latest', sourceType: 'module' })]

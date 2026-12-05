@@ -109,7 +109,7 @@ async function run(url, offline) {
   }
 }
 try {
-  await run(server.url + '/dist/furniture_design_studio_v1_25_1.html', false);
+  await run(server.url + '/dist/furniture_design_studio_v1_26_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

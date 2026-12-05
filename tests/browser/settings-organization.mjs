@@ -99,10 +99,10 @@ async function scenario(url, offline) {
   }
 }
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_25_1.html', false);
+  await scenario(server.url + '/dist/furniture_design_studio_v1_26_0.html', false);
   try {
     await scenario(
-      pathToFileURL(process.cwd() + '/dist/furniture_design_studio_v1_25_1.html').href,
+      pathToFileURL(process.cwd() + '/dist/furniture_design_studio_v1_26_0.html').href,
       true,
     );
     console.log('Settings organization file:// offline passed');

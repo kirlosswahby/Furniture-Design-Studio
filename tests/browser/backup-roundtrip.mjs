@@ -1,3 +1,4 @@
+import { hasNestingFeatures } from '../../src/domain/nesting-features.js';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import assert from 'node:assert/strict';
@@ -142,7 +143,7 @@ function reindexed(expected, actual) {
   return q;
 }
 try {
-  const url = server.url + '/dist/furniture_design_studio_v1_25_1.html';
+  const url = server.url + '/dist/furniture_design_studio_v1_26_0.html';
   for (const c of backupCases()) await ordinaryRoundTrip(c, url);
   // Retained native editor paths: diagnostic setup only, then actual save/export buttons.
   const legacy = await pageAt(server.url + '/work/test.html');
@@ -332,7 +333,13 @@ try {
     await projects.p.locator('#projectsBtn').click();
     await projects.p.locator('#projectFile').setInputFiles(
       file('projects.json', {
-        projectVersion: hasRefinements(project) ? 14 : hasDesignOptions(project) ? 13 : 10,
+        projectVersion: hasNestingFeatures([project])
+          ? 16
+          : hasRefinements(project)
+            ? 14
+            : hasDesignOptions(project)
+              ? 13
+              : 10,
         projects: [project],
       }),
     );
@@ -344,7 +351,13 @@ try {
     );
     check(
       exported.projectVersion ===
-        (hasRefinements(exported) ? 14 : hasDesignOptions(exported) ? 13 : 10),
+        (hasNestingFeatures(exported.projects)
+          ? 16
+          : hasRefinements(exported)
+            ? 14
+            : hasDesignOptions(exported)
+              ? 13
+              : 10),
       'project version10 even when features only remain in captured order',
     );
     same(
@@ -380,7 +393,13 @@ try {
     const roomFile = await downloaded(projects.p, () => projects.p.locator('#roomExport').click());
     check(
       roomFile.projectVersion ===
-        (hasRefinements(roomFile) ? 14 : hasDesignOptions(roomFile) ? 13 : 10),
+        (hasNestingFeatures(roomFile.projects)
+          ? 16
+          : hasRefinements(roomFile)
+            ? 14
+            : hasDesignOptions(roomFile)
+              ? 13
+              : 10),
       'room export includes captured feature metadata',
     );
     same(roomFile.projects[0], first, 'room export preserves whole project snapshot');

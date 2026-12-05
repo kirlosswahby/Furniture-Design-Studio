@@ -3,7 +3,7 @@ import { groupKey, EPS } from './nesting-contract.js';
  * Ordered grain-match strips remain atomic in the existing packer, never ordinary repeats.
  */
 export function repeatKey(p) {
-  if (p.grainMatch || p.matchMembers) return null;
+  if (p.grainMatch || p.matchMembers || p.facadeMatch || p.facadeMembers) return null;
   return JSON.stringify([
     groupKey(p),
     Number(p.L),

@@ -143,6 +143,7 @@ async function scenario(url, file = false) {
         current.orders[0].parts.find((r) => r.kind === 'shelf') || current.orders[0].parts[0],
       before = await read();
     await p.locator(`[data-nest-part="${row.code}"]`).click();
+    await p.locator('#layoutEdges').click();
     await p.locator('#factoryEdgeDialog').waitFor();
     check(
       (await p.locator('#factoryEdgePiece [data-edge]').count()) === 4,
@@ -182,6 +183,7 @@ async function scenario(url, file = false) {
     for (const mode of ['fail', 'pause', 'stale']) {
       await p.evaluate((mode) => (window.costTestMode = mode === 'stale' ? 'pause' : mode), mode);
       await p.locator(`[data-nest-part="${row.code}"]`).click();
+      await p.locator('#layoutEdges').click();
       await p.locator('#factoryEdgePiece [data-edge=left]').click();
       await p.locator('#factoryEdgeApply').click();
       if (mode === 'fail')
@@ -223,6 +225,7 @@ async function scenario(url, file = false) {
     }
     await p.evaluate(() => (window.costTestMode = null));
     await p.locator(`[data-nest-part="${row.code}"]`).click();
+    await p.locator('#layoutEdges').click();
     await p.locator('#factoryEdgePiece [data-edge=left]').click();
     await p.locator('#factoryEdgeApply').click();
     await p.waitForFunction(
@@ -370,6 +373,7 @@ async function unchangedRawScenario(url, file = false) {
       };
     });
     await p.locator(`[data-nest-part="${row.code}"]`).click();
+    await p.locator('#layoutEdges').click();
     await p.locator('#factoryEdgePiece [data-edge=left]').click();
     await p.locator('#factoryEdgeApply').click();
     await p.waitForFunction(
@@ -393,8 +397,8 @@ async function unchangedRawScenario(url, file = false) {
 }
 
 try {
-  await scenario(server.url + '/dist/furniture_design_studio_v1_25_1.html');
-  await unchangedRawScenario(server.url + '/dist/furniture_design_studio_v1_25_1.html');
+  await scenario(server.url + '/dist/furniture_design_studio_v1_26_0.html');
+  await unchangedRawScenario(server.url + '/dist/furniture_design_studio_v1_26_0.html');
   try {
     await scenario(pathToFileURL(release).href, true);
     await unchangedRawScenario(pathToFileURL(release).href, true);

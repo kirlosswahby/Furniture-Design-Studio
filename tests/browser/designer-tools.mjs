@@ -1,3 +1,4 @@
+import { hasNestingFeatures } from '../../src/domain/nesting-features.js';
 import { hasDrawerGroove } from '../../src/domain/drawer-bottom.js';
 import { applyCell, confirmPlan } from './helpers.mjs';
 import { hasRefinements } from '../../src/domain/design-options.js';
@@ -242,6 +243,7 @@ async function designScenario(url, offline) {
       'trace highlights exact nesting placement',
     );
     await p.locator(`[data-nest-part="${row.code}"]`).click();
+    await p.locator('#layoutEdges').click();
     await p.locator('#factoryEdgeTrace').click();
     await p.locator('#partTraceDesign').click();
     check(
@@ -271,13 +273,15 @@ async function designScenario(url, offline) {
     const backup = await downloaded(p, () => p.locator('#projectExport').click());
     check(
       backup.projectVersion ===
-        (hasRefinements(backup)
-          ? 14
-          : hasDesignOptions(backup)
-            ? 13
-            : hasDrawerGroove(backup)
-              ? 12
-              : 11),
+        (hasNestingFeatures(backup.projects)
+          ? 16
+          : hasRefinements(backup)
+            ? 14
+            : hasDesignOptions(backup)
+              ? 13
+              : hasDrawerGroove(backup)
+                ? 12
+                : 11),
       'project export protects drawer groove semantics',
     );
     check(
@@ -344,7 +348,13 @@ async function roomScenario(url, offline) {
     await p.locator('#projectsBtn').click();
     await p.locator('#projectFile').setInputFiles(
       upload('room.json', {
-        projectVersion: hasRefinements(project) ? 14 : hasDesignOptions(project) ? 13 : 10,
+        projectVersion: hasNestingFeatures([project])
+          ? 16
+          : hasRefinements(project)
+            ? 14
+            : hasDesignOptions(project)
+              ? 13
+              : 10,
         projects: [project],
       }),
     );
@@ -408,7 +418,14 @@ async function roomScenario(url, offline) {
     );
     const backup = await downloaded(p, () => p.locator('#roomExport').click());
     check(
-      backup.projectVersion === (hasRefinements(backup) ? 14 : hasDesignOptions(backup) ? 13 : 11),
+      backup.projectVersion ===
+        (hasNestingFeatures(backup.projects)
+          ? 16
+          : hasRefinements(backup)
+            ? 14
+            : hasDesignOptions(backup)
+              ? 13
+              : 11),
       'room export uses same feature envelope11',
     );
     check(
@@ -424,8 +441,8 @@ function baseProject() {
   return { id: 'synthetic', code: 'P001', name: 'Synthetic installation', units: [], orders: [] };
 }
 try {
-  await designScenario(server.url + '/dist/furniture_design_studio_v1_25_1.html', false);
-  await roomScenario(server.url + '/dist/furniture_design_studio_v1_25_1.html', false);
+  await designScenario(server.url + '/dist/furniture_design_studio_v1_26_0.html', false);
+  await roomScenario(server.url + '/dist/furniture_design_studio_v1_26_0.html', false);
   let direct = true;
   const probe = await browser.newPage();
   try {

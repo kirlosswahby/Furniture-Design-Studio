@@ -50,6 +50,9 @@ export function displayScene(state, derive, view = {}) {
       pieces = pieces.flatMap((q) => subtractBox(q, b));
     mesh.push({
       ...p,
+      ...(isFace && !p.grainOffset && p.woodRef?.sheetGrain && p.woodRef.sheetGrain !== 'free'
+        ? { grainOffset: { x: p.x, y: p.y, z: 0 } }
+        : {}),
       owner: p,
       fixed: !!p.meta?.blindFixed,
       wood: !p.legRef,

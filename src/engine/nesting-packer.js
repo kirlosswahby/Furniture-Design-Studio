@@ -1,5 +1,7 @@
 import { repeatKey, repeatedGroups, gridChoices } from './nesting-repeat-grid.js';
 import { grainMatchBlocks } from './grain-match.js';
+import { facadeBlocks, facadePlacements } from './facade-match.js';
+import { provePlacement } from './guillotine-layout.js';
 import { stockOptions, groupKey, allowedOrientations, EPS, splitRect } from './nesting-contract.js';
 export function packSequence(
   items,
@@ -13,12 +15,13 @@ export function packSequence(
     maxSheets = Infinity,
     repeatBatch = 0,
     deadline = Infinity,
+    regularRotation = null,
   } = {},
 ) {
   const stock = stockOptions(settings),
     used = new Map(),
     sheets = [];
-  const workItems = grainMatchBlocks(items, settings.kerf),
+  const workItems = facadeBlocks(grainMatchBlocks(items, settings.kerf)),
     pending = repeatBatch ? new Set(workItems) : null,
     groups = repeatBatch ? repeatedGroups(workItems) : null;
   for (const part of workItems) {
@@ -58,11 +61,20 @@ export function packSequence(
             },
           ];
       for (let fi = 0; fi < free.length; fi++)
-        for (const op of allowedOrientations(part, settings, product).flatMap((o) =>
-          repeatBatch
-            ? gridChoices(o, free[fi], available.length, settings.kerf, repeatBatch)
-            : [o],
-        )) {
+        for (const op of allowedOrientations(part, settings, product)
+          .filter(
+            (o, _, opts) =>
+              regularRotation === null ||
+              opts.length < 2 ||
+              o.rotated === regularRotation ||
+              part.matchMembers ||
+              part.facadeMembers,
+          )
+          .flatMap((o) =>
+            repeatBatch
+              ? gridChoices(o, free[fi], available.length, settings.kerf, repeatBatch)
+              : [o],
+          )) {
           const r = free[fi],
             dx = r.w - op.l,
             dy = r.h - op.w;
@@ -206,6 +218,24 @@ export function packSequence(
           pending.delete(member);
         }
       }
+    } else if (part.facadeMembers) {
+      const placements = facadePlacements(part, chosen.op.rotated, r.x, r.y),
+        local = provePlacement({ x: r.x, y: r.y, w: l, h: w }, placements, settings.kerf, {
+          deadline,
+        });
+      const mapping = local.tree.nodes.map((_, i) =>
+        i === 0 ? r.node : sh.tree.nodes.length + i - 1,
+      );
+      for (let i = 1; i < local.tree.nodes.length; i++) sh.tree.nodes.push({});
+      local.tree.nodes.forEach((n, i) => {
+        sh.tree.nodes[mapping[i]] = {
+          ...n,
+          ...(n.children ? { children: n.children.map((j) => mapping[j]) } : {}),
+        };
+      });
+      sh.cuts.push(...local.cuts.map((c, i) => ({ ...c, step: sh.cuts.length + i + 1 })));
+      sh.free.push(...local.free.map((q) => ({ ...q, node: mapping[q.node] })));
+      sh.placements.push(...placements);
     } else if (part.matchMembers) {
       const rotated = chosen.op.rotated,
         vertical = (part.matchAxis === 'L') !== rotated;
@@ -248,7 +278,19 @@ export function planMetrics(plan, settings) {
     usable = free.filter((r) => r.w >= min && r.h >= min),
     area = plan.reduce((n, s) => n + s.L * s.W, 0),
     piecesArea = plan.reduce((n, s) => n + s.placements.reduce((n, p) => n + p.L * p.W, 0), 0);
+  const rotations = new Map();
+  for (const sh of plan)
+    for (const p of sh.placements) {
+      if (Math.abs(p.L - p.W) < EPS) continue;
+      const l = p.rotated ? p.W : p.L,
+        w = p.rotated ? p.L : p.W,
+        key = JSON.stringify([groupKey(sh), l, w]);
+      const counts = rotations.get(key) || [0, 0];
+      counts[Number(p.rotated)]++;
+      rotations.set(key, counts);
+    }
   return {
+    mixedRotations: [...rotations.values()].reduce((n, c) => n + Math.min(...c), 0),
     sheets: plan.length,
     area,
     piecesArea,
@@ -281,6 +323,28 @@ export function comparePlans(a, b, settings) {
           ];
   const av = vector(A),
     bv = vector(B);
+  if (settings.mode === 'workshop' && settings.workshopPolicy === 2) {
+    // Preserve stock count/area/cost priorities. Then prefer a regular workshop
+    // setup and one large useful remnant over small gains in fragmented total.
+    av.splice(
+      av.length - 4,
+      4,
+      A.mixedRotations,
+      A.cuts,
+      -A.largestReusable,
+      -A.reusableArea,
+      A.fragments,
+    );
+    bv.splice(
+      bv.length - 4,
+      4,
+      B.mixedRotations,
+      B.cuts,
+      -B.largestReusable,
+      -B.reusableArea,
+      B.fragments,
+    );
+  }
   if (settings.mode === 'economy') {
     [av[av.length - 1], av[av.length - 2]] = [av[av.length - 2], av[av.length - 1]];
     [bv[bv.length - 1], bv[bv.length - 2]] = [bv[bv.length - 2], bv[bv.length - 1]];

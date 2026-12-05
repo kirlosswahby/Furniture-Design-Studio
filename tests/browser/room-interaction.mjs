@@ -1,3 +1,4 @@
+import { hasNestingFeatures } from '../../src/domain/nesting-features.js';
 import { hasRefinements } from '../../src/domain/design-options.js';
 import { hasDesignOptions } from '../../src/domain/design-options.js';
 import { chooseTemplate } from './helpers.mjs';
@@ -221,7 +222,14 @@ try {
   await p.locator('#roomExport').click();
   const data = JSON.parse(await readFile(await (await dl).path(), 'utf8'));
   check(
-    data.projectVersion === (hasRefinements(data) ? 14 : hasDesignOptions(data) ? 13 : 9),
+    data.projectVersion ===
+      (hasNestingFeatures(data.projects)
+        ? 16
+        : hasRefinements(data)
+          ? 14
+          : hasDesignOptions(data)
+            ? 13
+            : 9),
     'device projects export version9',
   );
   const imported = decodeProjectBackup(JSON.stringify(data));
@@ -279,7 +287,13 @@ try {
   );
   const backup = decodeProjectBackup(
     JSON.stringify({
-      projectVersion: hasRefinements(captured) ? 14 : hasDesignOptions(captured) ? 13 : 9,
+      projectVersion: hasNestingFeatures([captured])
+        ? 16
+        : hasRefinements(captured)
+          ? 14
+          : hasDesignOptions(captured)
+            ? 13
+            : 9,
       projects: [captured],
     }),
   );

@@ -1,4 +1,5 @@
 import { grainMatchGroups, validateGrainMatches } from './grain-match.js';
+import { facadeGroups, validateFacadeMatches } from './facade-match.js';
 import { validateMachining, validateJoint } from '../domain/machining.js';
 import {
   validateWood,
@@ -8,6 +9,13 @@ import {
 } from '../domain/material-catalog.js';
 export const EPS = 1e-5;
 export function stockOptions(settings) {
+  if (
+    ['facadeMatch', 'manualLayoutLocked'].some(
+      (k) => settings[k] !== undefined && typeof settings[k] !== 'boolean',
+    ) ||
+    (settings.workshopPolicy !== undefined && settings.workshopPolicy !== 2)
+  )
+    throw Error('إعدادات اتصال الثمرة أو التثبيت اليدوي غير صالحة.');
   if (
     !Number.isFinite(settings.kerf) ||
     settings.kerf < 0 ||
@@ -55,6 +63,7 @@ export function stockOptions(settings) {
 }
 export function validateOrderCuts(rows) {
   grainMatchGroups(rows);
+  facadeGroups(rows);
   const seen = new Set();
   for (const p of rows.filter((p) => p.cut)) {
     if (typeof p.code !== 'string' || !p.code || seen.has(p.code))
@@ -324,6 +333,7 @@ export function validateSheetPlan(layouts, rows, settings) {
   }
   if (seen.size !== wanted.length) throw Error('قطع مطلوبة مفقودة.');
   validateGrainMatches(layouts, rows, settings);
+  validateFacadeMatches(layouts, rows);
   return {
     pieces: seen.size,
     sheets: layouts.length,

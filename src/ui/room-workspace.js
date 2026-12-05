@@ -1,4 +1,5 @@
 import { hasFactoryFeatures } from '../domain/factory-features.js';
+import { hasNestingFeatures } from '../domain/nesting-features.js';
 import { addInstallationPiece } from '../application/installation-pieces.js';
 import { createUnitPicker } from './unit-picker.js';
 import { mountKitchenControls, readKitchen } from './kitchen-controls.js';
@@ -996,7 +997,11 @@ export function mountRoomWorkspace({
         'furniture-room-project.json',
         JSON.stringify(
           {
-            projectVersion: hasFactoryFeatures([project]) ? 15 : roomBackupVersion([project]),
+            projectVersion: hasNestingFeatures([project])
+              ? 16
+              : hasFactoryFeatures([project])
+                ? 15
+                : roomBackupVersion([project]),
             projects: [project],
           },
           null,

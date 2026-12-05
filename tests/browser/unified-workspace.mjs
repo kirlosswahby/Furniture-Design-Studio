@@ -323,7 +323,7 @@ try {
   );
   await p.locator('[data-screen=projects]:visible').first().click();
   const backup = await download('#projectExport');
-  check(JSON.parse(backup).projectVersion === 14, 'new project envelope explicitly versioned');
+  check(JSON.parse(backup).projectVersion === 16, 'new project envelope explicitly versioned');
   await p.locator('#projectFile').setInputFiles({
     name: 'synthetic-project.json',
     mimeType: 'application/json',

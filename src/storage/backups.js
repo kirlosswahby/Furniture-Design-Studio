@@ -1,4 +1,5 @@
 import { hasFactoryFeatures } from '../domain/factory-features.js';
+import { hasNestingFeatures } from '../domain/nesting-features.js';
 import { validateCosting, manufacturingCost } from '../engine/manufacturing-cost.js';
 import { hasRefinements } from '../domain/design-options.js';
 import { hasDesignOptions } from '../domain/design-options.js';
@@ -140,7 +141,9 @@ export function decodeProjectBackup(
   makeId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8),
 ) {
   const data = JSON.parse(text);
-  if (hasFactoryFeatures(data.projects) && data.projectVersion !== 15)
+  if (hasNestingFeatures(data.projects) && data.projectVersion !== 16)
+    throw Error('اتصال ثمرة الواجهات والتوزيع اليدوي يحتاجان مشاريع16.');
+  if (hasFactoryFeatures(data.projects) && !(data.projectVersion >= 15))
     throw Error('التكلفة ومراجعة الشريط تحتاج مشاريع15.');
   if (hasRefinements(data.projects) && data.projectVersion < 14)
     throw Error('الضبط الجديد يحتاج مشاريع14.');
@@ -149,7 +152,7 @@ export function decodeProjectBackup(
   if (hasDrawerGroove(data.projects) && !(data.projectVersion >= 12))
     throw Error('المفحار يحتاج غلاف مشاريع12.');
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(data.projectVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(data.projectVersion) ||
     !Array.isArray(data.projects)
   )
     throw Error('إصدار أو هيكل نسخة المشاريع غير صالح.');

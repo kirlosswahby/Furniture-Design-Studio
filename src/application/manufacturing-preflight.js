@@ -1,4 +1,5 @@
 import { machiningGrooveIssues } from '../engine/groove-review.js';
+import { matchFacadeRows } from '../engine/facade-match.js';
 import { machiningForPart } from '../engine/machining.js';
 import { catalogDocument } from './catalog-document.js';
 import {
@@ -8,7 +9,7 @@ import {
 } from '../engine/workspace.js';
 import { calculateFreeDesign } from '../engine/free-designer.js';
 import { calculateDesign } from '../engine/cabinet.js';
-import { fromCabinetDocument } from '../engine/free-layout.js';
+import { fromCabinetDocument, freeSpaces } from '../engine/free-layout.js';
 import { accessoryBill } from '../engine/accessories.js';
 import { fittingOf } from '../domain/fittings.js';
 import { displayScene, displayPartMesh } from '../rendering/free-scene.js';
@@ -17,7 +18,7 @@ import { clearanceMeasurements } from '../engine/clearance-preflight.js';
 
 /** One isolated prepared snapshot produces both the audit and the new order rows.
  * No storage/editor reads, supplier approvals, signatures, or changes to historical orders. */
-export function prepareManufacturing(project, units, catalog) {
+export function prepareManufacturing(project, units, catalog, { facadeMatch = false } = {}) {
   const prepared = [],
     rows = [],
     accessories = [],
@@ -61,7 +62,10 @@ export function prepareManufacturing(project, units, catalog) {
             result.parts,
           ).map((e) => ({ ...e, unitCode: unit.code })),
         );
-      const cuts = collectWorkspaceCuts(project, unit);
+      const collected = collectWorkspaceCuts(project, unit),
+        cuts = facadeMatch
+          ? matchFacadeRows(collected, result.parts, freeSpaces(state))
+          : collected;
       const auditRows = free
         ? cuts
         : cuts.map((p) => ({

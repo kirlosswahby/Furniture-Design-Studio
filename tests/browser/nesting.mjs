@@ -169,7 +169,7 @@ try {
     requests = [];
   release.on('request', (r) => requests.push(r.url()));
   await trackRepeatWorker(release);
-  await release.goto(server.url + '/dist/furniture_design_studio_v1_25_1.html');
+  await release.goto(server.url + '/dist/furniture_design_studio_v1_26_0.html');
   await prod.setOffline(true);
   await flow(release);
   await release.locator('#nestQuality').selectOption('advanced');
@@ -194,7 +194,7 @@ try {
   await trackRepeatWorker(file);
   try {
     await file.goto(
-      new URL('../../dist/furniture_design_studio_v1_25_1.html', import.meta.url).href,
+      new URL('../../dist/furniture_design_studio_v1_26_0.html', import.meta.url).href,
     );
     await flow(file);
     await file.locator('#nestQuality').selectOption('advanced');

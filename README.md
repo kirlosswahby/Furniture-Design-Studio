@@ -1,5 +1,8 @@
-<!-- Current release: v1.25.1 portrait cutting print and raised-base clearance; prior releases retained. -->
-# Furniture Design Studio — v1.25.1
+<!-- Current release: v1.26.0 facade continuity and manual nesting rotation; prior releases retained. -->
+# Furniture Design Studio — v1.26.0
+
+**v1.26.0:** اتصال ثمرة الواجهات حسب ترتيبها في الوحدة، وتدوير يدوي على اللوح مع معاينة وفحص قصات وتثبيت وتراجع، وانتظام أفضل للقطع المتكررة. [الدليل والمقارنة](docs/FACADE_MANUAL_v1_26_0_AR.md) · [ملف التشغيل](furniture_design_studio_v1_26_0.html).
+
 
 **v1.25.1:** طباعة ألواح A4 بالطول دون قائمة القطع الخارجية، وإصلاح تغطية الواجهات فوق القاعدة المرفوعة، وهامش5مم للأوامر الجديدة، وإعادة فحص مرجع التوزيع السابق عند تقليل الهامش. [الدليل والاختبارات](docs/PRINT_CLEARANCE_v1_25_1_AR.md) · [ملف التشغيل](furniture_design_studio_v1_25_1.html).
 

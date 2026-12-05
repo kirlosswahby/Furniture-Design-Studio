@@ -1,5 +1,7 @@
 import { sheetPrint } from '../rendering/sheet-print.js';
 import { hasFactoryFeatures } from '../domain/factory-features.js';
+import { hasNestingFeatures } from '../domain/nesting-features.js';
+import { mountFactoryLayoutEdit } from './factory-layout-edit.js';
 import { mountFactoryEdgeEdit } from './factory-edge-edit.js';
 import { mountManufacturingCost } from './manufacturing-cost.js';
 import { validateCosting, initialOrderCosting } from '../engine/manufacturing-cost.js';
@@ -141,7 +143,13 @@ $('rearUpgradeBackup').onclick = () => {
             libraryVersion: hasRefinements(b) ? 11 : 10,
             templates: b[storageKeys.library] || [],
             freeDesigns: b[storageKeys.free] || [],
-            projectVersion: hasFactoryFeatures(b) ? 15 : hasRefinements(b) ? 14 : 13,
+            projectVersion: hasNestingFeatures(b[storageKeys.projects])
+              ? 16
+              : hasFactoryFeatures(b[storageKeys.projects])
+                ? 15
+                : hasRefinements(b)
+                  ? 14
+                  : 13,
             projects: b[storageKeys.projects] || [],
             originalCollections: b,
           };
@@ -2664,54 +2672,56 @@ $('projectExport').onclick = () =>
     JSON.stringify(
       {
         app: 'FurnitureDesignStudio',
-        projectVersion: hasFactoryFeatures(projectsStore())
-          ? 15
-          : hasRefinements(projectsStore())
-            ? 14
-            : hasDesignOptions(projectsStore())
-              ? 13
-              : hasDrawerGroove(projectsStore())
-                ? 12
-                : featureProjectVersion(projectsStore())
-                  ? 11
-                  : roomBackupVersion(projectsStore()) === 10
-                    ? 10
-                    : projectsStore().some(
-                          (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
-                        )
-                      ? roomBackupVersion(projectsStore())
+        projectVersion: hasNestingFeatures(projectsStore())
+          ? 16
+          : hasFactoryFeatures(projectsStore())
+            ? 15
+            : hasRefinements(projectsStore())
+              ? 14
+              : hasDesignOptions(projectsStore())
+                ? 13
+                : hasDrawerGroove(projectsStore())
+                  ? 12
+                  : featureProjectVersion(projectsStore())
+                    ? 11
+                    : roomBackupVersion(projectsStore()) === 10
+                      ? 10
                       : projectsStore().some(
-                            (p) =>
-                              p.units.some((u) =>
-                                u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
-                              ) ||
-                              p.orders?.some((o) =>
-                                o.parts.some((x) => x.id.includes('_sliding_')),
-                              ),
+                            (p) => p.rooms !== undefined || p.orders?.some((o) => o.roomSnapshot),
                           )
-                        ? 7
+                        ? roomBackupVersion(projectsStore())
                         : projectsStore().some(
                               (p) =>
                                 p.units.some((u) =>
-                                  isFreeDocument(u.data)
-                                    ? u.data.state.materialSet
-                                    : u.data.model.materialSet,
-                                ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
-                            )
-                          ? 6
-                          : projectsStore().some((p) =>
-                                (p.orders || []).some(
-                                  (o) =>
-                                    o.settings?.engineVersion === 2 ||
-                                    o.layouts?.some((sh) => sh.schemaVersion === 2),
+                                  u.data.state?.layout?.cells?.some((c) => c.mode === 'sliding'),
+                                ) ||
+                                p.orders?.some((o) =>
+                                  o.parts.some((x) => x.id.includes('_sliding_')),
                                 ),
+                            )
+                          ? 7
+                          : projectsStore().some(
+                                (p) =>
+                                  p.units.some((u) =>
+                                    isFreeDocument(u.data)
+                                      ? u.data.state.materialSet
+                                      : u.data.model.materialSet,
+                                  ) || p.orders?.some((o) => o.parts.some((x) => x.materialId)),
                               )
-                            ? 3
+                            ? 6
                             : projectsStore().some((p) =>
-                                  p.units.some((u) => isFreeDocument(u.data)),
+                                  (p.orders || []).some(
+                                    (o) =>
+                                      o.settings?.engineVersion === 2 ||
+                                      o.layouts?.some((sh) => sh.schemaVersion === 2),
+                                  ),
                                 )
-                              ? 2
-                              : 1,
+                              ? 3
+                              : projectsStore().some((p) =>
+                                    p.units.some((u) => isFreeDocument(u.data)),
+                                  )
+                                ? 2
+                                : 1,
         projects: projectsStore(),
       },
       null,
@@ -2826,7 +2836,7 @@ $('createOrder').onclick = () => {
   let ids = [...$('factoryUnits').querySelectorAll('input:checked')].map((x) => x.dataset.funit),
     units = p.units.filter((x) => ids.includes(x.code));
   if (!units.length) return alert('اختر وحدة واحدة على الأقل');
-  const checked = prepareManufacturing(p, units, catalogPanel.store.read());
+  const checked = prepareManufacturing(p, units, catalogPanel.store.read(), { facadeMatch: true });
   if (!checked.ok) return alert(preflightMessage(checked));
   const grooveWarnings = checked.issues.filter((e) => e.code === 'DRILL_GROOVE');
   if (
@@ -2891,6 +2901,8 @@ $('createOrder').onclick = () => {
       trim: 5,
       grainLock: false,
       mode: 'workshop',
+      workshopPolicy: 2,
+      facadeMatch: true,
     },
     layouts: [],
     layoutSummary: null,
@@ -3189,6 +3201,29 @@ const factoryEdge = mountFactoryEdgeEdit({
     displayOrder();
   },
 });
+const manualLayoutUndo = new Map();
+function saveManualLayout(original, next, remember = true) {
+  const all = projectsStore(),
+    project = all.find((p) => p.id === $('factoryProject').value),
+    index = project?.orders.findIndex((o) => o.id === original.id);
+  if (
+    index === undefined ||
+    index < 0 ||
+    JSON.stringify(project.orders[index]) !== JSON.stringify(original)
+  )
+    throw Error('تغير أمر التصنيع؛ لم يُحفظ التعديل اليدوي.');
+  validateSheetPlan(next.layouts, next.parts, next.settings);
+  project.orders[index] = next;
+  persistProjects(all);
+  if (remember) manualLayoutUndo.set(next.id, { before: original, after: next });
+  else manualLayoutUndo.delete(next.id);
+  displayOrder();
+}
+const factoryLayout = mountFactoryLayoutEdit({
+  read: activeOrder,
+  commit: saveManualLayout,
+  edges: (code) => factoryEdge.open(code),
+});
 const factorySelectedCodes = new Set();
 const partTrace = mountPartTrace({
   projects: projectsStore,
@@ -3245,15 +3280,22 @@ function drawFactoryRows() {
             stored = project?.orders?.find((z) => z.id === o?.id),
             part = stored?.parts.find((z) => z.code === el.dataset.fgrain);
           if (!part) return;
-          part.grain = el.value;
+          for (const r of stored.parts)
+            if (
+              r.code === part.code ||
+              (part.facadeMatch && r.facadeMatch?.id === part.facadeMatch.id) ||
+              (part.grainMatch && r.grainMatch?.id === part.grainMatch.id)
+            )
+              r.grain = el.value;
           stored.layouts = [];
+          if (stored.settings.manualLayoutLocked) stored.settings.manualLayoutLocked = false;
           stored.layoutSummary = null;
           persistProjects(a);
           drawFactoryRows();
           drawSheetPlans(stored);
           costSummary.render();
           $('factorySummary').textContent =
-            'تم تحديث اتجاه الثمرة. أعد توزيع الألواح لحساب النتيجة الجديدة.';
+            'تم تحديث اتجاه الثمرة للقطعة ومجموعتها إن وجدت. أعد توزيع الألواح لحساب النتيجة الجديدة.';
         }),
     );
   $('factoryRows')
@@ -3301,9 +3343,13 @@ $('factoryApplyBulk').onclick = () => {
     p = a.find((x) => x.id === $('factoryProject').value),
     stored = p?.orders?.find((x) => x.id === o.id);
   if (!stored) return;
+  const selected = new Set(chosen.map((p) => p.code)),
+    matches = new Set(chosen.map((p) => p.facadeMatch?.id || p.grainMatch?.id).filter(Boolean));
   for (const part of stored.parts)
-    if (visible.has(part.code) && factorySelectedCodes.has(part.code)) part.grain = value;
+    if (selected.has(part.code) || matches.has(part.facadeMatch?.id || part.grainMatch?.id))
+      part.grain = value;
   stored.layouts = [];
+  if (stored.settings.manualLayoutLocked) stored.settings.manualLayoutLocked = false;
   stored.layoutSummary = null;
   persistProjects(a);
   drawFactoryRows();
@@ -3340,6 +3386,10 @@ function saveOrderSettings() {
     trim,
     grainLock: $('sheetGrainLock').checked,
     mode: $('nestMode').value,
+    ...(o.settings.facadeMatch !== undefined ? { facadeMatch: o.settings.facadeMatch } : {}),
+    ...(o.settings.manualLayoutLocked !== undefined
+      ? { manualLayoutLocked: o.settings.manualLayoutLocked }
+      : {}),
     engineVersion: 2,
     ...nestingControls.read(),
   };
@@ -3464,6 +3514,42 @@ $('nestCancel').onclick = () => nestingJob.stop(true);
 function drawSheetPlans(o) {
   let sheets = o.layouts || [],
     sum = $('factorySummary');
+  let manual = $('factoryManualControls');
+  if (!manual) {
+    manual = document.createElement('div');
+    manual.id = 'factoryManualControls';
+    manual.innerHTML =
+      '<span id="factoryManualStatus"></span> <button id="factoryLayoutUnlock">فك تثبيت التوزيع اليدوي</button> <button id="factoryLayoutUndo">تراجع عن آخر تعديل يدوي</button>';
+    sum.after(manual);
+  }
+  $('factoryManualStatus').textContent = o.settings.manualLayoutLocked
+    ? 'التوزيع اليدوي مثبت؛ يلزم فك التثبيت قبل تغيير إعدادات القص أو إعادة التحسين.'
+    : o.settings.facadeMatch
+      ? 'ثمرة الواجهات مترابطة حسب التصميم؛ اضغط على قطعة لخياراتها.'
+      : 'اضغط على قطعة لخيارات التدوير وشريط الحرف.';
+  $('factoryLayoutUnlock').hidden = !o.settings.manualLayoutLocked;
+  $('factoryLayoutUndo').hidden =
+    !manualLayoutUndo.has(o.id) ||
+    JSON.stringify(manualLayoutUndo.get(o.id).after) !== JSON.stringify(o);
+  $('factoryLayoutUnlock').onclick = () => {
+    try {
+      const next = structuredClone(o);
+      next.settings.manualLayoutLocked = false;
+      saveManualLayout(o, next);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+  $('factoryLayoutUndo').onclick = () => {
+    try {
+      const saved = manualLayoutUndo.get(o.id);
+      if (!saved || JSON.stringify(saved.after) !== JSON.stringify(o))
+        throw Error('تغير الأمر بعد التعديل اليدوي؛ تعذر التراجع دون فقد تغييرات أحدث.');
+      saveManualLayout(o, saved.before, false);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
   $('nestAudit').hidden = true;
   let review = $('orderReview');
   if (!review) {
@@ -3595,7 +3681,7 @@ function drawSheetPlans(o) {
         (r.onclick = () => {
           if ($('optimizeSheets').disabled)
             return alert('انتظر انتهاء التوزيع الحالي أو أوقفه أولًا.');
-          factoryEdge.open(r.dataset.nestPart);
+          factoryLayout.open(r.dataset.nestPart);
         }),
     );
 }
@@ -3657,6 +3743,17 @@ $('factoryExportCsv').onclick = () => {
         p.grainMatch?.id || '',
         p.grainMatch ? p.grainMatch.index + 1 : '',
         p.grainMatch?.axis || '',
+      ),
+    );
+  }
+  if (rows.some((p) => p.facadeMatch)) {
+    data[0].push('مجموعة ثمرة الواجهة', 'مؤشر الواجهة', 'موضع الخام L مم', 'موضع الخام W مم');
+    rows.forEach((p, i) =>
+      data[i + 1].push(
+        p.facadeMatch?.id || '',
+        p.facadeMatch ? p.facadeMatch.index + 1 : '',
+        p.facadeMatch?.x ?? '',
+        p.facadeMatch?.y ?? '',
       ),
     );
   }
