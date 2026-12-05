@@ -6,4 +6,4 @@
 - New workshop policy keeps stock objectives first, then repeated-orientation regularity, fewer cuts and larger reusable remnants. Existing orders retain their settings; economy and the previous workshop comparator remain available.
 - Reduced-trim incumbents are proved directly in the expanded root instead of first removing the extra margin. Grain display on wooden fronts uses a shared assembled origin.
 - Project envelope16 protects the new captured pattern/lock semantics. Prior formats remain readable; v1.25.1 HTML is preserved byte-for-byte.
-- See [Arabic guide and comparison](docs/FACADE_MANUAL_v1_26_0_AR.md). Release gates must be recorded from actual Windows/Linux CI before delivery.
+- See [Arabic guide and comparison](docs/FACADE_MANUAL_v1_26_0_AR.md). Final strict Windows/Linux CI passed: 1231 unit tests, 1644 browser assertions and20 direct-file offline gates on each platform; see the linked evidence report.
